@@ -56,7 +56,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased">
+      <body className="antialiased scrollbar scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-foreground scrollbar-track-background">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
