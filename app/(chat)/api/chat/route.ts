@@ -1,4 +1,6 @@
 import {
+  CoreAssistantMessage,
+  CoreToolMessage,
   type Message,
   StreamData,
   convertToCoreMessages,
@@ -76,7 +78,7 @@ export async function POST(request: Request) {
     maxSteps: 5,
     experimental_activeTools: [],
     tools: {},
-    onFinish: async ({ responseMessages }) => {
+    onFinish: async ({ responseMessages }: any) => {
       if (session.user?.id) {
         try {
           const responseMessagesWithoutIncompleteToolCalls =
