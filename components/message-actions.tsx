@@ -14,6 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from './ui/tooltip';
+import { Info } from 'lucide-react';
 
 export function MessageActions({
   chatId,
@@ -160,6 +161,23 @@ export function MessageActions({
           </TooltipTrigger>
           <TooltipContent>Downvote Response</TooltipContent>
         </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              className="py-1 px-2 h-fit text-muted-foreground"
+              variant="outline"
+              onClick={async () => {
+                await copyToClipboard(message.content as string);
+                toast.success('Copied to clipboard!');
+              }}
+            >
+              <Info />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{message ? JSON.stringify(message?.toolInvocations) : 'No info'}</TooltipContent>
+        </Tooltip>
+
       </div>
     </TooltipProvider>
   );

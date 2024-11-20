@@ -22,6 +22,6 @@ export const blocksPrompt = `
   `;
 
 export const regularPrompt =
-  'You are a friendly assistant! Keep your responses concise and helpful.';
+  `You are a helpful assistant. Be concise.`;
 
 export const systemPrompt = `${regularPrompt}\n\n${blocksPrompt}`;

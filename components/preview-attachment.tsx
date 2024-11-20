@@ -1,6 +1,7 @@
 import type { Attachment } from 'ai';
 
 import { LoaderIcon } from './icons';
+import { File } from 'lucide-react';
 
 export const PreviewAttachment = ({
   attachment,
@@ -25,7 +26,7 @@ export const PreviewAttachment = ({
               className="rounded-md size-full object-cover"
             />
           ) : (
-            <div className="" />
+            <File/>
           )
         ) : (
           <div className="" />

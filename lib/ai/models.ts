@@ -20,6 +20,12 @@ export const models: Array<Model> = [
     apiIdentifier: 'gpt-4o',
     description: 'For complex, multi-step tasks',
   },
+  {
+    id: 'o1-mini',
+    label: 'OpenAI o1-mini',
+    apiIdentifier: 'o1-mini',
+    description: 'Flagship fast, reasoning tasks',
+  },
 ] as const;
 
 export const DEFAULT_MODEL_NAME: string = 'gpt-4o-mini';
