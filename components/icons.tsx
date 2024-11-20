@@ -1,4 +1,5 @@
 import Image from "next/image";
+// eslint-disable-next-line import/no-unresolved
 import logo from '/public/images/logo.png'
 
 export const BotIcon = () => {
