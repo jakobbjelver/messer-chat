@@ -44,7 +44,7 @@ export function InstallPrompt() {
             </AlertDescription>
             <AlertDescription className="flex flex-row items-center gap-2 my-2">
                 <Plus size={14}/>
-                Then "Add to Home Screen"
+                {'Then "Add to Home Screen"'}
             </AlertDescription>
         </Alert>
     )
