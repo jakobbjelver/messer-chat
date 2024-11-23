@@ -14,6 +14,9 @@ importers:
       '@browserbasehq/sdk':
         specifier: ^2.0.0
         version: 2.0.0
+      '@dotmind/react-use-pwa':
+        specifier: ^1.0.4
+        version: 1.0.4
       '@hookform/resolvers':
         specifier: ^3.9.1
         version: 3.9.1(react-hook-form@7.53.2(react@19.0.0-rc-45804af1-20241021))
@@ -429,6 +432,9 @@ packages:
 
   '@browserbasehq/sdk@2.0.0':
     resolution: {integrity: sha512-BdPlZyn0dpXlL70gNK4acpqWIRB+edo2z0/GalQdWghRq8iQjySd9fVIF3evKH1p2wCYekZJRK6tm29YfXB67g==}
+
+  '@dotmind/react-use-pwa@1.0.4':
+    resolution: {integrity: sha512-qZauJLQu9hbdy6eAIm49YfI+8Dxty9tr8Zmv99M4rV37zwT7LVSdohXlGmFXXo19v5YV/Ig0Mnn5hRGPCxWDrA==}
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
@@ -4267,6 +4273,8 @@ snapshots:
       node-fetch: 2.7.0
     transitivePeerDependencies:
       - encoding
+
+  '@dotmind/react-use-pwa@1.0.4': {}
 
   '@drizzle-team/brocli@0.10.2': {}
 

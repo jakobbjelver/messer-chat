@@ -17,6 +17,11 @@ export const authConfig = {
       const isOnRegister = nextUrl.pathname.startsWith('/register');
       const isOnLogin = nextUrl.pathname.startsWith('/login');
 
+      // Allow access to the manifest file
+      if (nextUrl.pathname === '/manifest.webmanifest' || nextUrl.pathname === '/manifest.json') {
+        return true;
+      }
+
       if (isLoggedIn && (isOnLogin || isOnRegister)) {
         return Response.redirect(new URL('/', nextUrl as unknown as URL));
       }
