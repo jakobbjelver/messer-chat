@@ -43,7 +43,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               <Button
                 variant="outline"
                 type="button"
-                className='size-8'
+                className='md:size-8 size-10'
                 size={'icon'}
                 onClick={() => {
                   setOpenMobile(false);

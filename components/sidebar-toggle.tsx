@@ -17,7 +17,7 @@ export function SidebarToggle({
         onClick={toggleSidebar}
         variant="outline"
         size={'icon'}
-        className="size-8"
+        className="md:size-8 size-10"
       >
         <SidebarLeftIcon size={16} />
       </Button>
