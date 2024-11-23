@@ -5,29 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1728598022383,
-      "tag": "0000_keen_devos",
+      "when": 1732277863848,
+      "tag": "0000_many_masked_marvel",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1730207363999,
-      "tag": "0001_sparkling_blue_marvel",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1730725226313,
-      "tag": "0002_wandering_riptide",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1732096632378,
-      "tag": "0003_lively_trish_tilby",
+      "when": 1732280828054,
+      "tag": "0001_absent_nico_minoru",
       "breakpoints": true
     }
   ]

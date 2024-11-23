@@ -45,26 +45,24 @@ export function Chat({
     },
   });
 
-  const { width: windowWidth = 1920, height: windowHeight = 1080 } =
-    useWindowSize();
 
   const { data: votes } = useSWR<Array<Vote>>(
     `/api/vote?chatId=${id}`,
     fetcher,
   );
 
-  const [messagesContainerRef, messagesEndRef] =
-    useScrollToBottom<HTMLDivElement>();
+  const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(isLoading);
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   return (
     <>
-      <div className="flex flex-col min-w-0 h-dvh bg-background">
+      <div className="relative flex flex-col min-w-0 h-dvh bg-background">
         <ChatHeader selectedModelId={selectedModelId} />
+        <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-md' />
         <div
           ref={messagesContainerRef}
-          className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-auto pt-4"
+          className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
         >
           {messages.length === 0 && <Overview />}
 
@@ -92,8 +90,11 @@ export function Chat({
             ref={messagesEndRef}
             className="shrink-0 min-w-[24px] min-h-[24px]"
           />
+
         </div>
-        <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl">
+        <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-md' />
+
+        <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-20">
           <MultimodalInput
             chatId={id}
             input={input}

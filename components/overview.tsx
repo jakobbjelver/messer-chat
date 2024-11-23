@@ -13,8 +13,8 @@ export const Overview = () => {
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ delay: 0.5 }}
     >
-      <div className="rounded-xl p-6 flex flex-col gap-8 leading-relaxed text-center max-w-xl">
-        <p className="flex flex-row justify-center gap-4 items-center">
+      <div className="rounded-xl p-6 flex flex-col gap-4 leading-relaxed text-center items-center max-w-xl">
+        <p className="flex flex-row justify-center gap-4 items-center mb-4">
           <MesserChatIcon size={32}/>
           <span>+</span>
           <MessageIcon size={32} />
@@ -28,11 +28,9 @@ export const Overview = () => {
           >
             self-deployed
           </Link>{' '}
-          chatbot adapted from the open source Vercel AI template. Use with caution, and never forget to {' '}
-          <br></br>
-          <br></br>
-          <code className="rounded-md bg-muted px-1 py-0.5 text-xl">be your own user.</code>
+          chatbot forked from the open source Vercel AI template. Whatever you decide to do, keep in mind to {' '}
         </p>
+        <code className="rounded-md bg-muted px-2 py-1 text-lg w-fit">be your own user.</code>
         <p>
           You can learn more about the AI SDK by visiting the{' '}
           <Link

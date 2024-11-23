@@ -2,6 +2,7 @@ import Form from 'next/form';
 
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { MesserChatIcon } from './icons';
 
 export function AuthForm({
   action,
@@ -15,7 +16,7 @@ export function AuthForm({
   defaultEmail?: string;
 }) {
   return (
-    <Form action={action} className="flex flex-col gap-4 px-4 sm:px-16">
+    <Form action={action} className="flex flex-col gap-4 md:px-4 px-16">
       <div className="flex flex-col gap-2">
         <Label
           htmlFor="email"
@@ -49,6 +50,7 @@ export function AuthForm({
           id="password"
           name="password"
           className="bg-muted text-md md:text-sm"
+          autoComplete='current-password'
           type="password"
           required
         />

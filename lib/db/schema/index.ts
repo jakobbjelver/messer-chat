@@ -1,3 +1,5 @@
+import { enumToPgEnum } from '@/lib/utils';
+import { UserRole } from '@/types';
 import type { InferSelectModel } from 'drizzle-orm';
 import {
   pgTable,
@@ -9,12 +11,17 @@ import {
   primaryKey,
   foreignKey,
   boolean,
+  pgEnum,
 } from 'drizzle-orm/pg-core';
+
+export const userRoleEnum = pgEnum('user_role_enum', enumToPgEnum(UserRole))
 
 export const user = pgTable('User', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
+  name: text('name').notNull(),
   email: varchar('email', { length: 64 }).notNull(),
-  password: varchar('password', { length: 64 }),
+  password: varchar('password', { length: 64 }).notNull(),
+  role: userRoleEnum().notNull(),
 });
 
 export type User = InferSelectModel<typeof user>;

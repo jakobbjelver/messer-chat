@@ -2,13 +2,29 @@
 
 import { z } from 'zod';
 
-import { createUser, getUser } from '@/lib/db/queries';
+import { createUser, deleteUser as deleteUserQuery, getUser, updateUser } from '@/lib/db/queries';
 
 import { signIn } from './auth';
+import { UserRole } from '@/types';
 
-const authFormSchema = z.object({
+const loginFormSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+});
+
+const registerFormSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+  name: z.string().min(1),
+  role: z.nativeEnum(UserRole),
+});
+
+const updateFormSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  password: z.string().min(6).nullable().optional(),
+  name: z.string().min(1),
+  role: z.nativeEnum(UserRole),
 });
 
 export interface LoginActionState {
@@ -20,7 +36,7 @@ export const login = async (
   formData: FormData,
 ): Promise<LoginActionState> => {
   try {
-    const validatedData = authFormSchema.parse({
+    const validatedData = loginFormSchema.parse({
       email: formData.get('email'),
       password: formData.get('password'),
     });
@@ -41,14 +57,28 @@ export const login = async (
   }
 };
 
+export const deleteUser = async (
+  formData: FormData,
+): Promise<void> => {
+  try {
+    const userId = formData.get('id')
+    if(!userId) return
+
+    await deleteUserQuery(userId.toString())
+    return
+  } catch (error) {
+    console.error("Error deleting user: ", error)
+    return
+  }
+};
+
 export interface RegisterActionState {
   status:
-    | 'idle'
-    | 'in_progress'
-    | 'success'
-    | 'failed'
-    | 'user_exists'
-    | 'invalid_data';
+  | 'idle'
+  | 'in_progress'
+  | 'success'
+  | 'failed'
+  | 'invalid_data';
 }
 
 export const register = async (
@@ -56,26 +86,37 @@ export const register = async (
   formData: FormData,
 ): Promise<RegisterActionState> => {
   try {
-    const validatedData = authFormSchema.parse({
-      email: formData.get('email'),
-      password: formData.get('password'),
-    });
 
-    const [user] = await getUser(validatedData.email);
+    const existingUser = !!formData.get('id')
 
-    if (user) {
-      return { status: 'user_exists' } as RegisterActionState;
+    if (existingUser) {
+
+      const validatedData = updateFormSchema.parse({
+        id: formData.get('id'),
+        email: formData.get('email'),
+        password: formData.get('password') || undefined,
+        name: formData.get('name'),
+        role: formData.get('role'),
+      });
+      await updateUser(
+        { updatedUser: { ...validatedData, id: validatedData.id, password: validatedData.password || undefined } } // Weird but ok
+      );
+    } else {
+      const validatedData = registerFormSchema.parse({
+        email: formData.get('email'),
+        password: formData.get('password'),
+        name: formData.get('name'),
+        role: formData.get('role'),
+      });
+      await createUser(
+        { newUser: validatedData }
+      );
     }
-    await createUser(validatedData.email, validatedData.password);
-    await signIn('credentials', {
-      email: validatedData.email,
-      password: validatedData.password,
-      redirect: false,
-    });
 
     return { status: 'success' };
   } catch (error) {
     if (error instanceof z.ZodError) {
+      console.log("Invalid form data: ", error)
       return { status: 'invalid_data' };
     }
 

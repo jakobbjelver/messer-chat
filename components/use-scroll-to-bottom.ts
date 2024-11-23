@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-export function useScrollToBottom<T extends HTMLElement>(): [
+export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
   RefObject<T>,
   RefObject<T>,
 ] {
@@ -13,7 +13,9 @@ export function useScrollToBottom<T extends HTMLElement>(): [
 
     if (container && end) {
       const observer = new MutationObserver(() => {
-        end.scrollIntoView({ behavior: 'instant', block: 'end' });
+        if (isLoading) {
+          end.scrollIntoView({ behavior: 'instant', block: 'end' });
+        }
       });
 
       observer.observe(container, {
@@ -23,9 +25,12 @@ export function useScrollToBottom<T extends HTMLElement>(): [
         characterData: true,
       });
 
+      // Scroll to bottom on component mount
+      end.scrollIntoView({ behavior: 'instant', block: 'end' });
+
       return () => observer.disconnect();
     }
-  }, []);
+  }, [isLoading]); // Add isLoading to the dependency array
 
   return [containerRef, endRef];
 }

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { BetterTooltip } from '@/components/ui/tooltip';
 import { PlusIcon } from './icons';
 import { useSidebar } from './ui/sidebar';
+import { Plus } from 'lucide-react';
 
 export function ChatHeader({ selectedModelId }: { selectedModelId: string }) {
   const router = useRouter();
@@ -18,7 +19,7 @@ export function ChatHeader({ selectedModelId }: { selectedModelId: string }) {
   const { width: windowWidth } = useWindowSize();
 
   return (
-    <header className="flex sticky top-0 bg-background py-1.5 items-center px-2 md:px-2 gap-2">
+    <header className="flex sticky top-0 bg-background py-2 items-center px-2 md:px-2 gap-2">
       <SidebarToggle />
       {(!open || windowWidth < 768) && (
         <BetterTooltip content="New Chat">
@@ -30,7 +31,7 @@ export function ChatHeader({ selectedModelId }: { selectedModelId: string }) {
               router.refresh();
             }}
           >
-            <PlusIcon />
+            <Plus />
             <span className="md:sr-only">New Chat</span>
           </Button>
         </BetterTooltip>

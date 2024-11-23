@@ -42,7 +42,7 @@ export const BetterTooltip = ({
     <TooltipProvider delayDuration={0}>
       <Tooltip {...props}>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent align={align}>{content}</TooltipContent>
+        <TooltipContent align={align} className='md:block hidden'>{content}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

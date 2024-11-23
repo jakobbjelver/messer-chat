@@ -1,14 +1,12 @@
 import {
-  CoreAssistantMessage,
-  CoreToolMessage,
   type Message,
   StreamData,
   convertToCoreMessages,
   streamObject,
   streamText,
-  tool,
 } from 'ai';
 import { z } from 'zod';
+
 import { auth } from '@/app/(auth)/auth';
 import { customModel } from '@/lib/ai';
 import { models } from '@/lib/ai/models';
@@ -28,6 +26,22 @@ import {
 import { generateTitleFromUserMessage } from '../../actions';
 
 export const maxDuration = 60;
+
+type AllowedTools =
+  | 'createDocument'
+  | 'updateDocument'
+  | 'requestSuggestions'
+  | 'getWeather';
+
+const blocksTools: AllowedTools[] = [
+  'createDocument',
+  'updateDocument',
+  'requestSuggestions',
+];
+
+const weatherTools: AllowedTools[] = ['getWeather'];
+
+const allTools: AllowedTools[] = [...blocksTools, ...weatherTools];
 
 export async function POST(request: Request) {
   const {
@@ -78,11 +92,11 @@ export async function POST(request: Request) {
     maxSteps: 5,
     experimental_activeTools: [],
     tools: {},
-    onFinish: async ({ responseMessages }: any) => {
+    onFinish: async ({ response }) => {
       if (session.user?.id) {
         try {
           const responseMessagesWithoutIncompleteToolCalls =
-            sanitizeResponseMessages(responseMessages);
+            sanitizeResponseMessages(response.messages);
 
           await saveMessages({
             messages: responseMessagesWithoutIncompleteToolCalls.map(

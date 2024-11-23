@@ -1,0 +1,27 @@
+import { User } from "@/lib/db/schema"
+import { columns } from "./columns"
+import { DataTable } from "./data-table"
+import { getAllUsers } from "@/lib/db/queries"
+import { auth } from "../auth"
+import { UserRole } from "@/types"
+import { notFound } from "next/navigation"
+
+export default async function AdminPage() {
+
+  const [allUsers, session] = await Promise.all([getAllUsers(), auth()]);
+
+  const currentUserId = session?.user?.id
+
+  const currentUser = allUsers.find((user) => user.id === currentUserId)
+
+  if(currentUser?.role !== UserRole.ADMIN) {
+    return notFound()
+  }
+
+
+  return (
+    <div className="container mx-auto py-10 md:max-w-3xl px-6">
+      <DataTable columns={columns} data={allUsers} />
+    </div>
+  )
+}

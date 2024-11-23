@@ -3,7 +3,7 @@
 import type { User } from 'next-auth';
 import { useRouter } from 'next/navigation';
 
-import { PlusIcon } from '@/components/icons';
+import { MesserChatIcon, PlusIcon } from '@/components/icons';
 import { SidebarHistory } from '@/components/sidebar-history';
 import { SidebarUserNav } from '@/components/sidebar-user-nav';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/sidebar';
 import { BetterTooltip } from '@/components/ui/tooltip';
 import Link from 'next/link';
+import { PenBox } from 'lucide-react';
 
 export function AppSidebar({ user }: { user: User | undefined }) {
   const router = useRouter();
@@ -34,24 +35,23 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               onClick={() => {
                 setOpenMobile(false);
               }}
-              className="flex flex-row gap-3 items-center"
+              className="flex flex-row gap-3 items-center ml-2"
             >
-              <span className="text-lg font-semibold px-2 hover:bg-muted rounded-md cursor-pointer">
-                MesserChat
-              </span>
+              <MesserChatIcon size={20}/>
             </Link>
             <BetterTooltip content="New Chat" align="start">
               <Button
-                variant="ghost"
+                variant="outline"
                 type="button"
-                className="p-2 h-fit"
+                className='size-8'
+                size={'icon'}
                 onClick={() => {
                   setOpenMobile(false);
                   router.push('/');
                   router.refresh();
                 }}
               >
-                <PlusIcon />
+                <PenBox />
               </Button>
             </BetterTooltip>
           </div>

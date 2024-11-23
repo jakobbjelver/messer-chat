@@ -36,14 +36,14 @@ export const PreviewMessage = ({
         )}
       >
         {message.role === 'assistant' && (
-          <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border">
+          <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
             <SparklesIcon size={14} />
           </div>
         )}
-        <div className="flex flex-col gap-2 w-full">
+        <div className="flex flex-col gap-2 max-w-[80dvw] md:max-w-[700px] text-wrap overflow-hidden">
           {message.content && (
             <div className="flex flex-col gap-4">
-              <Markdown>{message.content as string}</Markdown>
+              <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ' @@DOT@@' : '')) as string}</Markdown>
             </div>
           )}
 
@@ -110,7 +110,7 @@ export const ThinkingMessage = () => {
 
   return (
     <motion.div
-      className="w-full mx-auto max-w-3xl px-4 group/message "
+      className="w-full mx-auto max-w-3xl px-4 group/message"
       initial={{ y: 5, opacity: 0 }}
       animate={{ y: 0, opacity: 1, transition: { delay: 1 } }}
       data-role={role}
@@ -123,7 +123,7 @@ export const ThinkingMessage = () => {
           },
         )}
       >
-        <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border">
+        <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
           <SparklesIcon size={14} />
         </div>
 

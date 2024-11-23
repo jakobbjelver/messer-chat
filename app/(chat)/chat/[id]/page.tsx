@@ -10,8 +10,6 @@ import { convertToUIMessages } from '@/lib/utils';
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const { id } = params;
-  const sessionPromise = auth();
-  const chatPromise = getChatById({ id });
 
   const [session, chat] = await Promise.all([
     auth(),

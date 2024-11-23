@@ -2,8 +2,6 @@
 
 import { genSaltSync, hashSync } from 'bcrypt-ts';
 import { and, asc, desc, eq, gt } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
 
 import {
   user,
@@ -14,6 +12,7 @@ import {
   vote,
 } from './schema';
 import { db } from '.';
+import { cache } from 'react';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -28,17 +27,73 @@ export async function getUser(email: string): Promise<Array<User>> {
   }
 }
 
-export async function createUser(email: string, password: string) {
-  const salt = genSaltSync(10);
-  const hash = hashSync(password, salt);
+export async function getUserById(id: string | null): Promise<Array<User>> {
+
+  if (!id) return []
 
   try {
-    return await db.insert(user).values({ email, password: hash });
+    return await db.select().from(user).where(eq(user.id, id));
+  } catch (error) {
+    console.error('Failed to get user from database');
+    throw error;
+  }
+}
+
+export async function createUser({ newUser }: { newUser: Omit<User, 'id'> }) {
+  const salt = genSaltSync(10);
+  const hash = hashSync(newUser.password, salt);
+
+  try {
+    return await db.insert(user).values({
+      email: newUser.email,
+      name: newUser.name,
+      role: newUser.role,
+      password: hash
+    });
   } catch (error) {
     console.error('Failed to create user in database');
     throw error;
   }
 }
+
+export async function deleteUser(userId: string) {
+
+  try {
+    return await db.delete(user).where(eq(user.id, userId));
+  } catch (error) {
+    console.error('Failed to delete user in database');
+    throw error;
+  }
+}
+
+export async function updateUser({
+  updatedUser,
+}: {
+  updatedUser: Partial<User>;
+}) {
+  try {
+    // If a password is provided, hash it
+    const updatedFields = { ...updatedUser };
+    if (updatedUser.password) {
+      const salt = genSaltSync(10);
+      updatedFields.password = hashSync(updatedUser.password, salt);
+    }
+
+    if(!updatedUser.id) {
+      throw new Error("No ID provided")
+    }
+
+    // Update the user in the database
+    return await db
+      .update(user)
+      .set(updatedFields)
+      .where(eq(user.id, updatedUser.id));
+  } catch (error) {
+    console.error('Failed to update user in the database');
+    throw error;
+  }
+}
+
 
 export async function saveChat({
   id,
@@ -158,4 +213,8 @@ export async function getVotesByChatId({ id }: { id: string }) {
     console.error('Failed to get votes by chat id from database', error);
     throw error;
   }
+}
+
+export async function getAllUsers() {
+  return await db.select().from(user);
 }

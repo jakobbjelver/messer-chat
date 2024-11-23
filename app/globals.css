@@ -65,7 +65,7 @@
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 270 100% 24.18%;
+    --primary: 270 100% 35%;
     --primary-foreground: 207 100% 96%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
@@ -73,7 +73,7 @@
     --muted-foreground: 240 5% 64.9%;
     --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 62.8% 38.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
@@ -143,4 +143,25 @@
 
 .suggestion-highlight {
   @apply bg-blue-200 hover:bg-blue-300 dark:hover:bg-blue-400/50 dark:text-blue-50 dark:bg-blue-500/40;
+}
+
+::-moz-selection { /* Code for Firefox */
+  @apply text-primary-foreground bg-primary
+}
+
+::selection {
+  @apply text-primary-foreground bg-primary
+
+}
+
+::-webkit-scrollbar {
+  @apply w-2 h-2
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-foreground/50 rounded-full
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-card rounded-full
 }

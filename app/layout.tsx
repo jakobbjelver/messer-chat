@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { Toaster } from 'sonner';
+import NextTopLoader from 'nextjs-toploader';
 
 import { ThemeProvider } from '@/components/theme-provider';
 
 import './globals.css';
+
+import 'tailwind-scrollbar'
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
@@ -56,13 +59,17 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased scrollbar scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar-thumb-foreground scrollbar-track-background">
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <NextTopLoader
+            color={'#911cff'}
+            showSpinner={false}
+          />
           <Toaster position="top-center" />
           {children}
         </ThemeProvider>

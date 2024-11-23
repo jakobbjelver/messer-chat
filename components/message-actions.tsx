@@ -6,7 +6,7 @@ import { useCopyToClipboard } from 'usehooks-ts';
 import type { Vote } from '@/lib/db/schema';
 import { getMessageIdFromAnnotations } from '@/lib/utils';
 
-import { CopyIcon, ThumbDownIcon, ThumbUpIcon } from './icons';
+import { ThumbDownIcon, ThumbUpIcon } from './icons';
 import { Button } from './ui/button';
 import {
   Tooltip,
@@ -14,7 +14,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from './ui/tooltip';
-import { Info } from 'lucide-react';
+import { Copy, CopyCheck, Info } from 'lucide-react';
+import { useState } from 'react';
+import { CopyButton } from './copy-button';
 
 export function MessageActions({
   chatId,
@@ -40,16 +42,7 @@ export function MessageActions({
       <div className="flex flex-row gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              className="py-1 px-2 h-fit text-muted-foreground"
-              variant="outline"
-              onClick={async () => {
-                await copyToClipboard(message.content as string);
-                toast.success('Copied to clipboard!');
-              }}
-            >
-              <CopyIcon />
-            </Button>
+            <CopyButton content={message.content}/>
           </TooltipTrigger>
           <TooltipContent>Copy</TooltipContent>
         </Tooltip>
@@ -57,9 +50,10 @@ export function MessageActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              className="py-1 px-2 h-fit text-muted-foreground !pointer-events-auto"
               disabled={vote?.isUpvoted}
+              className='size-8 text-muted-foreground !pointer-events-auto'
               variant="outline"
+              size={'icon'}
               onClick={async () => {
                 const messageId = getMessageIdFromAnnotations(message);
 
@@ -111,8 +105,9 @@ export function MessageActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              className="py-1 px-2 h-fit text-muted-foreground !pointer-events-auto"
+              className='size-8 text-muted-foreground !pointer-events-auto'
               variant="outline"
+              size={'icon'}
               disabled={vote && !vote.isUpvoted}
               onClick={async () => {
                 const messageId = getMessageIdFromAnnotations(message);
@@ -165,8 +160,9 @@ export function MessageActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              className="py-1 px-2 h-fit text-muted-foreground"
+              className='size-8 text-muted-foreground !pointer-events-auto'
               variant="outline"
+              size={'icon'}
               onClick={async () => {
                 await copyToClipboard(message.content as string);
                 toast.success('Copied to clipboard!');
@@ -175,7 +171,7 @@ export function MessageActions({
               <Info />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{message ? JSON.stringify(message?.toolInvocations) : 'No info'}</TooltipContent>
+          <TooltipContent>{message.id ? 'ID: ' + message.id : 'No info'}</TooltipContent>
         </Tooltip>
 
       </div>
