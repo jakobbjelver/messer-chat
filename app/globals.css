@@ -108,6 +108,7 @@
     font-style: normal;
     font-weight: 100 900;
     src: url(/fonts/geist.woff2) format("woff2");
+    font-display: swap; /* Add this line */
   }
 
   @font-face {
@@ -115,6 +116,7 @@
     font-style: normal;
     font-weight: 100 900;
     src: url(/fonts/geist-mono.woff2) format("woff2");
+    font-display: swap; /* Add this line */
   }
 }
 
@@ -151,7 +153,6 @@
 
 ::selection {
   @apply text-primary-foreground bg-primary
-
 }
 
 ::-webkit-scrollbar {
@@ -163,5 +164,5 @@
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-card rounded-full
+  @apply bg-transparent rounded-full
 }

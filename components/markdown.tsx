@@ -9,29 +9,24 @@ import { Circle } from 'lucide-react';
 
 const NonMemoizedMarkdown = ({ children}: { children: string }) => {
 
+  console.log("CONTENT: ",children)
+
   const DotIcon = () => (
     <span className='text-xs animate-pulse w-5 h-4 bg-foreground text-foreground rounded-full'>---</span> // Customize the icon as needed
   );
 
   const components: Partial<Components> = {
-    p: ({ children }) => {
-      const text = String(children);
-      // Replace the special character with the DotIcon component
-      return text.includes('@@DOT@@') ? (
-        <span>
-          {text.split('@@DOT@@').map((part, index) => (
-            <React.Fragment key={index}>
-              {part}
-              {index < text.split('@@DOT@@').length - 1 && <DotIcon />}
-            </React.Fragment>
-          ))}
-        </span>
-      ) : (
-        <span>
-          {children}
-        </span>
+    strong: ({ children }) => {
 
-      );
+      if(children?.toString().endsWith('@@DOT@@')) {
+        return <DotIcon />
+      } else {
+        return (
+          <span className='font-bold'>
+            {children}
+          </span>
+        )
+      }
     },
 
     // @ts-expect-error

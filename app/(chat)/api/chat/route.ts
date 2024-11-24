@@ -86,7 +86,7 @@ export async function POST(request: Request) {
   const streamingData = new StreamData();
 
   const result = await streamText({
-    model: customModel(model.apiIdentifier),
+    model: customModel(model.apiIdentifier, model.provider),
     system: systemPrompt,
     messages: coreMessages,
     maxSteps: 5,

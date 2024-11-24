@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 
 import type { Vote } from '@/lib/db/schema';
 
-import { SparklesIcon } from './icons';
+import { LoaderIcon, SparklesIcon } from './icons';
 import { Markdown } from './markdown';
 import { MessageActions } from './message-actions';
 import { PreviewAttachment } from './preview-attachment';
@@ -32,7 +32,7 @@ export const PreviewMessage = ({
     >
       <div
         className={cx(
-          'group-data-[role=user]/message:bg-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-xl',
+          'group-data-[role=user]/message:bg-primary group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-xl',
         )}
       >
         {message.role === 'assistant' && (
@@ -43,7 +43,7 @@ export const PreviewMessage = ({
         <div className="flex flex-col gap-2 max-w-[80dvw] md:max-w-[700px] text-wrap overflow-hidden">
           {message.content && (
             <div className="flex flex-col gap-4">
-              <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ' @@DOT@@' : '')) as string}</Markdown>
+              <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ' **@@DOT@@**' : '')) as string}</Markdown>
             </div>
           )}
 
@@ -127,9 +127,12 @@ export const ThinkingMessage = () => {
           <SparklesIcon size={14} />
         </div>
 
-        <div className="flex flex-col gap-2 w-full">
-          <div className="flex flex-col gap-4 text-muted-foreground">
-            Thinking...
+        <div className="flex flex-col gap-2 w-fit">
+          <div className="flex flex-row gap-4 text-muted-foreground relative ">
+            Thinking
+            <div className="animate-spin absolute text-zinc-500 top-1 -right-5">
+              <LoaderIcon />
+            </div>
           </div>
         </div>
       </div>

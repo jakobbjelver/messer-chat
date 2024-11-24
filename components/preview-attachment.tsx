@@ -1,7 +1,7 @@
 import type { Attachment } from 'ai';
 
 import { LoaderIcon } from './icons';
-import { File } from 'lucide-react';
+import { File, FileText } from 'lucide-react';
 
 export const PreviewAttachment = ({
   attachment,
@@ -25,7 +25,10 @@ export const PreviewAttachment = ({
               alt={name ?? 'An image attachment'}
               className="rounded-md size-full object-cover"
             />
-          ) : (
+          ) : contentType.startsWith('application') ? (
+            <FileText color='red'/>
+          )
+          : (
             <File/>
           )
         ) : (
