@@ -9,11 +9,11 @@ import { Circle } from 'lucide-react';
 
 const NonMemoizedMarkdown = ({ children}: { children: string }) => {
 
-  console.log("CONTENT: ",children)
-
   const DotIcon = () => (
     <span className='text-xs animate-pulse w-5 h-4 bg-foreground text-foreground rounded-full'>---</span> // Customize the icon as needed
   );
+
+  const dot = '@@DOT@@'
 
   const components: Partial<Components> = {
     strong: ({ children }) => {
@@ -32,6 +32,8 @@ const NonMemoizedMarkdown = ({ children}: { children: string }) => {
     // @ts-expect-error
     code: ({ node, inline, className, children, ...props }) => {
 
+      const content = String(children).replace(/\n$/, '').replace(dot, '')
+
       const match = /language-(\w+)/.exec(className || '');
       return !inline && match ? (
         // @ts-expect-error
@@ -39,7 +41,7 @@ const NonMemoizedMarkdown = ({ children}: { children: string }) => {
           {...props}
           className={`${className} relative overflow-clip rounded-md bg-clip-content`}
         >
-          <CopyButton content={String(children).replace(/\n$/, '')} className='top-3 right-3 absolute z-10 text-foreground' />
+          <CopyButton content={content} className='top-3 right-3 absolute z-10 text-foreground' />
           <SyntaxHighlighter
             // @ts-ignore
             style={materialDark}
@@ -47,7 +49,7 @@ const NonMemoizedMarkdown = ({ children}: { children: string }) => {
             PreTag="div"
             {...props}
           >
-            {String(children).replace(/\n$/, '')}
+            {content}
           </SyntaxHighlighter>
         </div>
       ) : (

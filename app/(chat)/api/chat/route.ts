@@ -4,8 +4,10 @@ import {
   convertToCoreMessages,
   streamObject,
   streamText,
+  tool,
 } from 'ai';
 import { z } from 'zod';
+import * as mathjs from 'mathjs';
 
 import { auth } from '@/app/(auth)/auth';
 import { customModel } from '@/lib/ai';
@@ -24,24 +26,79 @@ import {
 } from '@/lib/utils';
 
 import { generateTitleFromUserMessage } from '../../actions';
+import { createAISDKTools } from '@agentic/ai-sdk'
+import { BingClient } from '@agentic/bing'
+import axios from 'axios';
+import * as cheerio from 'cheerio';
+import TurndownService from 'turndown';
 
 export const maxDuration = 60;
 
 type AllowedTools =
-  | 'createDocument'
-  | 'updateDocument'
-  | 'requestSuggestions'
-  | 'getWeather';
+  | 'browse'
+  | 'calculate';
 
-const blocksTools: AllowedTools[] = [
-  'createDocument',
-  'updateDocument',
-  'requestSuggestions',
+const tools: AllowedTools[] = [
+  'browse',
+  'calculate',
 ];
 
-const weatherTools: AllowedTools[] = ['getWeather'];
+export type BrowseResponse = {
+  title: string;
+  content: string;
+  url: string;
+  isError?: boolean;
+}
 
-const allTools: AllowedTools[] = [...blocksTools, ...weatherTools];
+const search = new BingClient()
+
+// Define the scrape tool
+const browse = tool({
+  description:
+    'A tool for accessing websites and reading the web page content. ' +
+    'Example usage: access the website by providing a URL.',
+  parameters: z.object({ url: z.string().url() }),
+  execute: async ({ url }) => {
+    try {
+      // Fetch the HTML content of the page
+      const response = await axios.get(url);
+      const html = response.data;
+
+      // Load the HTML into cheerio
+      const $ = cheerio.load(html);
+
+      // Extract the main content (you can adjust the selector as needed)
+      const mainContent = $('body').html(); // You can refine this to target specific elements
+
+      // Convert HTML to Markdown
+      const turndownService = new TurndownService();
+
+      if(!mainContent) {
+        throw new Error('No main content present on page')
+      }
+
+      const content = turndownService.turndown(mainContent);
+
+      // You can extract specific elements if needed, or return the entire HTML
+      // For example, to get the title of the page:
+      const title = $('title').text();
+
+      return {
+        title, // Return the title as an example
+        content,
+        url
+      } as BrowseResponse;
+    } catch (error: any) {
+      console.error('Error during web scraping:', error);
+      return {
+        title: 'Failed to access website', // Return the title as an example
+        content: error?.message || 'An unknown error occured',
+        url: '',
+        isError: true
+      } as BrowseResponse;
+    }
+  },
+});
 
 export async function POST(request: Request) {
   const {
@@ -89,14 +146,26 @@ export async function POST(request: Request) {
     model: customModel(model.apiIdentifier, model.provider),
     system: systemPrompt,
     messages: coreMessages,
-    maxSteps: 5,
-    experimental_activeTools: [],
-    tools: {},
+    maxSteps: 4,
+    tools: {
+      calculate: tool({
+        description:
+          'A tool for evaluating mathematical expressions. ' +
+          'Example expressions: ' +
+          "'1.2 * (2 + 4.5)', '12.7 cm to inch', 'sin(45 deg) ^ 2'.",
+        parameters: z.object({ expression: z.string() }),
+        execute: async ({ expression }) => mathjs.evaluate(expression),
+      }),
+      browse: browse,
+      ...createAISDKTools(search)
+    },
     onFinish: async ({ response }) => {
       if (session.user?.id) {
         try {
           const responseMessagesWithoutIncompleteToolCalls =
             sanitizeResponseMessages(response.messages);
+          
+            if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
 
           await saveMessages({
             messages: responseMessagesWithoutIncompleteToolCalls.map(

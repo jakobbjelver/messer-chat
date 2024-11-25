@@ -149,7 +149,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
         </div>
         <SidebarGroupContent>
           <div className="flex flex-col">
-            {[44, 32, 28, 64, 52].map((item) => (
+            {[64, 52, 73, 39, 67, 61, 79, 45].map((item) => (
               <div
                 key={item}
                 className="rounded-md h-8 flex gap-2 px-2 items-center"
@@ -175,7 +175,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       <SidebarGroup>
         <SidebarGroupContent>
           <div className="text-zinc-500 w-full flex flex-row justify-center items-center text-center text-sm gap-2">
-              Your conversations will appear here once you start chatting.
+            Your conversations will appear here once you start chatting.
           </div>
         </SidebarGroupContent>
       </SidebarGroup>
@@ -219,13 +219,14 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     <>
       <SidebarGroup>
         <SidebarGroupContent>
-          <SidebarMenu>
+          <SidebarMenu className='relative -my-4'>
             {history &&
               (() => {
                 const groupedChats = groupChatsByDate(history);
 
                 return (
                   <>
+                    <div className='bg-gradient-to-b from-sidebar h-10 -mt-10 sticky top-0 left-0 z-10' />
                     {groupedChats.today.length > 0 && (
                       <>
                         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
@@ -325,6 +326,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                         ))}
                       </>
                     )}
+                    <div className='bg-gradient-to-t from-sidebar h-10 -mb-10 sticky bottom-0 left-0 z-10' />
                   </>
                 );
               })()}

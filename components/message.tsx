@@ -10,7 +10,9 @@ import { LoaderIcon, SparklesIcon } from './icons';
 import { Markdown } from './markdown';
 import { MessageActions } from './message-actions';
 import { PreviewAttachment } from './preview-attachment';
-import { Weather } from './weather';
+import { Calculate } from './tools/calculate';
+import { Search } from './tools/search';
+import { Browse } from './tools/browse';
 
 export const PreviewMessage = ({
   chatId,
@@ -52,14 +54,22 @@ export const PreviewMessage = ({
               {message.toolInvocations.map((toolInvocation) => {
                 const { toolName, toolCallId, state, args } = toolInvocation;
 
+                console.log("toolName", toolName)
+
                 if (state === 'result') {
                   const { result } = toolInvocation;
 
                   return (
                     <div key={toolCallId}>
-                      {toolName === 'getWeather' ? (
-                        <Weather weatherAtLocation={result} />
-                      ) : (
+                      {toolName === 'calculate' ? (
+                      <Calculate content={result}/>
+                    ) : toolName === 'bing_web_search' ? (
+                      <Search content={result}/>
+                    ) : 
+                    toolName === 'browse' ? (
+                      <Browse content={result}/>
+                    )
+                    : (
                         <pre>{JSON.stringify(result, null, 2)}</pre>
                       )}
                     </div>
@@ -69,11 +79,11 @@ export const PreviewMessage = ({
                   <div
                     key={toolCallId}
                     className={cx({
-                      skeleton: ['getWeather'].includes(toolName),
+                      skeleton: ['calculate'].includes(toolName),
                     })}
                   >
-                    {toolName === 'getWeather' ? (
-                      <Weather />
+                    {toolName === 'calculate' ? (
+                      <Calculate/>
                     ) : null}
                   </div>
                 );
@@ -130,7 +140,7 @@ export const ThinkingMessage = () => {
         <div className="flex flex-col gap-2 w-fit">
           <div className="flex flex-row gap-4 text-muted-foreground relative ">
             Thinking
-            <div className="animate-spin absolute text-zinc-500 top-1 -right-5">
+            <div className="animate-spin absolute text-zinc-500 top-1 -right-6">
               <LoaderIcon />
             </div>
           </div>
