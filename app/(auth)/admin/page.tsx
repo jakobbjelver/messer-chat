@@ -2,9 +2,9 @@ import { User } from "@/lib/db/schema"
 import { columns } from "./columns"
 import { DataTable } from "./data-table"
 import { getAllUsers } from "@/lib/db/queries"
-import { auth } from "../auth"
 import { UserRole } from "@/types"
 import { notFound } from "next/navigation"
+import { auth } from '@/app/(auth)/auth';
 
 export default async function AdminPage() {
 

@@ -13,10 +13,24 @@ import {
 } from './schema';
 import { db } from '.';
 import { cache } from 'react';
+import { auth } from '@/app/(auth)/auth';
+import { UserRole } from '@/types';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
 // https://authjs.dev/reference/adapter/drizzle
+
+export const adminProtect = cache(async () => {
+  const currenAuthtUserId = (await auth())?.user?.id
+
+  if (!currenAuthtUserId) throw new Error('User not logged in')
+
+  const [currentDataUser] = await getUserById(currenAuthtUserId)
+
+  if (currentDataUser.role !== UserRole.ADMIN) throw new Error('Missing permission')
+
+});
+
 
 export async function getUser(email: string): Promise<Array<User>> {
   try {
@@ -40,10 +54,14 @@ export async function getUserById(id: string | null): Promise<Array<User>> {
 }
 
 export async function createUser({ newUser }: { newUser: Omit<User, 'id'> }) {
-  const salt = genSaltSync(10);
-  const hash = hashSync(newUser.password, salt);
-
   try {
+
+    await adminProtect()
+
+    const salt = genSaltSync(10);
+    const hash = hashSync(newUser.password, salt);
+
+
     return await db.insert(user).values({
       email: newUser.email,
       name: newUser.name,
@@ -59,6 +77,8 @@ export async function createUser({ newUser }: { newUser: Omit<User, 'id'> }) {
 export async function deleteUser(userId: string) {
 
   try {
+    await adminProtect()
+
     return await db.delete(user).where(eq(user.id, userId));
   } catch (error) {
     console.error('Failed to delete user in database');
@@ -72,6 +92,8 @@ export async function updateUser({
   updatedUser: Partial<User>;
 }) {
   try {
+    await adminProtect()
+
     // If a password is provided, hash it
     const updatedFields = { ...updatedUser };
     if (updatedUser.password) {
@@ -79,7 +101,7 @@ export async function updateUser({
       updatedFields.password = hashSync(updatedUser.password, salt);
     }
 
-    if(!updatedUser.id) {
+    if (!updatedUser.id) {
       throw new Error("No ID provided")
     }
 
@@ -216,5 +238,7 @@ export async function getVotesByChatId({ id }: { id: string }) {
 }
 
 export async function getAllUsers() {
+  await adminProtect()
+
   return await db.select().from(user);
 }

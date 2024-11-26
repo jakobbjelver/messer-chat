@@ -28,6 +28,7 @@ import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { ArrowUp, Paperclip } from 'lucide-react';
+import { useDropzone } from 'react-dropzone';
 
 const suggestedActions = [
   {
@@ -80,6 +81,7 @@ export function MultimodalInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
 
+
   useEffect(() => {
     if (textareaRef.current) {
       adjustHeight();
@@ -118,6 +120,32 @@ export function MultimodalInput({
     setInput(event.target.value);
     adjustHeight();
   };
+
+  const onDrop = async (acceptedFiles: File[]) => {
+    setUploadQueue(acceptedFiles.map((file) => file.name));
+
+    try {
+      const uploadPromises = acceptedFiles.map((file) => uploadFile(file));
+      const uploadedAttachments = await Promise.all(uploadPromises);
+      const successfullyUploadedAttachments = uploadedAttachments.filter(
+        (attachment) => attachment !== undefined,
+      );
+
+      setAttachments((currentAttachments) => [
+        ...currentAttachments,
+        ...successfullyUploadedAttachments,
+      ]);
+    } catch (error) {
+      console.error('Error uploading files!', error);
+    } finally {
+      setUploadQueue([]);
+    }
+  };
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    multiple: true,
+  });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
@@ -241,8 +269,7 @@ export function MultimodalInput({
         ref={fileInputRef}
         multiple
         onChange={handleFileChange}
-        tabIndex={-1}
-      />
+        tabIndex={-1} />
 
       {(attachments.length > 0 || uploadQueue.length > 0) && (
         <div className="flex flex-row gap-2 overflow-x-scroll items-end">
@@ -265,12 +292,14 @@ export function MultimodalInput({
       )}
 
       <Textarea
+        {...getRootProps()}
         ref={textareaRef}
-        placeholder="Send a message..."
+        placeholder={!isDragActive ? "Send a message..." : "Drop files here"}
         value={input}
         onChange={handleInput}
         className={cx(
           'min-h-[24px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted p-4',
+          `rounded-xl border-2 border-transparent ${isDragActive ? 'bg-muted/60 border-ring border-dashed' : ''}`,
           className,
         )}
         rows={2}
@@ -287,6 +316,7 @@ export function MultimodalInput({
           }
         }}
       />
+      <input {...getInputProps()} type='hidden' />
 
       {isLoading ? (
         <Button
@@ -310,7 +340,7 @@ export function MultimodalInput({
           }}
           disabled={input.length === 0 || uploadQueue.length > 0}
         >
-          <ArrowUp className='scale-125'/>
+          <ArrowUp className='scale-125' />
         </Button>
       )}
 

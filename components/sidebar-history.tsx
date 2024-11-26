@@ -219,7 +219,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     <>
       <SidebarGroup>
         <SidebarGroupContent>
-          <SidebarMenu className='relative -my-4'>
+          <SidebarMenu className='relative'>
             {history &&
               (() => {
                 const groupedChats = groupChatsByDate(history);
