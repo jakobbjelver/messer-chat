@@ -1,19 +1,25 @@
 import type { Attachment } from 'ai';
 
 import { LoaderIcon } from './icons';
-import { File, FileText } from 'lucide-react';
+import { File, FileText, X } from 'lucide-react';
+import { Button } from './ui/button';
 
 export const PreviewAttachment = ({
   attachment,
   isUploading = false,
+  onDelete,
 }: {
   attachment: Attachment;
   isUploading?: boolean;
+  onDelete?: (attachment: Attachment) => Promise<void>
 }) => {
   const { name, url, contentType } = attachment;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 relative p-2">
+      {!isUploading && <Button onClick={() => onDelete && onDelete(attachment)} className='absolute right-0 top-0 z-10 rounded-full size-8' variant={'secondary'} size={'icon'}>
+        <X/>
+      </Button>}
       <div className="w-20 aspect-video bg-muted rounded-md relative flex flex-col items-center justify-center">
         {contentType ? (
           contentType.startsWith('image') ? (

@@ -121,32 +121,6 @@ export function MultimodalInput({
     adjustHeight();
   };
 
-  const onDrop = async (acceptedFiles: File[]) => {
-    setUploadQueue(acceptedFiles.map((file) => file.name));
-
-    try {
-      const uploadPromises = acceptedFiles.map((file) => uploadFile(file));
-      const uploadedAttachments = await Promise.all(uploadPromises);
-      const successfullyUploadedAttachments = uploadedAttachments.filter(
-        (attachment) => attachment !== undefined,
-      );
-
-      setAttachments((currentAttachments) => [
-        ...currentAttachments,
-        ...successfullyUploadedAttachments,
-      ]);
-    } catch (error) {
-      console.error('Error uploading files!', error);
-    } finally {
-      setUploadQueue([]);
-    }
-  };
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    multiple: true,
-  });
-
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
 
@@ -199,6 +173,27 @@ export function MultimodalInput({
     }
   };
 
+  const deleteFile = async (attachment: Attachment) => {
+    try {
+      const response = await fetch(`/api/files/upload?filename=${attachment.name}`, {
+        method: 'DELETE',
+      });
+  
+      if (response.ok) {
+        setAttachments((currentAttachments) =>
+          currentAttachments.filter((a) => a.name !== attachment.name)
+        );
+
+      } else {
+        const { error } = await response.json();
+        toast.error(error);
+      }
+    } catch (error) {
+      console.error(error)
+      toast.error('Failed to delete file, please try again!');
+    }
+  };
+
   const handleFileChange = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const files = Array.from(event.target.files || []);
@@ -224,6 +219,33 @@ export function MultimodalInput({
     },
     [setAttachments],
   );
+
+
+  const onDrop = async (acceptedFiles: File[]) => {
+    setUploadQueue(acceptedFiles.map((file) => file.name));
+
+    try {
+      const uploadPromises = acceptedFiles.map((file) => uploadFile(file));
+      const uploadedAttachments = await Promise.all(uploadPromises);
+      const successfullyUploadedAttachments = uploadedAttachments.filter(
+        (attachment) => attachment !== undefined,
+      );
+
+      setAttachments((currentAttachments) => [
+        ...currentAttachments,
+        ...successfullyUploadedAttachments,
+      ]);
+    } catch (error) {
+      console.error('Error uploading files!', error);
+    } finally {
+      setUploadQueue([]);
+    }
+  };
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    multiple: true,
+  });
 
   return (
     <div className="relative w-full flex flex-col gap-4">
@@ -274,7 +296,11 @@ export function MultimodalInput({
       {(attachments.length > 0 || uploadQueue.length > 0) && (
         <div className="flex flex-row gap-2 overflow-x-scroll items-end">
           {attachments.map((attachment) => (
-            <PreviewAttachment key={attachment.url} attachment={attachment} />
+            <PreviewAttachment 
+            key={attachment.url} 
+            attachment={attachment} 
+            onDelete={() => deleteFile(attachment)} // Pass the delete function
+            />
           ))}
 
           {uploadQueue.map((filename) => (

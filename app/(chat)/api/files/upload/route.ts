@@ -1,4 +1,4 @@
-import { put } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -64,5 +64,28 @@ export async function POST(request: Request) {
       { error: 'Failed to process request' },
       { status: 500 },
     );
+  }
+}
+
+export async function DELETE(request: Request) {
+  const session = await auth();
+
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const url = new URL(request.url);
+  const filename = url.searchParams.get('filename');
+
+  if (!filename) {
+    return NextResponse.json({ error: 'Filename is required' }, { status: 400 });
+  }
+
+  try {
+    await del(filename); // Call the delete function from @vercel/blob
+
+    return NextResponse.json({ message: 'File deleted successfully' });
+  } catch (error) {
+    return NextResponse.json({ error: 'Delete failed' }, { status: 500 });
   }
 }
