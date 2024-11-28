@@ -153,11 +153,11 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
   if (isLoading) {
     return (
       <SidebarGroup>
-        <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
+        <div className="px-2 py-3 text-xs text-sidebar-foreground/50">
           Today
         </div>
         <SidebarGroupContent>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1">
             {[64, 52, 73, 39, 67, 61, 79, 45].map((item) => (
               <div
                 key={item}

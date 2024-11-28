@@ -58,7 +58,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup className="-mx-2">
+        <SidebarGroup className='px-0'>
           <SidebarHistory user={user} />
         </SidebarGroup>
       </SidebarContent>

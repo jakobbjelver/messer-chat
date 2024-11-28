@@ -92,7 +92,7 @@ export function Chat({
             )}
 
           {/* Last message is from user? Also a sort of error */}
-          {(error || (messages[messages.length - 1].role === 'user' && !isLoading)) && (
+          {(error || (messages.length > 0 && messages[messages.length - 1].role === 'user' && !isLoading)) && (
               <ErrorMessage error={error} retry={reload} />
             )}
 

@@ -31,7 +31,7 @@ export function UserForm({
     const [showPassword, setShowPassword] = useState(false)
 
     return (
-        <Form action={action} className="flex flex-col gap-4 md:px-4 px-16">
+        <Form action={action} className="flex flex-col gap-4">
             <Input
                 id="id"
                 name="id"

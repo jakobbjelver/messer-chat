@@ -42,15 +42,13 @@ export default function UserEditor({ user }: { user: User }) {
     };
 
     return (
-        <div className="flex h-dvh w-screen items-start pt-12 md:pt-0 md:items-center justify-center bg-background">
-            <div className="w-full max-w-md overflow-hidden rounded-2xl gap-6 flex flex-col">
-                <div className="flex flex-col items-center justify-center gap-2 px-4 text-center sm:px-16">
+            <div>
+                <div className="flex flex-col items-center justify-center gap-2 text-center sm:px-16">
                     <h3 className="text-3xl font-bold dark:text-zinc-50">{actionName} user</h3>
                 </div>
                 <UserForm action={handleSubmit} existingUser={user}>
                     <SubmitButton isSuccessful={isSuccessful}>{actionName}</SubmitButton>
                 </UserForm>
             </div>
-        </div>
     );
 }
