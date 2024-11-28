@@ -1,4 +1,4 @@
-import type { Message } from 'ai';
+import type { ChatRequestOptions, Message } from 'ai';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { useCopyToClipboard } from 'usehooks-ts';
@@ -14,7 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from './ui/tooltip';
-import { Copy, CopyCheck, Info } from 'lucide-react';
+import { Copy, CopyCheck, Info, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { CopyButton } from './copy-button';
 
@@ -23,11 +23,13 @@ export function MessageActions({
   message,
   vote,
   isLoading,
+  retry,
 }: {
   chatId: string;
   message: Message;
   vote: Vote | undefined;
   isLoading: boolean;
+  retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>
 }) {
   const { mutate } = useSWRConfig();
   const [_, copyToClipboard] = useCopyToClipboard();
@@ -42,9 +44,24 @@ export function MessageActions({
       <div className="flex flex-row gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
-            <CopyButton content={message.content}/>
+            <CopyButton content={message.content} />
           </TooltipTrigger>
           <TooltipContent>Copy</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              disabled={isLoading}
+              className='size-8 text-muted-foreground !pointer-events-auto'
+              variant="outline"
+              size={'icon'}
+              onClick={() => retry({ headers: { 'retryMessageId': message.id } })}
+            >
+              <RotateCcw/>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Retry</TooltipContent>
         </Tooltip>
 
         <Tooltip>

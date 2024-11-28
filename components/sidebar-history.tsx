@@ -36,6 +36,8 @@ import {
 } from '@/components/ui/sidebar';
 import type { Chat } from '@/lib/db/schema';
 import { fetcher } from '@/lib/utils';
+import { Ellipsis, PenBox } from 'lucide-react';
+import { Button } from './ui/button';
 
 type GroupedChats = {
   today: Chat[];
@@ -65,10 +67,10 @@ const ChatItem = ({
     <DropdownMenu modal={true}>
       <DropdownMenuTrigger asChild>
         <SidebarMenuAction
-          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5"
+          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5 "
           showOnHover={!isActive}
         >
-          <MoreHorizontalIcon />
+          <Ellipsis size={22} />
           <span className="sr-only">More</span>
         </SidebarMenuAction>
       </DropdownMenuTrigger>
@@ -79,6 +81,13 @@ const ChatItem = ({
         >
           <TrashIcon />
           <span>Delete</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onSelect={() => onDelete(chat.id)}
+        >
+          <PenBox />
+          <span>Edit</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -226,10 +235,10 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
 
                 return (
                   <>
-                    <div className='bg-gradient-to-b from-sidebar h-10 -mt-10 sticky top-0 left-0 z-10' />
+                    <div className='bg-gradient-to-b from-sidebar h-10 -mt-12 sticky top-0 left-0 z-10' />
                     {groupedChats.today.length > 0 && (
                       <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
+                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
                           Today
                         </div>
                         {groupedChats.today.map((chat) => (
@@ -249,7 +258,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
 
                     {groupedChats.yesterday.length > 0 && (
                       <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-6">
+                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
                           Yesterday
                         </div>
                         {groupedChats.yesterday.map((chat) => (
@@ -269,7 +278,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
 
                     {groupedChats.lastWeek.length > 0 && (
                       <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-6">
+                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
                           Last 7 days
                         </div>
                         {groupedChats.lastWeek.map((chat) => (
@@ -289,7 +298,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
 
                     {groupedChats.lastMonth.length > 0 && (
                       <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-6">
+                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
                           Last 30 days
                         </div>
                         {groupedChats.lastMonth.map((chat) => (
@@ -333,7 +342,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog} >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>

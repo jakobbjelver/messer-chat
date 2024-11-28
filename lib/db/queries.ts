@@ -1,7 +1,7 @@
 'server-only';
 
 import { genSaltSync, hashSync } from 'bcrypt-ts';
-import { and, asc, desc, eq, gt } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 
 import {
   user,
@@ -151,6 +151,19 @@ export async function deleteChatById({ id }: { id: string }) {
   }
 }
 
+export async function getMessageById({ id }: { id: string }) {
+  try {
+    return await db
+      .select()
+      .from(message)
+      .where(eq(message.id, id))
+  } catch (error) {
+    console.error('Failed to get chats by user from database');
+    throw error;
+  }
+}
+
+
 export async function getChatsByUserId({ id }: { id: string }) {
   try {
     return await db
@@ -176,7 +189,15 @@ export async function getChatById({ id }: { id: string }) {
 
 export async function saveMessages({ messages }: { messages: Array<Message> }) {
   try {
-    return await db.insert(message).values(messages);
+    await db
+      .insert(message)
+      .values(messages)
+      .onConflictDoUpdate({ // Conflict ID = Upsert (regenerated message)
+        target: message.id, 
+        set: {
+          content: sql.raw(`excluded.${message.content.name}`)
+        },
+      });
   } catch (error) {
     console.error('Failed to save messages in database', error);
     throw error;

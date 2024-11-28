@@ -11,13 +11,13 @@ export const PreviewAttachment = ({
 }: {
   attachment: Attachment;
   isUploading?: boolean;
-  onDelete?: (attachment: Attachment) => Promise<void>
+  onDelete?: () => Promise<void>
 }) => {
   const { name, url, contentType } = attachment;
 
   return (
     <div className="flex flex-col gap-2 relative p-2">
-      {!isUploading && <Button onClick={() => onDelete && onDelete(attachment)} className='absolute right-0 top-0 z-10 rounded-full size-8' variant={'secondary'} size={'icon'}>
+      {!isUploading && <Button onClick={onDelete && onDelete} className='absolute right-0 top-0 z-10 rounded-full size-8' variant={'secondary'} size={'icon'}>
         <X/>
       </Button>}
       <div className="w-20 aspect-video bg-muted rounded-md relative flex flex-col items-center justify-center">

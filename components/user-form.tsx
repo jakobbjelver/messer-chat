@@ -12,6 +12,9 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { User } from '@/lib/db/schema';
+import { useState } from 'react';
+import { Button } from './ui/button';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function UserForm({
     action,
@@ -24,6 +27,9 @@ export function UserForm({
     >;
     children: React.ReactNode;
 }) {
+
+    const [showPassword, setShowPassword] = useState(false)
+
     return (
         <Form action={action} className="flex flex-col gap-4 md:px-4 px-16">
             <Input
@@ -74,7 +80,7 @@ export function UserForm({
                 />
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 relative">
                 <Label
                     htmlFor="password"
                     className="text-zinc-600 font-normal dark:text-zinc-400"
@@ -87,9 +93,12 @@ export function UserForm({
                     name="password"
                     className="bg-muted text-md md:text-sm"
                     autoComplete='new-password'
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     required={!existingUser}
                 />
+                <Button type='button' className='absolute right-1.5 top-[26px] size-8 hover:bg-card/75' variant={'outline'} size={'icon'} onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff/> : <Eye/>}
+                </Button>
             </div>
 
             <div className="flex flex-col gap-2">

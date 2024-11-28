@@ -125,7 +125,9 @@ export function MultimodalInput({
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
 
   const submitForm = useCallback(() => {
-    window.history.replaceState({}, '', `/chat/${chatId}`);
+
+    // This is now done in chat in order to prevent 404
+    // window.history.replaceState({}, '', `/chat/${chatId}`);
 
     handleSubmit(undefined, {
       experimental_attachments: attachments,
@@ -324,11 +326,11 @@ export function MultimodalInput({
         value={input}
         onChange={handleInput}
         className={cx(
-          'min-h-[24px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted p-4',
+          'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(80dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
           `rounded-xl border-2 border-transparent ${isDragActive ? 'bg-muted/60 border-ring border-dashed' : ''}`,
           className,
         )}
-        rows={2}
+        rows={1}
         autoFocus
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {

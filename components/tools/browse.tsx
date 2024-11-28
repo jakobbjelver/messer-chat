@@ -10,10 +10,20 @@ import {
 import Link from "next/link";
 import { Badge } from "../ui/badge";
 import { BrowseResponse } from "@/app/(chat)/api/chat/route";
+import { ThinkingMessage } from "../message";
 
 export function Browse({
     content
-}: { content: string }) {
+}: { content?: string }) {
+
+    if(!content) {
+        return (
+            <ThinkingMessage>
+                <Compass size={18} />
+                Browsing
+            </ThinkingMessage>
+        )
+    }
 
     const browseResponse = content as unknown as BrowseResponse
 

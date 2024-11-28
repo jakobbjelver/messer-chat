@@ -206,6 +206,11 @@ export function getMostRecentUserMessage(messages: Array<CoreMessage>) {
   return userMessages.at(-1);
 }
 
+export function getMostRecentAssistantMessage(messages: Message[]) {
+  const userMessages = messages.filter((message) => message.role === 'assistant');
+  return userMessages.at(-1);
+}
+
 export function getMessageIdFromAnnotations(message: Message) {
   if (!message.annotations) return message.id;
 

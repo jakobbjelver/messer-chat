@@ -1,4 +1,5 @@
 import {
+  ChatRequestOptions,
   type Message,
   StreamData,
   convertToCoreMessages,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/db/queries';
 import {
   generateUUID,
+  getMostRecentAssistantMessage,
   getMostRecentUserMessage,
   sanitizeResponseMessages,
 } from '@/lib/utils';
@@ -50,14 +52,35 @@ export type BrowseResponse = {
   isError?: boolean;
 }
 
+export type CalculateResponse = {
+  result: string;
+  expression: string;
+}
+
 const search = new BingClient()
+
+const calculate = tool({
+  description:
+    'A tool for evaluating mathematical expressions. ' +
+    'Example expressions: ' +
+    "'1.2 * (2 + 4.5)', '12.7 cm to inch', 'sin(45 deg) ^ 2'.",
+  parameters: z.object({ expression: z.string() }),
+  execute: async ({ expression }) => {
+    return {
+      result: mathjs.evaluate(expression),
+      expression
+    } as CalculateResponse
+  },
+})
 
 // Define the scrape tool
 const browse = tool({
   description:
     'A tool for accessing websites and reading the web page content. ' +
     'Example usage: access the website by providing a URL.',
-  parameters: z.object({ url: z.string().url() }),
+  parameters: z.object({
+    url: z.string(), // Using .url() will cause error with Gemini
+  }),
   execute: async ({ url }) => {
     try {
       // Fetch the HTML content of the page
@@ -73,7 +96,7 @@ const browse = tool({
       // Convert HTML to Markdown
       const turndownService = new TurndownService();
 
-      if(!mainContent) {
+      if (!mainContent) {
         throw new Error('No main content present on page')
       }
 
@@ -93,22 +116,30 @@ const browse = tool({
       return {
         title: 'Failed to access website', // Return the title as an example
         content: error?.message || 'An unknown error occured',
-        url: '',
+        url,
         isError: true
       } as BrowseResponse;
     }
   },
 });
 
+
 export async function POST(request: Request) {
   const {
     id,
     messages,
     modelId,
-  }: { id: string; messages: Array<Message>; modelId: string } =
-    await request.json();
+  }: {
+    id: string;
+    messages: Array<Message>;
+    modelId: string;
+  } = await request.json();
 
   const session = await auth();
+
+  const retryMessageId = request.headers.get('retryMessageId');
+
+  console.log("retryMessageId: ", retryMessageId)
 
   if (!session || !session.user || !session.user.id) {
     return new Response('Unauthorized', { status: 401 });
@@ -129,12 +160,15 @@ export async function POST(request: Request) {
 
   const chat = await getChatById({ id });
 
+
+
   if (!chat) {
     const title = await generateTitleFromUserMessage({ message: userMessage });
     await saveChat({ id, userId: session.user.id, title });
   }
 
-  await saveMessages({
+  // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
+  !retryMessageId && await saveMessages({
     messages: [
       { ...userMessage, id: generateUUID(), createdAt: new Date(), chatId: id },
     ],
@@ -142,35 +176,31 @@ export async function POST(request: Request) {
 
   const streamingData = new StreamData();
 
-  const result = await streamText({
-    model: customModel(model.apiIdentifier, model.provider),
-    system: systemPrompt,
-    messages: coreMessages,
-    maxSteps: 4,
-    tools: {
-      calculate: tool({
-        description:
-          'A tool for evaluating mathematical expressions. ' +
-          'Example expressions: ' +
-          "'1.2 * (2 + 4.5)', '12.7 cm to inch', 'sin(45 deg) ^ 2'.",
-        parameters: z.object({ expression: z.string() }),
-        execute: async ({ expression }) => mathjs.evaluate(expression),
-      }),
-      browse: browse,
-      ...createAISDKTools(search)
-    },
-    onFinish: async ({ response }) => {
-      if (session.user?.id) {
-        try {
-          const responseMessagesWithoutIncompleteToolCalls =
-            sanitizeResponseMessages(response.messages);
-          
+  try {
+    const result = await streamText({
+      model: customModel(model.apiIdentifier, model.provider),
+      system: systemPrompt,
+      messages: coreMessages,
+      maxSteps: 4,
+      tools: {
+        calculate: calculate,
+        browse: browse,
+        ...createAISDKTools(search)
+      },
+      onFinish: async ({ response }) => {
+        if (session.user?.id) {
+          try {
+            const responseMessagesWithoutIncompleteToolCalls =
+              sanitizeResponseMessages(response.messages);
+
             if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
 
-          await saveMessages({
-            messages: responseMessagesWithoutIncompleteToolCalls.map(
-              (message) => {
-                const messageId = generateUUID();
+            // Save new assistant
+            await saveMessages({
+              messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
+                const messageId = retryMessageId && retryMessageId !== 'null' ? retryMessageId : generateUUID();
+
+                console.log("Is replacing message: ", retryMessageId && retryMessageId !== 'null')
 
                 if (message.role === 'assistant') {
                   streamingData.appendMessageAnnotation({
@@ -185,25 +215,30 @@ export async function POST(request: Request) {
                   content: message.content,
                   createdAt: new Date(),
                 };
-              },
-            ),
-          });
-        } catch (error) {
-          console.error('Failed to save chat');
+              }),
+            })
+
+          } catch (error) {
+            console.error('Failed to save chat');
+          }
         }
-      }
 
-      streamingData.close();
-    },
-    experimental_telemetry: {
-      isEnabled: true,
-      functionId: 'stream-text',
-    },
-  });
+        streamingData.close();
+      },
+      experimental_telemetry: {
+        isEnabled: true,
+        functionId: 'stream-text',
+      },
+    });
 
-  return result.toDataStreamResponse({
-    data: streamingData,
-  });
+    return result.toDataStreamResponse({
+      data: streamingData,
+    });
+  } catch (error) {
+    console.error("Failed generating response: ", error)
+    throw error
+  }
+
 }
 
 export async function DELETE(request: Request) {

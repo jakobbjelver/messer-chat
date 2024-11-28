@@ -9,9 +9,19 @@ import {
 } from "@/components/ui/accordion"
 import Link from "next/link";
 import { Badge } from "../ui/badge";
+import { ThinkingMessage } from "../message";
 export function Search({
     content
-}: { content: string }) {
+}: { content?: string }) {
+
+    if(!content) {
+        return (
+            <ThinkingMessage>
+                <SearchIcon size={18} />
+                Searching
+            </ThinkingMessage>
+        )
+    }
 
     const searchResponse = content as unknown as bing.SearchResponse
 
@@ -24,7 +34,7 @@ export function Search({
             <CardContent>
                 <Accordion type="single" collapsible>
                     <AccordionItem value="item-1">
-                        <AccordionTrigger className="text-sm">Looked at {searchResponse.webPages.value.length} pages</AccordionTrigger>
+                        <AccordionTrigger className="text-sm">Looked at {searchResponse.webPages.value?.length} pages</AccordionTrigger>
                         <AccordionContent>
                             <ol className="list-decimal">
                                 {searchResponse.webPages.value.map((page) => (

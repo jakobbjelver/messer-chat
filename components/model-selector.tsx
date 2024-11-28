@@ -10,10 +10,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { models } from '@/lib/ai/models';
+import { ModelProvider, models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
-import { CheckCirclFillIcon, ChevronDownIcon } from './icons';
+import { CheckCirclFillIcon, ChevronDownIcon, LogoGoogle, LogoOpenAI } from './icons';
 
 export function ModelSelector({
   selectedModelId,
@@ -59,14 +59,22 @@ export function ModelSelector({
             className="gap-4 group/item flex flex-row justify-between items-center"
             data-active={model.id === optimisticModelId}
           >
-            <div className="flex flex-col gap-1 items-start">
-              {model.label}
-              {model.description && (
-                <div className="text-xs text-muted-foreground">
-                  {model.description}
-                </div>
-              )}
+            <div className='grid grid-flow-col gap-3 items-center'>
+              {model.provider === ModelProvider.GOOGLE ?
+                <LogoGoogle />
+                : model.provider === ModelProvider.OPEN_AI ?
+                  <LogoOpenAI /> :
+                  null}
+              <div className="flex flex-col gap-1 items-start">
+                {model.label}
+                {model.description && (
+                  <div className="text-xs text-muted-foreground">
+                    {model.description}
+                  </div>
+                )}
+              </div>
             </div>
+
             <div className="text-primary dark:text-primary-foreground opacity-0 group-data-[active=true]/item:opacity-100">
               <CheckCirclFillIcon />
             </div>

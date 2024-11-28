@@ -1,6 +1,6 @@
 'use client';
 
-import type { Message } from 'ai';
+import type { ChatRequestOptions, Message } from 'ai';
 import cx from 'classnames';
 import { motion } from 'framer-motion';
 
@@ -13,17 +13,30 @@ import { PreviewAttachment } from './preview-attachment';
 import { Calculate } from './tools/calculate';
 import { Search } from './tools/search';
 import { Browse } from './tools/browse';
+import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
+import { Button } from './ui/button';
+import { AlertCircle, RotateCcw } from 'lucide-react';
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { CallStackFormatter } from './callstack-formater';
 
 export const PreviewMessage = ({
   chatId,
   message,
   vote,
   isLoading,
+  retry,
 }: {
   chatId: string;
   message: Message;
   vote: Vote | undefined;
   isLoading: boolean;
+  retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>
 }) => {
   return (
     <motion.div
@@ -34,7 +47,7 @@ export const PreviewMessage = ({
     >
       <div
         className={cx(
-          'group-data-[role=user]/message:bg-primary group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-xl',
+          'group-data-[role=user]/message:bg-primary group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-4 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-s-3xl rounded-tr-3xl rounded-br-sm',
         )}
       >
         {message.role === 'assistant' && (
@@ -62,29 +75,32 @@ export const PreviewMessage = ({
                   return (
                     <div key={toolCallId}>
                       {toolName === 'calculate' ? (
-                      <Calculate content={result}/>
-                    ) : toolName === 'bing_web_search' ? (
-                      <Search content={result}/>
-                    ) : 
-                    toolName === 'browse' ? (
-                      <Browse content={result}/>
-                    )
-                    : (
-                        <pre>{JSON.stringify(result, null, 2)}</pre>
-                      )}
+                        <Calculate content={result} />
+                      ) : toolName === 'bing_web_search' ? (
+                        <Search content={result} />
+                      ) :
+                        toolName === 'browse' ? (
+                          <Browse content={result} />
+                        )
+                          : (
+                            <pre>{JSON.stringify(result, null, 2)}</pre>
+                          )}
                     </div>
                   );
                 }
                 return (
                   <div
                     key={toolCallId}
-                    className={cx({
-                      skeleton: ['calculate'].includes(toolName),
-                    })}
                   >
                     {toolName === 'calculate' ? (
-                      <Calculate/>
-                    ) : null}
+                      <Calculate />
+                    ) : toolName === 'bing_web_search' ? (
+                      <Search />
+                    ) :
+                      toolName === 'browse' ? (
+                        <Browse />
+                      )
+                        : null}
                   </div>
                 );
               })}
@@ -108,6 +124,7 @@ export const PreviewMessage = ({
             message={message}
             vote={vote}
             isLoading={isLoading}
+            retry={retry}
           />
         </div>
       </div>
@@ -115,14 +132,14 @@ export const PreviewMessage = ({
   );
 };
 
-export const ThinkingMessage = () => {
+export const ThinkingMessage = ({ children }: { children?: React.ReactNode }) => {
   const role = 'assistant';
 
   return (
     <motion.div
-      className="w-full mx-auto max-w-3xl px-4 group/message"
+      className="w-full mx-auto max-w-3xl group/message"
       initial={{ y: 5, opacity: 0 }}
-      animate={{ y: 0, opacity: 1, transition: { delay: 1 } }}
+      animate={{ y: 0, opacity: 1, transition: { delay: 0.33 } }}
       data-role={role}
     >
       <div
@@ -133,19 +150,76 @@ export const ThinkingMessage = () => {
           },
         )}
       >
-        <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
+        {!children && <div className="ml-4 size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
           <SparklesIcon size={14} />
-        </div>
+        </div>}
 
-        <div className="flex flex-col gap-2 w-fit">
-          <div className="flex flex-row gap-4 text-muted-foreground relative ">
-            Thinking
-            <div className="animate-spin absolute text-zinc-500 top-1 -right-6">
-              <LoaderIcon />
-            </div>
+        <div className="flex flex-row items-center gap-1.5 text-muted-foreground relative pr-6">
+          {children || 'Thinking'}
+          <div className="animate-spin absolute text-zinc-500 top-1.5 right-0">
+            <LoaderIcon />
           </div>
         </div>
       </div>
     </motion.div>
   );
 };
+
+export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>}) => {
+  const role = 'assistant';
+
+  console.log("Error: ", error)
+
+  return (
+    <motion.div
+      className="w-full mx-auto max-w-3xl group/message"
+      initial={{ y: 5, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      data-role={role}
+    >
+      <div
+        className={cx(
+          'flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-3xl',
+          {
+            'group-data-[role=user]/message:bg-muted': true,
+          },
+        )}
+      >
+        {<div className="relative ml-4 size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
+          <SparklesIcon size={14} />
+          <span className='absolute size-2 bg-destructive rounded-full bottom-0 right-0' />
+        </div>}
+
+
+        <Card className='min-w-72'>
+          <CardHeader className='pb-3 font-bold flex flex-row gap-3 items-center'>
+            <AlertCircle className='text-destructive' />
+            Something went wrong
+          </CardHeader>
+          <CardDescription className='px-6 py-2 text-base min-w-72 max-w-fit flex flex-row items-center justify-between'>
+            {error?.message || 'An unknown error occured'}
+            <Button className='ml-5'
+              onClick={() => retry({ headers: { 'retryMessageId': 'null' } })}
+              variant={'secondary'}
+            >
+              <RotateCcw />
+              Retry
+            </Button>
+          </CardDescription>
+          <CardFooter>
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="item-1">
+                <AccordionTrigger className="text-sm w-full">Details</AccordionTrigger>
+                <AccordionContent>
+                  <CallStackFormatter callStack={error?.stack || 'No call stack available'} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </CardFooter>
+        </Card>
+      </div>
+    </motion.div>
+  );
+};
+
+

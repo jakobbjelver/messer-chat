@@ -8,12 +8,13 @@ import useSWR, { useSWRConfig } from 'swr';
 import { useWindowSize } from 'usehooks-ts';
 
 import { ChatHeader } from '@/components/chat-header';
-import { PreviewMessage, ThinkingMessage } from '@/components/message';
+import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/components/use-scroll-to-bottom';
 import type { Vote } from '@/lib/db/schema';
 import { fetcher } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
+import { toast } from 'sonner';
 
 export function Chat({
   id,
@@ -31,10 +32,12 @@ export function Chat({
     setMessages,
     handleSubmit,
     input,
+    reload,
     setInput,
     append,
     isLoading,
     stop,
+    error,
     data: streamingData,
   } = useChat({
     body: { id, modelId: selectedModelId },
@@ -42,6 +45,7 @@ export function Chat({
     maxSteps: 3,
     onFinish: () => {
       mutate('/api/history');
+      window.history.replaceState({}, '', `/chat/${id}`);
     },
   });
 
@@ -77,6 +81,7 @@ export function Chat({
                   ? votes.find((vote) => vote.messageId === message.id)
                   : undefined
               }
+              retry={reload}
             />
           ))}
 
@@ -84,6 +89,11 @@ export function Chat({
             messages.length > 0 &&
             messages[messages.length - 1].role === 'user' && (
               <ThinkingMessage />
+            )}
+
+          {/* Last message is from user? Also a sort of error */}
+          {(error || (messages[messages.length - 1].role === 'user' && !isLoading)) && (
+              <ErrorMessage error={error} retry={reload} />
             )}
 
           <div

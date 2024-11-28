@@ -5,12 +5,12 @@ import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { materialDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyButton } from './copy-button';
-import { Circle } from 'lucide-react';
+import virtualizedRenderer from 'react-syntax-highlighter-virtualized-renderer'; 
 
-const NonMemoizedMarkdown = ({ children}: { children: string }) => {
+const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
   const DotIcon = () => (
-    <span className='text-xs animate-pulse w-5 h-4 bg-foreground text-foreground rounded-full'>---</span> // Customize the icon as needed
+    <span className='text-xs animate-pulse size-4 bg-foreground text-foreground rounded-full font-sans'></span> // Customize the icon as needed
   );
 
   const dot = '@@DOT@@'
@@ -18,7 +18,7 @@ const NonMemoizedMarkdown = ({ children}: { children: string }) => {
   const components: Partial<Components> = {
     strong: ({ children }) => {
 
-      if(children?.toString().endsWith('@@DOT@@')) {
+      if (children?.toString().endsWith('@@DOT@@')) {
         return <DotIcon />
       } else {
         return (
@@ -32,7 +32,8 @@ const NonMemoizedMarkdown = ({ children}: { children: string }) => {
     // @ts-expect-error
     code: ({ node, inline, className, children, ...props }) => {
 
-      const content = String(children).replace(/\n$/, '').replace(dot, '')
+      const dotString = '**' + dot + '**'
+      const content = String(children).replace(/\n$/, '').replace(dotString, '')
 
       const match = /language-(\w+)/.exec(className || '');
       return !inline && match ? (
@@ -45,12 +46,13 @@ const NonMemoizedMarkdown = ({ children}: { children: string }) => {
           <SyntaxHighlighter
             // @ts-ignore
             style={materialDark}
+            showLineNumbers
             language={match[1]}
             PreTag="div"
             {...props}
           >
             {content}
-          </SyntaxHighlighter>
+          </SyntaxHighlighter>     
         </div>
       ) : (
         <code

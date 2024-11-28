@@ -8,7 +8,11 @@ import { ModelProvider } from './models';
 
 export const customModel = (apiIdentifier: string, modelProvider: ModelProvider) => {
   return wrapLanguageModel({
-    model: modelProvider === ModelProvider.OPEN_AI ? openai(apiIdentifier) : google(apiIdentifier),
+    model: modelProvider === ModelProvider.OPEN_AI ? 
+    openai(apiIdentifier) 
+    : google(apiIdentifier, {
+      safetySettings: []
+    }),
     middleware: customMiddleware,
   });
 };

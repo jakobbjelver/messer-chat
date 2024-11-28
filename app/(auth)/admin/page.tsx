@@ -20,7 +20,7 @@ export default async function AdminPage() {
 
 
   return (
-    <div className="container mx-auto py-10 md:max-w-3xl px-6">
+    <div className="container mx-auto my-24 md:max-w-3xl px-6">
       <DataTable columns={columns} data={allUsers} />
     </div>
   )
