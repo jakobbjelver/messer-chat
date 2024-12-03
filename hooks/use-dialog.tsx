@@ -29,13 +29,12 @@ const DialogProvider: React.FC<{ children: React.ReactNode, dialogName: string }
         };
 
         checkHash(); // Check the hash on mount
-
         window.addEventListener('hashchange', checkHash); // Listen for hash changes
 
         return () => {
             window.removeEventListener('hashchange', checkHash); // Clean up the event listener
         };
-    }, [dialogName]);
+    }, [open, dialogName]);
 
     // Update the URL hash whenever the dialog state changes
     const setOpen = React.useCallback((value: boolean) => {
@@ -58,6 +57,16 @@ const DialogProvider: React.FC<{ children: React.ReactNode, dialogName: string }
             return newOpen;
         });
     }, [dialogName]);
+
+    // Ensure the dialog state is synchronized with the URL hash
+    React.useEffect(() => {
+        const hash = window.location.hash.substring(1);
+        if (hash === dialogName && !open) {
+            setOpenState(true);
+        } else if (hash !== dialogName && open) {
+            setOpenState(false);
+        }
+    }, [open, dialogName]);
 
     const contextValue = React.useMemo(() => ({
         open,

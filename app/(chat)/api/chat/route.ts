@@ -137,46 +137,48 @@ export async function POST(request: Request) {
     selectedKnowledgeBaseIds: string[] | [];
   } = await request.json();
 
-  const session = await auth();
-
-  const retryMessageId = request.headers.get('retryMessageId');
-
-  console.log("retryMessageId: ", retryMessageId)
-
-  if (!session || !session.user || !session.user.id) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-
-  const model = models.find((model) => model.id === modelId);
-
-  if (!model) {
-    return new Response('Model not found', { status: 404 });
-  }
-
-  const coreMessages = convertToCoreMessages(messages);
-  const userMessage = getMostRecentUserMessage(coreMessages);
-
-  if (!userMessage) {
-    return new Response('No user message found', { status: 400 });
-  }
-
-  const chat = await getChatById({ id });
-
-  if (!chat) {
-    const title = await generateTitleFromUserMessage({ message: userMessage });
-    await saveChat({ id, userId: session.user.id, title });
-  }
-
-  // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
-  !retryMessageId && await saveMessages({
-    messages: [
-      { ...userMessage, id: generateUUID(), createdAt: new Date(), chatId: id },
-    ],
-  });
-
-  const streamingData = new StreamData();
-
   try {
+
+    const session = await auth();
+
+    const retryMessageId = request.headers.get('retryMessageId');
+
+    console.log("retryMessageId: ", retryMessageId)
+
+    if (!session || !session.user || !session.user.id) {
+      return new Response('Unauthorized', { status: 401 });
+    }
+
+    const model = models.find((model) => model.id === modelId);
+
+    if (!model) {
+      return new Response('Model not found', { status: 404 });
+    }
+
+    const coreMessages = convertToCoreMessages(messages);
+    const userMessage = getMostRecentUserMessage(coreMessages);
+
+    if (!userMessage) {
+      return new Response('No user message found', { status: 400 });
+    }
+
+    const chat = await getChatById({ id });
+
+    if (!chat) {
+      const title = await generateTitleFromUserMessage({ message: userMessage });
+      await saveChat({ id, userId: session.user.id, title });
+    }
+
+    // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
+    !retryMessageId && await saveMessages({
+      messages: [
+        { ...userMessage, id: generateUUID(), createdAt: new Date(), chatId: id },
+      ],
+    });
+
+    const streamingData = new StreamData();
+
+
     const result = await streamText({
       model: customModel(model.apiIdentifier, model.provider),
       system: systemPrompt,
@@ -241,7 +243,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Failed generating response: ", error)
-    throw error
+    return new Response('Failed to generate response', { status: 500 });
   }
 
 }
