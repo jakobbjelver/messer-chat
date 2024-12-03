@@ -227,3 +227,8 @@ export function enumToPgEnum<T extends Record<string, any>>(
   return Object.values(myEnum).map((value: any) => `${value}`) as any
 }
 
+export function parseFileName(pathname: string): string {
+  const pathParts = pathname.split('/')
+  return pathParts[pathParts.length - 1]?.split('.')[0] || 'Unknown'
+}
+

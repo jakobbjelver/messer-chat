@@ -45,7 +45,7 @@ export const FilesContent = ({
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
     const [isDeleting, setDeleting] = useState<boolean>(false);
-    const [uploadProgress, setUploadProgress] = useState<number>(0);
+    const [uploadProgressCount, setUploadProgressCount] = useState<number>(0);
 
     const isUploading = !!uploadQueue.length
 
@@ -66,10 +66,7 @@ export const FilesContent = ({
 
             // Update progress
             xhr.upload.onprogress = (event) => {
-                if (event.lengthComputable) {
-                    const percentComplete = (event.loaded / event.total) * 100;
-                    setUploadProgress(percentComplete); // Update the progress state
-                }
+                setUploadProgressCount((prev) => prev + 1); 
             };
 
             xhr.onload = async () => {
@@ -132,7 +129,7 @@ export const FilesContent = ({
         const files = Array.from(event.target.files || []);
 
         setUploadQueue(files.map((file) => file.name));
-        setUploadProgress(0); // Reset progress after upload
+        setUploadProgressCount(0); // Reset progress after upload
 
         try {
             const uploadPromises = files.map((file) => uploadFile(file));
@@ -153,14 +150,14 @@ export const FilesContent = ({
             console.error('Error uploading files!', error);
         } finally {
             setUploadQueue([]);
-            setUploadProgress(0); // Reset progress after upload
+            setUploadProgressCount(0); // Reset progress after upload
         }
     }
 
 
     const onDrop = async (acceptedFiles: File[]) => {
         setUploadQueue(acceptedFiles.map((file) => file.name));
-        setUploadProgress(0); // Reset progress before starting upload
+        setUploadProgressCount(0); // Reset progress before starting upload
 
         try {
             const uploadPromises = acceptedFiles.map((file) => uploadFile(file));
@@ -181,7 +178,7 @@ export const FilesContent = ({
             console.error('Error uploading files!', error);
         } finally {
             setUploadQueue([]);
-            setUploadProgress(0); // Reset progress after upload
+            setUploadProgressCount(0); // Reset progress after upload
         }
     };
 
@@ -208,8 +205,8 @@ export const FilesContent = ({
                         </>}
                 </DialogTitle>
                 {isUploading && <div className="flex flex-row gap-3 items-center w-full absolute -bottom-2">
-                    <Progress value={uploadProgress} className="h-1" />
-                    <p className="text-xs text-nowrap">{uploadProgress / uploadQueue.length} / {uploadQueue.length}</p>
+                    <Progress value={(uploadProgressCount / uploadQueue.length) * 100} className="h-1" />
+                    <p className="text-xs text-nowrap">{uploadProgressCount} / {uploadQueue.length}</p>
                 </div>}
             </DialogHeader>
             <div

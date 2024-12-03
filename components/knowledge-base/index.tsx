@@ -6,13 +6,15 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { BookPlus } from "lucide-react";
+import { BookA, BookPlus, LibraryBig } from "lucide-react";
 import { Button } from "../ui/button";
 import { KnowledgeBase as KnowledgeBaseType } from "@/lib/db/schema";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "../ui/badge";
 import { KnowledgeBaseContent } from "./content";
 import { FilesContent } from "./files";
+import { DialogProvider, useDialog } from "@/hooks/use-dialog";
+import { saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions";
 
 export const KnowledgeBase = ({
     selectedKnowledgeBaseIds,
@@ -21,24 +23,37 @@ export const KnowledgeBase = ({
 }) => {
 
     const [selectedKnowledgeBase, setSelectedKnowledgeBase] = useState<KnowledgeBaseType | null>(null)
+    const [inUseIds, setInUseIds] = useState<string[]>(selectedKnowledgeBaseIds)
+
+    const {open, setOpen, toggleDialog} = useDialog()
+    
+    const saveState = (open: boolean) => {
+        !open && saveSelectedKnowledgeBaseIds(inUseIds)
+    }
+
+    const handleOpenChange = (isOpen: boolean) => {
+        saveState(isOpen); // Call saveState with the new open state
+        setOpen(isOpen);    // Toggle the dialog state
+    };
 
     return (
-        <Dialog>
+        <Dialog onOpenChange={handleOpenChange} defaultOpen={open} open={open}>
             <DialogTrigger asChild>
                 <Button
                     variant="outline"
                     size={'icon'}
                     className="relative md:size-8 size-10"
                 >
-                    <BookPlus />
-                    <Badge className="absolute -top-2.5 -right-2.5 px-2 scale-75">{selectedKnowledgeBaseIds?.length || 0}</Badge>
+                    <LibraryBig />
+                    <Badge className="absolute -top-2.5 -right-2.5 px-2 scale-75 font-mono">{selectedKnowledgeBaseIds?.length || 0}</Badge>
                 </Button>
             </DialogTrigger>
             <DialogContent className="md:max-w-lg w-full max-w-screen-sm">
                 <DialogHeader className="sr-only">Dialog Header</DialogHeader>
                 {!selectedKnowledgeBase ?
                     <KnowledgeBaseContent
-                        selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
+                        inUseIds={inUseIds}
+                        setInUseIds={setInUseIds}
                         onSelect={setSelectedKnowledgeBase} />
                     : <FilesContent
                         onGoBack={() => setSelectedKnowledgeBase(null)}
@@ -46,6 +61,5 @@ export const KnowledgeBase = ({
                 }
             </DialogContent>
         </Dialog>
-
     );
 };

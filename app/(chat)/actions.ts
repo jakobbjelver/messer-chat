@@ -12,6 +12,19 @@ import { deleteKnowledgeBase, getKnowledgeBasesByUserId, saveKnowledgeBase } fro
 import { KnowledgeBase } from '@/lib/db/schema';
 import { ListBlobResult, ListBlobResultBlob } from '@vercel/blob';
 
+const DIALOG_COOKIE_NAME = 'dialog:state';
+
+export async function saveDialogState(open: boolean) {
+  const cookieStore = await cookies();
+  cookieStore.set(DIALOG_COOKIE_NAME, open.toString(), { path: '/', maxAge: 60 * 60 * 24 * 7 }); // 1 week
+}
+
+export async function getDialogState() {
+  const cookieStore = await cookies();
+  const savedState = cookieStore.get(DIALOG_COOKIE_NAME)?.value;
+  return savedState === 'true';
+}
+
 export async function saveModelId(model: string) {
   const cookieStore = await cookies();
   cookieStore.set('model-id', model);

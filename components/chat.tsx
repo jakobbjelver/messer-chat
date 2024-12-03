@@ -55,6 +55,9 @@ export function Chat({
   const { data: votes } = useSWR<Array<Vote>>(
     `/api/vote?chatId=${id}`,
     fetcher,
+    {
+      revalidateOnFocus: false,
+    }
   );
 
   const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(isLoading);
@@ -62,66 +65,66 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   return (
-    <>
-      <div className="relative flex flex-col min-w-0 h-dvh bg-background">
-        <ChatHeader selectedModelId={selectedModelId} selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}/>
-        <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
-        <div
-          ref={messagesContainerRef}
-          className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
-        >
-          {messages.length === 0 && <Overview />}
+    <div className="relative flex flex-col min-w-0 h-dvh bg-background">
+      <ChatHeader
+        selectedModelId={selectedModelId}
+        selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
+      <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
+      <div
+        ref={messagesContainerRef}
+        className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
+      >
+        {messages.length === 0 && <Overview />}
 
-          {messages.map((message, index) => (
-            <PreviewMessage
-              key={message.id}
-              chatId={id}
-              message={message}
-              isLoading={isLoading && messages.length - 1 === index}
-              vote={
-                votes
-                  ? votes.find((vote) => vote.messageId === message.id)
-                  : undefined
-              }
-              retry={messages.length - 1 === index ? reload : null}
-            />
-          ))}
+        {messages.map((message, index) => (
+          <PreviewMessage
+            key={message.id}
+            chatId={id}
+            message={message}
+            isLoading={isLoading && messages.length - 1 === index}
+            vote={
+              votes
+                ? votes.find((vote) => vote.messageId === message.id)
+                : undefined
+            }
+            retry={messages.length - 1 === index ? reload : null}
+          />
+        ))}
 
-          {isLoading &&
-            messages.length > 0 &&
-            messages[messages.length - 1].role === 'user' && (
-              <ThinkingMessage />
-            )}
-
-          {/* Last message is from user? Also a sort of error */}
-          {(error || (messages.length > 0 && messages[messages.length - 1].role === 'user' && !isLoading)) && (
-            <ErrorMessage error={error} retry={reload} />
+        {isLoading &&
+          messages.length > 0 &&
+          messages[messages.length - 1].role === 'user' && (
+            <ThinkingMessage />
           )}
 
-          <div
-            ref={messagesEndRef}
-            className="shrink-0 min-w-[24px] min-h-[24px]"
-          />
+        {/* Last message is from user? Also a sort of error */}
+        {(error || (messages.length > 0 && messages[messages.length - 1].role === 'user' && !isLoading)) && (
+          <ErrorMessage error={error} retry={reload} />
+        )}
 
-        </div>
-        <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
+        <div
+          ref={messagesEndRef}
+          className="shrink-0 min-w-[24px] min-h-[24px]"
+        />
 
-        <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-20">
-          <MultimodalInput
-            chatId={id}
-            input={input}
-            setInput={setInput}
-            handleSubmit={handleSubmit}
-            isLoading={isLoading}
-            stop={stop}
-            attachments={attachments}
-            setAttachments={setAttachments}
-            messages={messages}
-            setMessages={setMessages}
-            append={append}
-          />
-        </form>
       </div>
-    </>
+      <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
+
+      <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-20">
+        <MultimodalInput
+          chatId={id}
+          input={input}
+          setInput={setInput}
+          handleSubmit={handleSubmit}
+          isLoading={isLoading}
+          stop={stop}
+          attachments={attachments}
+          setAttachments={setAttachments}
+          messages={messages}
+          setMessages={setMessages}
+          append={append}
+        />
+      </form>
+    </div>
   );
 }

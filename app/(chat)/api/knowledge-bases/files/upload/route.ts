@@ -18,7 +18,7 @@ const FileSchema = z.object({
     })
     // Update the file type based on the kind of files you want to accept
     .refine((file) => ['application/pdf'].includes(file.type), {
-      message: 'File type should be JPEG, PNG or PDF',
+      message: 'File type should be PNG',
     }),
 });
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (request.body === null || knowledgeBaseId === null) {
+    if (knowledgeBaseId === null) {
       return NextResponse.json({ error: 'Request body or knowledge base ID is null' }, { status: 401 });
     }
 
@@ -50,6 +50,7 @@ export async function POST(request: Request) {
     try {
       const formData = await request.formData();
       const file = formData.get('file') as Blob;
+      filename = (formData.get('file') as File).name; // Correctly get filename
 
       if (!file) {
         return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
@@ -65,8 +66,6 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: errorMessage }, { status: 400 });
       }
 
-      // Get filename from formData since Blob doesn't have name property
-      filename = (formData.get('file') as File).name;
       const fileBuffer = await file.arrayBuffer();
 
       try {
@@ -118,9 +117,11 @@ export async function POST(request: Request) {
       );
     }
 
-    return Response.json(data);
+    return NextResponse.json(data);
   } catch (error) {
     console.error("Failed to upload file: ", error)
+    return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
+
   }
 
 }

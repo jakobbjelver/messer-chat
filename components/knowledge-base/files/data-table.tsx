@@ -14,17 +14,32 @@ import {
     TableCell,
     TableRow,
 } from "@/components/ui/table"
-import { Info } from "lucide-react"
+import { Copy, DownloadCloud, ExternalLink, Info } from "lucide-react"
 import { Dispatch, SetStateAction } from "react"
+import Link from "next/link"
+import { ListBlobResult, ListBlobResultBlob } from "@vercel/blob"
+import { parseFileName } from "@/lib/utils"
+import { MoreHorizontal } from "lucide-react"
 
-interface DataTableProps<TData, TValue> {
+import { Button } from "@/components/ui/button"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { toast } from "sonner"
+import { useCopyToClipboard } from "usehooks-ts"
+interface DataTableProps<TData extends ListBlobResultBlob, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
     setRowSelection: Dispatch<SetStateAction<RowSelectionState>>
     rowSelection: RowSelectionState
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends ListBlobResultBlob, TValue>({
     columns,
     data,
     setRowSelection,
@@ -44,14 +59,16 @@ export function DataTable<TData, TValue>({
 
     })
 
+    const [_, copyToClipboard] = useCopyToClipboard();
+
     return (
-        <div className="max-h-full overflow-auto">
+        <div className="max-h-full overflow-auto py-4">
             <Table>
                 <TableBody>
                     {table.getRowModel().rows?.length ? (
                         table.getRowModel().rows.map((row) => (
                             row && <TableRow
-                                key={row.id}
+                                key={row.original.url}
                                 data-state={row.getIsSelected() && "selected"}
                             >
                                 {row.getVisibleCells().map((cell) => (
@@ -59,6 +76,42 @@ export function DataTable<TData, TValue>({
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}
+                                <TableCell>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                                <span className="sr-only">Open menu</span>
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem
+                                                className="cursor-pointer"
+                                                onClick={async () => {
+                                                    await copyToClipboard(row.original.url);
+                                                    toast.success('Copied to clipboard!');
+                                                }}
+                                            >
+                                                <Copy />
+                                                Copy URL
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem asChild className="cursor-pointer">
+                                                <Link href={row.original.url} target="_blank">
+                                                    <ExternalLink />
+                                                    Open
+                                                </Link>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem asChild className="cursor-pointer">
+                                                <Link href={row.original.downloadUrl} download={parseFileName(row.original.pathname)}>
+                                                    <DownloadCloud />
+                                                    Download
+                                                </Link>
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
                             </TableRow>
                         ))
                     ) : (

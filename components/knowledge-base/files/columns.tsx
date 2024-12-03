@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import prettyBytes from 'pretty-bytes';
 import { ListBlobResultBlob } from "@vercel/blob"
 import { format } from "date-fns";
+import { parseFileName } from "@/lib/utils";
 
 export const columns: ColumnDef<ListBlobResultBlob>[] = [
     {
@@ -26,8 +27,7 @@ export const columns: ColumnDef<ListBlobResultBlob>[] = [
         header: "Name",
         cell: ({ row }) => {
             const pathname = row.getValue("pathname") as string
-            const pathParts = pathname.split('/')
-            const name = pathParts[pathParts.length - 1]?.split('.')[0] || 'Unknown'
+            const name = parseFileName(pathname)
 
             return (
                 <span className="flex flex-row gap-3 items-center">
@@ -43,11 +43,12 @@ export const columns: ColumnDef<ListBlobResultBlob>[] = [
         cell: ({ row }) => {
             const size = row.original.size || 0
 
-            return <div className="font-medium flex flex-row gap-3 items-center justify-end text-nowrap">
+            return <div className="flex flex-row gap-3 items-center justify-end text-nowrap">
                 {prettyBytes(size)}
             </div>
         },
     },
+    /** 
     {
         accessorKey: "uploadedAt",
         header: "Uploaded",
@@ -55,9 +56,10 @@ export const columns: ColumnDef<ListBlobResultBlob>[] = [
 
             const date = row.original.uploadedAt || new Date()
 
-            return <div className="font-medium flex flex-row gap-3 items-center justify-end">
-                {format(date, "MM/dd/yy")}
+            return <div className="flex flex-row gap-3 items-center justify-end">
+                {format(date, "MM/dd")}
             </div>
         },
     },
+    */
 ]

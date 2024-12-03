@@ -17,7 +17,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { ArrowRight, ChevronRight, Copy, Info, Trash } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Dispatch, SetStateAction, useEffect, useState } from "react"
 import { saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions"
 import { KnowledgeBase as KnowledgeBaseType } from "@/lib/db/schema"
 import { MoreHorizontal } from "lucide-react"
@@ -39,30 +39,45 @@ import { toast } from "sonner"
 interface DataTableProps<TData extends KnowledgeBaseType, TValue> {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
-    selectedIds: string[];
     onSelect: (knowledgeBase: KnowledgeBaseType) => void;
     onDelete: (knowledgeBaseId: string) => void;
+    inUseIds: string[]
+    setInUseIds: Dispatch<SetStateAction<string[]>>
 }
 
 // Define the DataTable function with generic parameters
 export function DataTable<TData extends KnowledgeBaseType, TValue>({
     columns,
     data,
-    selectedIds,
     onSelect,
     onDelete,
+    inUseIds,
+    setInUseIds,
 }: DataTableProps<TData, TValue>) {
 
 
-    const initialRowSelection: Record<string, boolean> | undefined = selectedIds?.reduce((acc, id) => {
+    const initialRowSelection: Record<string, boolean> | undefined = inUseIds?.reduce((acc, id) => {
         acc[id] = true; // Set the ID as selected
         return acc;
     }, {} as Record<string, boolean>);
 
-    console.log("selectedIds", selectedIds)
 
 
-    const [rowSelection, setRowSelection] = useState<RowSelectionState>(initialRowSelection || {});
+    const [rowSelection, setRowSelectionState] = useState<RowSelectionState>(initialRowSelection || {});
+
+    // Custom setRowSelection function
+    const setRowSelection = (updater: RowSelectionState | ((prev: RowSelectionState) => RowSelectionState)) => {
+
+        let newState: RowSelectionState = {}
+
+        setRowSelectionState((prev) => {
+            newState = typeof updater === 'function' ? updater(prev) : updater;
+            return newState;
+        });
+
+        setInUseIds(Object.keys(newState))
+
+    };
 
     const table = useReactTable({
         data,
@@ -76,13 +91,6 @@ export function DataTable<TData extends KnowledgeBaseType, TValue>({
         },
 
     })
-
-    // Load selected IDs from cookies when the component mounts
-    useEffect(() => {
-        const selectedRows = table.getFilteredSelectedRowModel().rows
-
-        saveSelectedKnowledgeBaseIds(selectedRows.map(row => row.id))
-    }, [rowSelection]);
 
     const [_, copyToClipboard] = useCopyToClipboard();
 
@@ -120,7 +128,7 @@ export function DataTable<TData extends KnowledgeBaseType, TValue>({
                                                 onClick={async () => {
                                                     await copyToClipboard(row.original.id);
                                                     toast.success('Copied to clipboard!');
-                                                  }}
+                                                }}
                                             >
                                                 <Copy />
                                                 Copy ID

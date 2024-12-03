@@ -16,9 +16,9 @@ import { Button } from "../ui/button";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import { KnowledgeBase as KnowledgeBaseType } from "@/lib/db/schema";
-import { Key, useActionState, useEffect, useState } from "react";
+import { Dispatch, Key, SetStateAction, useActionState, useEffect, useState } from "react";
 import { Input } from "../ui/input";
-import { addKnowledgeBase, KnowledgeBaseActionState, removeKnowledgeBase } from "@/app/(chat)/actions";
+import { addKnowledgeBase, KnowledgeBaseActionState, removeKnowledgeBase, saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions";
 import { toast } from "sonner";
 import Form from "next/form";
 import { LoaderIcon } from "../icons";
@@ -27,11 +27,13 @@ import { Badge } from "../ui/badge";
 import { ListBlobResultBlob } from "@vercel/blob";
 
 export const KnowledgeBaseContent = ({
-    selectedKnowledgeBaseIds,
     onSelect,
+    inUseIds,
+    setInUseIds,
 }: {
-    selectedKnowledgeBaseIds: string[] | [];
-    onSelect: (knowledgeBase: KnowledgeBaseType) => void
+    onSelect: (knowledgeBase: KnowledgeBaseType) => void;
+    inUseIds: string[]
+    setInUseIds: Dispatch<SetStateAction<string[]>>
 }) => {
     const {
         data: knowledgeBases,
@@ -61,7 +63,7 @@ export const KnowledgeBaseContent = ({
             toast.error('Failed validating submission');
         } else if (state.status === 'success') {
             toast.success(`Knowledge base added`);
-            // setIsNew(false)
+            setIsNew(false)
             mutate()
         }
     }, [state]);
@@ -101,6 +103,8 @@ export const KnowledgeBaseContent = ({
         }
     }
 
+
+
     return (
         <>
             <DialogHeader className="w-fit relative pb-3">
@@ -115,7 +119,8 @@ export const KnowledgeBaseContent = ({
                 {!isLoading ? (
                     <DataTable
                         columns={columns}
-                        selectedIds={selectedKnowledgeBaseIds}
+                        inUseIds={inUseIds}
+                        setInUseIds={setInUseIds}
                         onSelect={onSelect}
                         onDelete={handleDelete}
                         data={knowledgeBases || []} />
@@ -133,7 +138,7 @@ export const KnowledgeBaseContent = ({
                     <div className="flex flex-row items-center justify-between w-full">
                         <p>
                             <span className="font-mono">
-                                {selectedKnowledgeBaseIds?.length || 0}/{knowledgeBases?.length}
+                                {inUseIds?.length || 0}/{knowledgeBases?.length}
                             </span>
                             {` `}
                             in use

@@ -11,6 +11,7 @@ import { File, MessageSquarePlus, PenBox } from 'lucide-react';
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from 'react';
 import { KnowledgeBase } from './knowledge-base';
+import { DialogProvider } from '@/hooks/use-dialog';
 
 export function ChatHeader({ selectedModelId, selectedKnowledgeBaseIds }: { selectedModelId: string, selectedKnowledgeBaseIds: string[] | [] }) {
   const router = useRouter();
@@ -36,7 +37,9 @@ export function ChatHeader({ selectedModelId, selectedKnowledgeBaseIds }: { sele
           </Button>
         </BetterTooltip>
       )}
-      <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
+      <DialogProvider dialogName='knowledge-base'>
+        <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
+      </DialogProvider>
       <ModelSelector
         selectedModelId={selectedModelId}
         className="order-1 md:order-2"

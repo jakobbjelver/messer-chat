@@ -32,8 +32,10 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 
     const messagesFromDb = await getMessagesByChatId({ id });
 
-    const selectedModelId = await getModelId()
-    const selectedKnowledgeBaseIds = await getSelectedKnowledgeBaseIds()
+    const [selectedModelId, selectedKnowledgeBaseIds] = await Promise.all([
+      getModelId(),
+      getSelectedKnowledgeBaseIds()
+    ]);
 
     return (
       <PreviewChat
