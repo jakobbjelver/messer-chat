@@ -16,9 +16,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   unstable_noStore(); // Call this before any dynamic API calls
 
   try {
-    const [session, chat] = await Promise.all([
+    const [session, chat, selectedModelId, selectedKnowledgeBaseIds, messagesFromDb] = await Promise.all([
       auth(),
-      getChatById({ id })
+      getChatById({ id }),
+      getModelId(),
+      getSelectedKnowledgeBaseIds(),
+      getMessagesByChatId({ id })
     ]);
 
     if (!session || !session.user) {
@@ -32,13 +35,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     if (session.user.id !== chat.userId) {
       return notFound(); // Ensure to return notFound
     }
-
-    const messagesFromDb = await getMessagesByChatId({ id });
-
-    const [selectedModelId, selectedKnowledgeBaseIds] = await Promise.all([
-      getModelId(),
-      getSelectedKnowledgeBaseIds()
-    ]);
 
     return (
       <PreviewChat
