@@ -29,7 +29,7 @@ export function MessageActions({
   message: Message;
   vote: Vote | undefined;
   isLoading: boolean;
-  retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>
+  retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null
 }) {
   const { mutate } = useSWRConfig();
   const [_, copyToClipboard] = useCopyToClipboard();
@@ -49,7 +49,7 @@ export function MessageActions({
           <TooltipContent>Copy</TooltipContent>
         </Tooltip>
 
-        <Tooltip>
+        {retry && <Tooltip>
           <TooltipTrigger asChild>
             <Button
               disabled={isLoading}
@@ -58,11 +58,11 @@ export function MessageActions({
               size={'icon'}
               onClick={() => retry({ headers: { 'retryMessageId': message.id } })}
             >
-              <RotateCcw/>
+              <RotateCcw />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Retry</TooltipContent>
-        </Tooltip>
+        </Tooltip>}
 
         <Tooltip>
           <TooltipTrigger asChild>

@@ -177,10 +177,10 @@ export function MultimodalInput({
 
   const deleteFile = async (attachment: Attachment) => {
     try {
-      const response = await fetch(`/api/files/upload?filename=${attachment.name}`, {
+      const response = await fetch(`/api/files/upload?url=${attachment.url}`, {
         method: 'DELETE',
       });
-  
+
       if (response.ok) {
         setAttachments((currentAttachments) =>
           currentAttachments.filter((a) => a.name !== attachment.name)
@@ -298,10 +298,10 @@ export function MultimodalInput({
       {(attachments.length > 0 || uploadQueue.length > 0) && (
         <div className="flex flex-row gap-2 overflow-x-scroll items-end">
           {attachments.map((attachment) => (
-            <PreviewAttachment 
-            key={attachment.url} 
-            attachment={attachment} 
-            onDelete={() => deleteFile(attachment)} // Pass the delete function
+            <PreviewAttachment
+              key={attachment.url}
+              attachment={attachment}
+              onDelete={() => deleteFile(attachment)} // Pass the delete function
             />
           ))}
 
@@ -349,7 +349,7 @@ export function MultimodalInput({
       {isLoading ? (
         <Button
           className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border dark:border-zinc-600"
-          variant="outline"
+          variant="secondary"
           onClick={(event) => {
             event.preventDefault();
             stop();

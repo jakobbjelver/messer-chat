@@ -1,6 +1,6 @@
 import { enumToPgEnum } from '@/lib/utils';
 import { UserRole } from '@/types';
-import type { InferSelectModel } from 'drizzle-orm';
+import { sql, type InferSelectModel } from 'drizzle-orm';
 import {
   pgTable,
   varchar,
@@ -12,6 +12,7 @@ import {
   foreignKey,
   boolean,
   pgEnum,
+  real,
 } from 'drizzle-orm/pg-core';
 
 export const userRoleEnum = pgEnum('user_role_enum', enumToPgEnum(UserRole))
@@ -36,6 +37,30 @@ export const chat = pgTable('Chat', {
 });
 
 export type Chat = InferSelectModel<typeof chat>;
+
+export const knowledgeBase = pgTable('KnowledgeBase', {
+  id: uuid('id').primaryKey().notNull().defaultRandom(),
+  userId: uuid('userId')
+    .notNull()
+    .references(() => user.id),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  name: text('name').notNull(),
+  filePaths: text('filePaths').array().default(sql`'{}'::text[]`) // Default empty
+});
+
+export type KnowledgeBase = InferSelectModel<typeof knowledgeBase>;
+
+export const chunk = pgTable("Chunk", {
+  id: text("id").primaryKey().notNull(),
+  filePath: text("filePath").notNull(),
+  content: text("content").notNull(),
+  embedding: real("embedding").array().notNull(),
+  knowledgeBaseId: uuid('knowledgeBaseId')
+    .notNull()
+    .references(() => knowledgeBase.id),
+});
+
+export type Chunk = InferSelectModel<typeof chunk>;
 
 export const message = pgTable('Message', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),

@@ -15,6 +15,34 @@
       "when": 1732280828054,
       "tag": "0001_absent_nico_minoru",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1733097995231,
+      "tag": "0002_cute_eternals",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1733144336078,
+      "tag": "0003_tidy_gateway",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1733163971561,
+      "tag": "0004_smart_jetstream",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1733186215704,
+      "tag": "0005_early_warpath",
+      "breakpoints": true
     }
   ]
 }

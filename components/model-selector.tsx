@@ -39,7 +39,7 @@ export function ModelSelector({
           className,
         )}
       >
-        <Button variant="outline" className="md:px-2 md:h-[34px]">
+        <Button variant="outline" className="md:px-2 md:h-8">
           {selectModel?.label}
           <ChevronDownIcon />
         </Button>

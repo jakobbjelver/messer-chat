@@ -1,7 +1,7 @@
 'server-only';
 
 import { genSaltSync, hashSync } from 'bcrypt-ts';
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 
 import {
   user,
@@ -10,6 +10,9 @@ import {
   type Message,
   message,
   vote,
+  knowledgeBase,
+  chunk,
+  Chunk,
 } from './schema';
 import { db } from '.';
 import { cache } from 'react';
@@ -177,6 +180,91 @@ export async function getChatsByUserId({ id }: { id: string }) {
   }
 }
 
+export async function getKnowledgeBasesByUserId({ id }: { id: string }) {
+  try {
+    return await db
+      .select()
+      .from(knowledgeBase)
+      .where(eq(knowledgeBase.userId, id))
+      .orderBy(desc(knowledgeBase.createdAt));
+  } catch (error) {
+    console.error('Failed to get knowledge bases by user from database');
+    throw error;
+  }
+}
+
+export async function saveKnowledgeBase({
+  name,
+  userId
+}: {
+  name: string;
+  userId: string
+}) {
+  try {
+    return await db.insert(knowledgeBase).values({
+      name,
+      userId
+    });
+  } catch (error) {
+    console.error('Failed to save chat in database');
+    throw error;
+  }
+}
+
+export async function deleteKnowledgeBase(id: string) {
+
+  try {
+    return await db.delete(knowledgeBase).where(eq(knowledgeBase.id, id));
+  } catch (error) {
+    console.error('Failed to delete knowledge base in database');
+    throw error;
+  }
+}
+
+export async function insertChunks({ chunks }: { chunks: Chunk[] }) {
+  return await db.insert(chunk).values(chunks);
+}
+
+export async function getChunksByFilePaths({
+  filePaths,
+}: {
+  filePaths: Array<string>;
+}) {
+  return await db
+    .select()
+    .from(chunk)
+    .where(inArray(chunk.filePath, filePaths));
+}
+
+export async function deleteChunksByFilePaths({
+  filePaths,
+}: {
+  filePaths: string[];
+}) {
+  return await db.delete(chunk).where(inArray(chunk.filePath, filePaths));
+}
+
+export async function getChunksByKnowledgeBases({
+  knowledgeBaseIds,
+}: {
+  knowledgeBaseIds: string[];
+}) {
+  return await db
+    .select()
+    .from(chunk)
+    .where(inArray(chunk.knowledgeBaseId, knowledgeBaseIds));
+}
+
+export async function deleteChunksByKnowledgeBases({
+  knowledgeBaseIds,
+}: {
+  knowledgeBaseIds: string[];
+}) {
+  return await db
+    .delete(chunk)
+    .where(inArray(chunk.knowledgeBaseId, knowledgeBaseIds));
+}
+
 export async function getChatById({ id }: { id: string }) {
   try {
     const [selectedChat] = await db.select().from(chat).where(eq(chat.id, id));
@@ -193,7 +281,7 @@ export async function saveMessages({ messages }: { messages: Array<Message> }) {
       .insert(message)
       .values(messages)
       .onConflictDoUpdate({ // Conflict ID = Upsert (regenerated message)
-        target: message.id, 
+        target: message.id,
         set: {
           content: sql.raw(`excluded.${message.content.name}`)
         },

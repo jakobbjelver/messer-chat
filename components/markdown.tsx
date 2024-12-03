@@ -5,12 +5,12 @@ import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { materialDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyButton } from './copy-button';
-import virtualizedRenderer from 'react-syntax-highlighter-virtualized-renderer'; 
+import virtualizedRenderer from 'react-syntax-highlighter-virtualized-renderer';
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
   const DotIcon = () => (
-    <span className='text-xs animate-pulse size-4 bg-foreground text-foreground rounded-full font-sans'></span> // Customize the icon as needed
+    <div className='text-xs animate-pulse size-4 bg-foreground rounded-full absolute' /> // Customize the icon as needed
   );
 
   const dot = '@@DOT@@'
@@ -19,7 +19,10 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
     strong: ({ children }) => {
 
       if (children?.toString().endsWith('@@DOT@@')) {
-        return <DotIcon />
+        return (
+        <span className='inline-flex items-center relative h-3 w-5'>
+          <DotIcon />
+        </span>)
       } else {
         return (
           <span className='font-bold'>
@@ -52,7 +55,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
             {...props}
           >
             {content}
-          </SyntaxHighlighter>     
+          </SyntaxHighlighter>
         </div>
       ) : (
         <code

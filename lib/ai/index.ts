@@ -3,7 +3,7 @@ import { google } from '@ai-sdk/google';
 
 import { experimental_wrapLanguageModel as wrapLanguageModel } from 'ai';
 
-import { customMiddleware } from './custom-middleware';
+import { ragMiddleware } from './rag-middleware';
 import { ModelProvider } from './models';
 
 export const customModel = (apiIdentifier: string, modelProvider: ModelProvider) => {
@@ -13,6 +13,6 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider)
     : google(apiIdentifier, {
       safetySettings: []
     }),
-    middleware: customMiddleware,
+    middleware: ragMiddleware,
   });
 };

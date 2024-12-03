@@ -36,11 +36,11 @@ export const PreviewMessage = ({
   message: Message;
   vote: Vote | undefined;
   isLoading: boolean;
-  retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>
+  retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null
 }) => {
   return (
     <motion.div
-      className="w-full mx-auto max-w-3xl px-4 group/message"
+      className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message"
       initial={{ y: 5, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       data-role={message.role}
@@ -55,7 +55,7 @@ export const PreviewMessage = ({
             <SparklesIcon size={14} />
           </div>
         )}
-        <div className="flex flex-col gap-2 max-w-[80dvw] md:max-w-[700px] text-wrap overflow-hidden">
+        <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap overflow-hidden">
           {message.content && (
             <div className="flex flex-col gap-4">
               <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ' **@@DOT@@**' : '')) as string}</Markdown>

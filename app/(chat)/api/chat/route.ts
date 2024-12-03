@@ -76,7 +76,7 @@ const calculate = tool({
 // Define the scrape tool
 const browse = tool({
   description:
-    'A tool for accessing websites and reading the web page content. ' +
+    'A tool for accessing websites and reading the web page content. Only use when asked for or apparent in the context.' +
     'Example usage: access the website by providing a URL.',
   parameters: z.object({
     url: z.string(), // Using .url() will cause error with Gemini
@@ -129,10 +129,12 @@ export async function POST(request: Request) {
     id,
     messages,
     modelId,
+    selectedKnowledgeBaseIds,
   }: {
     id: string;
     messages: Array<Message>;
     modelId: string;
+    selectedKnowledgeBaseIds: string[] | [];
   } = await request.json();
 
   const session = await auth();
@@ -160,8 +162,6 @@ export async function POST(request: Request) {
 
   const chat = await getChatById({ id });
 
-
-
   if (!chat) {
     const title = await generateTitleFromUserMessage({ message: userMessage });
     await saveChat({ id, userId: session.user.id, title });
@@ -181,6 +181,11 @@ export async function POST(request: Request) {
       model: customModel(model.apiIdentifier, model.provider),
       system: systemPrompt,
       messages: coreMessages,
+      experimental_providerMetadata: {
+        files: {
+          selection: selectedKnowledgeBaseIds,
+        },
+      },
       maxSteps: 4,
       tools: {
         calculate: calculate,

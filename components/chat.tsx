@@ -20,10 +20,12 @@ export function Chat({
   id,
   initialMessages,
   selectedModelId,
+  selectedKnowledgeBaseIds
 }: {
   id: string;
   initialMessages: Array<Message>;
   selectedModelId: string;
+  selectedKnowledgeBaseIds: string[] | []
 }) {
   const { mutate } = useSWRConfig();
 
@@ -40,7 +42,7 @@ export function Chat({
     error,
     data: streamingData,
   } = useChat({
-    body: { id, modelId: selectedModelId },
+    body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds },
     initialMessages,
     maxSteps: 3,
     onFinish: () => {
@@ -62,8 +64,8 @@ export function Chat({
   return (
     <>
       <div className="relative flex flex-col min-w-0 h-dvh bg-background">
-        <ChatHeader selectedModelId={selectedModelId} />
-        <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-md' />
+        <ChatHeader selectedModelId={selectedModelId} selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}/>
+        <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
         <div
           ref={messagesContainerRef}
           className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
@@ -81,7 +83,7 @@ export function Chat({
                   ? votes.find((vote) => vote.messageId === message.id)
                   : undefined
               }
-              retry={reload}
+              retry={messages.length - 1 === index ? reload : null}
             />
           ))}
 
@@ -93,8 +95,8 @@ export function Chat({
 
           {/* Last message is from user? Also a sort of error */}
           {(error || (messages.length > 0 && messages[messages.length - 1].role === 'user' && !isLoading)) && (
-              <ErrorMessage error={error} retry={reload} />
-            )}
+            <ErrorMessage error={error} retry={reload} />
+          )}
 
           <div
             ref={messagesEndRef}
@@ -102,7 +104,7 @@ export function Chat({
           />
 
         </div>
-        <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-md' />
+        <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
 
         <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-20">
           <MultimodalInput

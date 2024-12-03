@@ -75,14 +75,14 @@ export async function DELETE(request: Request) {
   }
 
   const url = new URL(request.url);
-  const filename = url.searchParams.get('filename');
+  const fileUrl = url.searchParams.get('url');
 
-  if (!filename) {
-    return NextResponse.json({ error: 'Filename is required' }, { status: 400 });
+  if (!fileUrl) {
+    return NextResponse.json({ error: 'File URL is required' }, { status: 400 });
   }
 
   try {
-    await del(filename); // Call the delete function from @vercel/blob
+    await del(fileUrl); // Call the delete function from @vercel/blob
 
     return NextResponse.json({ message: 'File deleted successfully' });
   } catch (error) {

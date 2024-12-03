@@ -1,18 +1,18 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useWindowSize } from 'usehooks-ts';
-
 import { ModelSelector } from '@/components/model-selector';
 import { SidebarToggle } from '@/components/sidebar-toggle';
 import { Button } from '@/components/ui/button';
 import { BetterTooltip } from '@/components/ui/tooltip';
-import { PlusIcon } from './icons';
 import { useSidebar } from './ui/sidebar';
-import { Plus } from 'lucide-react';
+import { File, MessageSquarePlus, PenBox } from 'lucide-react';
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from 'react';
+import { KnowledgeBase } from './knowledge-base';
 
-export function ChatHeader({ selectedModelId }: { selectedModelId: string }) {
+export function ChatHeader({ selectedModelId, selectedKnowledgeBaseIds }: { selectedModelId: string, selectedKnowledgeBaseIds: string[] | [] }) {
   const router = useRouter();
   const { open } = useSidebar();
 
@@ -25,21 +25,23 @@ export function ChatHeader({ selectedModelId }: { selectedModelId: string }) {
         <BetterTooltip content="New Chat">
           <Button
             variant="outline"
-            className="order-2 md:order-1 md:px-2 px-2 md:h-fit ml-auto md:ml-0"
+            size={'icon'}
+            className="order-2 ml-auto md:size-8 size-10"
             onClick={() => {
               router.push('/');
               router.refresh();
             }}
           >
-            <Plus />
-            <span className="md:sr-only">New Chat</span>
+            <PenBox />
           </Button>
         </BetterTooltip>
       )}
+      <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
       <ModelSelector
         selectedModelId={selectedModelId}
         className="order-1 md:order-2"
       />
+
     </header>
   );
 }

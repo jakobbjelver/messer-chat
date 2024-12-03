@@ -2,14 +2,123 @@
 
 import { type CoreUserMessage, generateText } from 'ai';
 import { cookies } from 'next/headers';
+import { DEFAULT_MODEL_NAME, models } from '@/lib/ai/models';
 
 import { customModel } from '@/lib/ai';
 import { ModelProvider } from '@/lib/ai/models';
+import { z } from 'zod';
+import { auth } from '../(auth)/auth';
+import { deleteKnowledgeBase, getKnowledgeBasesByUserId, saveKnowledgeBase } from '@/lib/db/queries';
+import { KnowledgeBase } from '@/lib/db/schema';
+import { ListBlobResult, ListBlobResultBlob } from '@vercel/blob';
 
 export async function saveModelId(model: string) {
   const cookieStore = await cookies();
   cookieStore.set('model-id', model);
 }
+
+export async function getModelId() {
+  const cookieStore = await cookies();
+  const modelIdFromCookie = cookieStore.get('model-id')?.value;
+
+  console.log("getting model cookie: ", modelIdFromCookie)
+
+  const selectedModelId =
+    models.find((model) => model.id === modelIdFromCookie)?.id ||
+    DEFAULT_MODEL_NAME;
+
+  return selectedModelId
+}
+
+export async function saveSelectedKnowledgeBaseIds(knowledgeBases: string[]) {
+  const cookieStore = await cookies();
+  console.log("Setting cookie: ", JSON.stringify(knowledgeBases))
+  cookieStore.set('knowledge-base-ids', JSON.stringify(knowledgeBases));
+}
+
+export async function getSelectedKnowledgeBaseIds() {
+  const cookieStore = await cookies();
+  const knowledgeBaseIdsFromCookie = cookieStore.get('knowledge-base-ids')?.value;
+
+  let selectedKnowledgeBaseIds: string[] = []; // Initialize directly as an empty array
+
+  console.log("Getting cookie: ", knowledgeBaseIdsFromCookie)
+
+
+  try {
+    selectedKnowledgeBaseIds = knowledgeBaseIdsFromCookie ? JSON.parse(knowledgeBaseIdsFromCookie) as string[] : []
+  } catch (error) {
+    selectedKnowledgeBaseIds = []
+    console.error("Failed to parse knowledge base ids from cookie: ", error)
+  }
+
+  return selectedKnowledgeBaseIds
+}
+
+export interface KnowledgeBaseActionState {
+  status:
+  | 'idle'
+  | 'in_progress'
+  | 'success'
+  | 'failed'
+  | 'invalid_data';
+}
+
+const knowledgeBaseFormSchema = z.object({
+  name: z.string().min(1),
+});
+
+export const addKnowledgeBase = async (
+  _: KnowledgeBaseActionState,
+  formData: FormData,
+): Promise<KnowledgeBaseActionState> => {
+  try {
+
+    const validatedData = knowledgeBaseFormSchema.parse({
+      name: formData.get('name'),
+    });
+
+    const userId = (await auth())?.user?.id
+
+    if (!userId) {
+      return { status: 'failed' };
+    }
+
+    await saveKnowledgeBase(
+      { name: validatedData.name, userId }
+    );
+
+    return { status: 'success' };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      console.log("Invalid knowledge base form data: ", error)
+      return { status: 'invalid_data' };
+    }
+
+    return { status: 'failed' };
+  }
+};
+
+export const removeKnowledgeBase = async (
+  id: string
+): Promise<void> => {
+  try {
+
+    const userId = (await auth())?.user?.id
+
+    if (!userId) {
+      return;
+    }
+
+    await deleteKnowledgeBase(
+      id
+    );
+
+  } catch (error) {
+    console.error(error)
+    throw error
+  }
+};
 
 export async function generateTitleFromUserMessage({
   message,

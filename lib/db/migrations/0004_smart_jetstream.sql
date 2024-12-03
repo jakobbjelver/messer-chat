@@ -1,0 +1,1 @@
+ALTER TABLE "KnowledgeBase" RENAME COLUMN "files" TO "filePaths";
