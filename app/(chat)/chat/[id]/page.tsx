@@ -13,39 +13,32 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const { id } = params;
 
-  unstable_noStore(); // Call this before any dynamic API calls
+  const [session, chat, selectedModelId, selectedKnowledgeBaseIds, messagesFromDb] = await Promise.all([
+    auth(),
+    getChatById({ id }),
+    getModelId(),
+    getSelectedKnowledgeBaseIds(),
+    getMessagesByChatId({ id })
+  ]);
 
-  try {
-    const [session, chat, selectedModelId, selectedKnowledgeBaseIds, messagesFromDb] = await Promise.all([
-      auth(),
-      getChatById({ id }),
-      getModelId(),
-      getSelectedKnowledgeBaseIds(),
-      getMessagesByChatId({ id })
-    ]);
-
-    if (!session || !session.user) {
-      return notFound(); // Ensure to return notFound
-    }
-
-    if (!chat) {
-      return notFound(); // Ensure to return notFound
-    }
-
-    if (session.user.id !== chat.userId) {
-      return notFound(); // Ensure to return notFound
-    }
-
-    return (
-      <PreviewChat
-        id={chat.id}
-        initialMessages={convertToUIMessages(messagesFromDb)}
-        selectedModelId={selectedModelId}
-        selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
-      />
-    );
-  } catch (error) {
-    console.error("Error fetching session or chat:", error);
-    return notFound(); // Handle any errors by returning notFound
+  if (!session || !session.user) {
+    return notFound(); // Ensure to return notFound
   }
+
+  if (!chat) {
+    return notFound(); // Ensure to return notFound
+  }
+
+  if (session.user.id !== chat.userId) {
+    return notFound(); // Ensure to return notFound
+  }
+
+  return (
+    <PreviewChat
+      id={chat.id}
+      initialMessages={convertToUIMessages(messagesFromDb)}
+      selectedModelId={selectedModelId}
+      selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
+    />
+  );
 }

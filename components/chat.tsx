@@ -14,7 +14,6 @@ import type { Vote } from '@/lib/db/schema';
 import { fetcher } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
-import { toast } from 'sonner';
 
 export function Chat({
   id,

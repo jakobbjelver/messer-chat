@@ -6,9 +6,10 @@ import {
   Experimental_LanguageModelV1Middleware,
   generateObject,
   generateText,
+  LanguageModelV1Prompt,
 } from "ai";
 import { z } from "zod";
-import { getChunksByFilePaths, getChunksByKnowledgeBases } from "../db/queries";
+import { getChunksByKnowledgeBases } from "../db/queries";
 
 // schema for validating the custom provider metadata
 const selectionSchema = z.object({
@@ -52,13 +53,13 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       // fast model for classification:
       model: openai("gpt-4o-mini", { structuredOutputs: true }),
       output: "enum",
-      enum: ["question", "statement", "other"],
-      system: "classify the user message as a question, statement, or other",
+      enum: ["question", "instruction", "statement", "request", "other"],
+      system: "classify the user message as a question, instruction, statement, request, or other",
       prompt: lastUserMessageContent,
     });
 
     // only use RAG for questions
-    if (classification !== "question") {
+    if (classification !== "question" && classification !== "instruction") {
       messages.push(recentMessage);
       return params;
     }
@@ -67,7 +68,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     const { text: hypotheticalAnswer } = await generateText({
       // fast model for generating hypothetical answer:
       model: openai("gpt-4o-mini", { structuredOutputs: true }),
-      system: "Answer the users question:",
+      system: "Answer the user's question or follow the instruction:",
       prompt: lastUserMessageContent,
     });
 
@@ -102,7 +103,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
         ...recentMessage.content,
         {
           type: "text",
-          text: "Here is some relevant information that you can use to answer the question:",
+          text: "Here is some relevant information, which might be refered to artefacts related to document files, that you can use to answer the question or follow the instruction:",
         },
         ...topKChunks.map((chunk) => ({
           type: "text" as const,

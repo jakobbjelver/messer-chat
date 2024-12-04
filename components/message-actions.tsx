@@ -188,7 +188,7 @@ export function MessageActions({
               <Info />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{message.id ? 'ID: ' + message.id : 'No info'}</TooltipContent>
+          <TooltipContent>{message ? 'ID: ' + message.id : 'No info'}</TooltipContent>
         </Tooltip>
 
       </div>

@@ -10,7 +10,7 @@ import virtualizedRenderer from 'react-syntax-highlighter-virtualized-renderer';
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
   const DotIcon = () => (
-    <div className='text-xs animate-pulse size-4 bg-foreground rounded-full absolute' /> // Customize the icon as needed
+    <span className='animate-pulse size-4 bg-foreground rounded-full absolute' /> // Customize the icon as needed
   );
 
   const dot = '@@DOT@@'
