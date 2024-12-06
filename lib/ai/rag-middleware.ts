@@ -6,10 +6,11 @@ import {
   Experimental_LanguageModelV1Middleware,
   generateObject,
   generateText,
-  LanguageModelV1Prompt,
+  LanguageModelV1CallOptions,
+  LanguageModelV1Prompt
 } from "ai";
 import { z } from "zod";
-import { getChunksByKnowledgeBases } from "../db/queries";
+import { getChunksByKnowledgeBases, saveMessages } from "../db/queries";
 
 // schema for validating the custom provider metadata
 const selectionSchema = z.object({
@@ -43,6 +44,8 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       return params;
     }
 
+    console.log("Using RAG")
+
     const lastUserMessageContent = recentMessage.content
       .filter((content) => content.type === "text")
       .map((content) => content.text)
@@ -53,13 +56,15 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       // fast model for classification:
       model: openai("gpt-4o-mini", { structuredOutputs: true }),
       output: "enum",
-      enum: ["question", "instruction", "statement", "request", "other"],
-      system: "classify the user message as a question, instruction, statement, request, or other",
+      enum: ["implied", "reference", "other"],
+      system: "classify the user message as to either imply the knowledge of certain documents, or reference certain documents or external information not present in your training.",
       prompt: lastUserMessageContent,
     });
 
+    console.log("RAG classification: ", classification)
+
     // only use RAG for questions
-    if (classification !== "question" && classification !== "instruction") {
+    if (classification !== "implied" && classification !== "reference") {
       messages.push(recentMessage);
       return params;
     }
@@ -112,6 +117,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       ],
     });
 
-    return { ...params, prompt: messages };
+
+    return { ...params, prompt: messages, providerMetadata: { rag: { description: "Additional information was used to generate a better response" } } };
   },
 };

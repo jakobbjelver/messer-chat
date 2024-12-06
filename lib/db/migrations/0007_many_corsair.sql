@@ -1,0 +1,1 @@
+ALTER TABLE "Message" RENAME COLUMN "metadata" TO "data";

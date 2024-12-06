@@ -1,0 +1,1 @@
+ALTER TABLE "Message" ALTER COLUMN "data" SET DATA TYPE json;

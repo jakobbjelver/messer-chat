@@ -1,5 +1,6 @@
 import { enumToPgEnum } from '@/lib/utils';
 import { UserRole } from '@/types';
+import { JSONValue } from 'ai';
 import { sql, type InferSelectModel } from 'drizzle-orm';
 import {
   pgTable,
@@ -70,6 +71,7 @@ export const message = pgTable('Message', {
   role: varchar('role').notNull(),
   content: json('content').notNull(),
   createdAt: timestamp('createdAt').notNull(),
+  data: json('data').$type<Record<string, Record<string, JSONValue>>>()
 });
 
 export type Message = InferSelectModel<typeof message>;

@@ -33,7 +33,7 @@ export function Browse({
                 {!browseResponse.isError ?
                     <div className="inline-flex flex-row gap-2 items-center">
                         <Compass size={18} />
-                        <span className="truncate max-w-xl">{`Browsed "${browseResponse.title}"`}</span>
+                        <span className="truncate max-w-xl">ojfeojfoejfoejfoejoejfoejfeojfoejfoejfoejfoejopfjeofjeofjeofjeofjeofjeofjeofjeofjeofjeofj</span>
                     </div>
                     : <div className="inline-flex flex-row gap-2 items-center">
                         <CircleX size={18} />

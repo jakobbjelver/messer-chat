@@ -36,7 +36,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <PreviewChat
       id={chat.id}
-      initialMessages={convertToUIMessages(messagesFromDb)}
+      dataMessages={messagesFromDb}
       selectedModelId={selectedModelId}
       selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
     />

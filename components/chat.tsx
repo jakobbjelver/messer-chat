@@ -1,6 +1,6 @@
 'use client';
 
-import type { Attachment, Message } from 'ai';
+import type { Attachment, LanguageModelUsage } from 'ai';
 import { useChat } from 'ai/react';
 import { AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
@@ -10,23 +10,26 @@ import { useWindowSize } from 'usehooks-ts';
 import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/components/use-scroll-to-bottom';
-import type { Vote } from '@/lib/db/schema';
-import { fetcher } from '@/lib/utils';
+import { Message, message, type Vote } from '@/lib/db/schema';
+import { convertToUIMessages, fetcher, getUsageFromMessages, getUsageFromStreamingData } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
+import { JSONValue } from 'postgres';
 
 export function Chat({
   id,
-  initialMessages,
+  dataMessages,
   selectedModelId,
   selectedKnowledgeBaseIds
 }: {
   id: string;
-  initialMessages: Array<Message>;
+  dataMessages: Array<Message>;
   selectedModelId: string;
   selectedKnowledgeBaseIds: string[] | []
 }) {
   const { mutate } = useSWRConfig();
+
+  const initialMessages = convertToUIMessages(dataMessages)
 
   const {
     messages,
@@ -44,12 +47,11 @@ export function Chat({
     body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds },
     initialMessages,
     maxSteps: 3,
-    onFinish: () => {
+    onFinish: (_, options) => {
       mutate('/api/history');
       window.history.replaceState({}, '', `/chat/${id}`);
     },
   });
-
 
   const { data: votes } = useSWR<Array<Vote>>(
     `/api/vote?chatId=${id}`,
@@ -63,11 +65,19 @@ export function Chat({
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
+  console.log("messages", dataMessages)
+
+  // If chat is not loaded from db, get from streaming data
+  const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)
+
+  console.log("streamingData", streamingData)
+
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">
       <ChatHeader
         selectedModelId={selectedModelId}
-        selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
+        selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
+        usage={usage} />
       <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
       <div
         ref={messagesContainerRef}

@@ -1,5 +1,7 @@
 import {
   ChatRequestOptions,
+  LanguageModel,
+  LanguageModelResponseMetadata,
   type Message,
   StreamData,
   convertToCoreMessages,
@@ -172,12 +174,11 @@ export async function POST(request: Request) {
     // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
     !retryMessageId && await saveMessages({
       messages: [
-        { ...userMessage, id: generateUUID(), createdAt: new Date(), chatId: id },
+        { ...userMessage, id: generateUUID(), createdAt: new Date(), chatId: id, data: null },
       ],
     });
 
     const streamingData = new StreamData();
-
 
     const result = await streamText({
       model: customModel(model.apiIdentifier, model.provider),
@@ -194,7 +195,7 @@ export async function POST(request: Request) {
         browse: browse,
         ...createAISDKTools(search)
       },
-      onFinish: async ({ response }) => {
+      onFinish: async ({ response, usage, }) => {
         if (session.user?.id) {
           try {
             const responseMessagesWithoutIncompleteToolCalls =
@@ -207,13 +208,17 @@ export async function POST(request: Request) {
               messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
                 const messageId = retryMessageId && retryMessageId !== 'null' ? retryMessageId : generateUUID();
 
-                console.log("Is replacing message: ", retryMessageId && retryMessageId !== 'null')
-
                 if (message.role === 'assistant') {
                   streamingData.appendMessageAnnotation({
                     messageIdFromServer: messageId,
                   });
                 }
+
+                streamingData.appendMessageAnnotation({
+                  usage
+                });
+
+                console.log("response headers: ", request.headers)
 
                 return {
                   id: messageId,
@@ -221,12 +226,15 @@ export async function POST(request: Request) {
                   role: message.role,
                   content: message.content,
                   createdAt: new Date(),
+                  data: {
+                    usage
+                  }
                 };
               }),
             })
 
           } catch (error) {
-            console.error('Failed to save chat');
+            console.error('Failed to save chat: ', error);
           }
         }
 

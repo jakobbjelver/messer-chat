@@ -41,7 +41,7 @@ export function MessageActions({
 
   return (
     <TooltipProvider delayDuration={0}>
-      <div className="flex flex-row gap-2">
+      <div className="flex flex-row gap-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <CopyButton content={message.content} />
@@ -188,7 +188,7 @@ export function MessageActions({
               <Info />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{message ? 'ID: ' + message.id : 'No info'}</TooltipContent>
+          <TooltipContent>{message.data ? JSON.stringify(message.data) : 'No info'}</TooltipContent>
         </Tooltip>
 
       </div>

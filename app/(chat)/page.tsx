@@ -13,7 +13,7 @@ export default async function Page() {
   return (
     <Chat
       id={id}
-      initialMessages={[]}
+      dataMessages={[]}
       selectedModelId={selectedModelId}
       selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
     />

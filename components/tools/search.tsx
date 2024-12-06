@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { Badge } from "../ui/badge";
 import { ThinkingMessage } from "../message";
+
 export function Search({
     content
 }: { content?: string }) {
@@ -27,9 +28,11 @@ export function Search({
 
     return (
         <Card>
-            <CardHeader className="inline-flex flex-row gap-2 items-center pb-2">
-                <SearchIcon size={18} />
-                {`Searched for "${searchResponse.queryContext.originalQuery}"`}
+            <CardHeader className={`inline-flex flex-row gap-2 items-center pb-2`}>
+                    <div className="inline-flex flex-row gap-2 items-center">
+                        <SearchIcon size={18} />
+                        <span className="truncate max-w-xl">{`Searched for "${searchResponse.queryContext.originalQuery}"`}</span>
+                    </div>
             </CardHeader>
             <CardContent>
                 <Accordion type="single" collapsible>

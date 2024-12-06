@@ -9,6 +9,7 @@ export interface Model {
   apiIdentifier: string;
   provider: ModelProvider;
   description: string;
+  context_window_tokens: number;
 }
 
 export const models: Array<Model> = [
@@ -18,6 +19,7 @@ export const models: Array<Model> = [
     apiIdentifier: 'gpt-4o-mini',
     provider: ModelProvider.OPEN_AI,
     description: 'Compact GPT-4o for efficient text generation.',
+    context_window_tokens: 128000
   },
   {
     id: 'gpt-4o',
@@ -25,6 +27,7 @@ export const models: Array<Model> = [
     apiIdentifier: 'gpt-4o',
     provider: ModelProvider.OPEN_AI,
     description: 'Advanced model for high-quality language tasks.',
+    context_window_tokens: 128000
   },
   {
     id: 'o1-mini',
@@ -32,6 +35,7 @@ export const models: Array<Model> = [
     apiIdentifier: 'o1-mini',
     provider: ModelProvider.OPEN_AI,
     description: 'Lightweight model for fast responses.',
+    context_window_tokens: 128000
   },
   {
     id: 'gemini-1.5-pro-latest',
@@ -39,6 +43,7 @@ export const models: Array<Model> = [
     apiIdentifier: 'gemini-1.5-pro-latest',
     provider: ModelProvider.GOOGLE,
     description: 'Powerful model for professional use.',
+    context_window_tokens: 2097152
   },
   {
     id: 'gemini-1.5-flash-latest',
@@ -46,6 +51,7 @@ export const models: Array<Model> = [
     apiIdentifier: 'gemini-1.5-flash-latest',
     provider: ModelProvider.GOOGLE,
     description: 'Speed-optimized for real-time applications.',
+    context_window_tokens: 1048576
   },
 ] as const;
 

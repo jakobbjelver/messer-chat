@@ -43,6 +43,27 @@
       "when": 1733186215704,
       "tag": "0005_early_warpath",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1733398304730,
+      "tag": "0006_illegal_morlun",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1733399286765,
+      "tag": "0007_many_corsair",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1733490255461,
+      "tag": "0008_light_radioactive_man",
+      "breakpoints": true
     }
   ]
 }

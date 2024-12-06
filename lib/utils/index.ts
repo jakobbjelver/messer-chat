@@ -2,6 +2,8 @@ import type {
   CoreAssistantMessage,
   CoreMessage,
   CoreToolMessage,
+  JSONValue,
+  LanguageModelUsage,
   Message,
   ToolInvocation,
 } from 'ai';
@@ -230,5 +232,16 @@ export function enumToPgEnum<T extends Record<string, any>>(
 export function parseFileName(pathname: string): string {
   const pathParts = pathname.split('/')
   return pathParts[pathParts.length - 1]?.split('.')[0] || 'Unknown'
+}
+
+export function getUsageFromMessages(messages: DBMessage[]) {
+  const lastMessageData = messages[messages.length - 1]?.data
+
+  return (lastMessageData && typeof lastMessageData === 'object' && 'usage' in lastMessageData) ? lastMessageData.usage as LanguageModelUsage : null
+}
+
+export function getUsageFromStreamingData(streamingData: JSONValue[] | undefined) {
+
+  return (streamingData && typeof streamingData === 'object' && 'usage' in streamingData) ? streamingData.usage as LanguageModelUsage : null
 }
 

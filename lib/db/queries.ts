@@ -298,7 +298,7 @@ export async function getMessagesByChatId({ id }: { id: string }) {
       .select()
       .from(message)
       .where(eq(message.chatId, id))
-      .orderBy(asc(message.createdAt));
+      .orderBy(asc(message.createdAt)) as Message[];
   } catch (error) {
     console.error('Failed to get messages by chat id from database', error);
     throw error;
