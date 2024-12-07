@@ -196,6 +196,11 @@ export async function POST(request: Request) {
         ...createAISDKTools(search)
       },
       onFinish: async ({ response, usage, }) => {
+
+        streamingData.append({
+          usage
+        });
+
         if (session.user?.id) {
           try {
             const responseMessagesWithoutIncompleteToolCalls =
@@ -213,10 +218,6 @@ export async function POST(request: Request) {
                     messageIdFromServer: messageId,
                   });
                 }
-
-                streamingData.appendMessageAnnotation({
-                  usage
-                });
 
                 console.log("response headers: ", request.headers)
 

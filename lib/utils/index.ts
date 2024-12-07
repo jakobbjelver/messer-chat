@@ -240,8 +240,16 @@ export function getUsageFromMessages(messages: DBMessage[]) {
   return (lastMessageData && typeof lastMessageData === 'object' && 'usage' in lastMessageData) ? lastMessageData.usage as LanguageModelUsage : null
 }
 
-export function getUsageFromStreamingData(streamingData: JSONValue[] | undefined) {
+export function getUsageFromStreamingData(streamingData: JSONValue[] | undefined): LanguageModelUsage | null {
+  if (!streamingData) {
+    return null; // Return null if streamingData is undefined
+  }
 
-  return (streamingData && typeof streamingData === 'object' && 'usage' in streamingData) ? streamingData.usage as LanguageModelUsage : null
+  for (const data of streamingData) {
+    if (data && typeof data === 'object' && 'usage' in data) {
+      return data.usage as LanguageModelUsage; // Return the usage if found
+    }
+  }
+
+  return null; // Return null if no usage found
 }
-

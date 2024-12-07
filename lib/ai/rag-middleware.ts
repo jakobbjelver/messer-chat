@@ -118,6 +118,6 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     });
 
 
-    return { ...params, prompt: messages, providerMetadata: { rag: { description: "Additional information was used to generate a better response" } } };
+    return { ...params, prompt: messages };
   },
 };
