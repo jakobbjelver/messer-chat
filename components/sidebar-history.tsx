@@ -6,9 +6,10 @@ import { useParams, usePathname, useRouter } from 'next/navigation';
 import type { User } from 'next-auth';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import useSWR from 'swr';
+import useSWRInfinite from 'swr/infinite'
+import { debounce } from 'lodash'; // Import debounce from lodash
 
-import { MoreHorizontalIcon, TrashIcon } from '@/components/icons';
+import { LoaderIcon, MoreHorizontalIcon, TrashIcon } from '@/components/icons';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
@@ -36,8 +38,9 @@ import {
 } from '@/components/ui/sidebar';
 import type { Chat } from '@/lib/db/schema';
 import { fetcher } from '@/lib/utils';
-import { Ellipsis, PenBox } from 'lucide-react';
+import { Check, Ellipsis, PenBox, X } from 'lucide-react';
 import { Button } from './ui/button';
+import { Input } from './ui/input';
 
 type GroupedChats = {
   today: Chat[];
@@ -51,68 +54,116 @@ const ChatItem = ({
   chat,
   isActive,
   onDelete,
+  onEdit,
   setOpenMobile,
 }: {
   chat: Chat;
   isActive: boolean;
   onDelete: (chatId: string) => void;
+  onEdit: (chatId: string, newTitle: string) => void;
   setOpenMobile: (open: boolean) => void;
-}) => (
-  <SidebarMenuItem>
-    <SidebarMenuButton asChild isActive={isActive}>
-      <Link href={`/chat/${chat.id}`} onClick={() => setOpenMobile(false)}>
-        <span>{chat.title}</span>
-      </Link>
-    </SidebarMenuButton>
-    <DropdownMenu modal={true}>
-      <DropdownMenuTrigger asChild>
-        <SidebarMenuAction
-          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5 "
-          showOnHover={!isActive}
-        >
-          <Ellipsis size={22} />
-          <span className="sr-only">More</span>
-        </SidebarMenuAction>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="bottom" align="end">
-        <DropdownMenuItem
-          className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
-          onSelect={() => onDelete(chat.id)}
-        >
-          <TrashIcon />
-          <span>Delete</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={() => onDelete(chat.id)}
-        >
-          <PenBox />
-          <span>Edit</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  </SidebarMenuItem>
-);
+}) => {
+
+  const [isEditing, setEditing] = useState<boolean>(false)
+  const [title, setTitle] = useState<string>(chat.title)
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={isActive}>
+        {!isEditing ? <Link href={`/chat/${chat.id}`} onClick={() => setOpenMobile(false)}>
+          <span>{chat.title}</span>
+        </Link>
+          : <>
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className='pr-16 h-8 pl-2'
+            />
+            <Button onClick={() => { onEdit(chat.id, title); setEditing(false) }} variant={'outline'} size={'icon'} className='absolute right-8 size-6 top-1'>
+              <Check />
+            </Button>
+            <Button onClick={() => setEditing(false)} variant={'outline'} size={'icon'} className='absolute right-1 size-6 top-1'>
+              <X />
+            </Button>
+          </>}
+      </SidebarMenuButton>
+      {!isEditing && <DropdownMenu modal={true}>
+        <DropdownMenuTrigger asChild>
+          <SidebarMenuAction
+            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5 "
+            showOnHover={!isActive}
+          >
+            <Ellipsis size={22} />
+            <span className="sr-only">More</span>
+          </SidebarMenuAction>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="bottom" align="end">
+          <DropdownMenuItem
+            className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
+            onSelect={() => onDelete(chat.id)}
+          >
+            <TrashIcon />
+            <span>Delete</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onSelect={() => setEditing(true)}
+          >
+            <PenBox />
+            <span>Edit</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>}
+    </SidebarMenuItem>
+  )
+}
 
 export function SidebarHistory({ user }: { user: User | undefined }) {
   const { setOpenMobile } = useSidebar();
   const { id } = useParams();
-  const pathname = usePathname();
-  const {
-    data: history,
-    isLoading,
-    mutate,
-  } = useSWR<Array<Chat>>(user ? '/api/history' : null, fetcher, {
-    fallbackData: [],
-  });
-
-  useEffect(() => {
-    mutate();
-  }, [pathname, mutate]);
-
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const router = useRouter();
+
+  const PAGINATION = 20
+
+  // Function to get the key for each page
+  const getKey = (pageIndex: number, previousPageData: Chat[] | null) => {
+    // If there is no previous page data or the previous page is empty, return null to stop fetching
+    if (previousPageData && !previousPageData.length) return null;
+    return user ? `/api/history?page=${pageIndex}&limit=${PAGINATION}` : null; // Adjust the API endpoint as needed
+  };
+
+  // Use SWR Infinite for pagination
+  const { 
+    data, 
+    error, 
+    size, 
+    setSize, 
+    isLoading,
+    mutate, 
+    isValidating } 
+    = useSWRInfinite<Chat[]>(
+      getKey, 
+      fetcher,
+      {
+        revalidateOnFocus: false
+      }
+    );
+
+  // Flatten the data array and ensure uniqueness
+  const history: Chat[] = data ? ([] as Chat[]).concat(...data).filter((chat, index, self) =>
+    index === self.findIndex((c) => c.id === chat.id)
+  ) : [];
+  
+  // Scroll detection to load more chats
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+    if (!isLoading && scrollHeight - scrollTop <= clientHeight + 50) {
+      setSize(size + 1); // Load more chats
+    }
+  };
+
   const handleDelete = async () => {
     const deletePromise = fetch(`/api/chat?id=${deleteId}`, {
       method: 'DELETE',
@@ -121,12 +172,21 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     toast.promise(deletePromise, {
       loading: 'Deleting chat...',
       success: () => {
-        mutate((history) => {
-          if (history) {
-            return history.filter((h) => h.id !== id);
+        mutate((currentData) => {
+          // Flatten the current data
+          const flattenedData = currentData ? ([] as Chat[]).concat(...currentData) : [];
+
+          // Filter out the chat with the deleted id
+          const updatedData = flattenedData.filter((h) => h.id !== deleteId);
+          // Return the updated data in the same structure as before
+          const pages = [];
+          const pageSize = PAGINATION; // Assuming each page has 10 items
+          for (let i = 0; i < Math.ceil(updatedData.length / pageSize); i++) {
+            pages.push(updatedData.slice(i * pageSize, (i + 1) * pageSize));
           }
+          return pages; // Return the new pages structure
         });
-        return 'Chat deleted successfully';
+        return 'Chat deleted';
       },
       error: 'Failed to delete chat',
     });
@@ -138,56 +198,97 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     }
   };
 
+  const handleEdit = async (editId: string, newTitle: string) => {
+    const editPromise = fetch(`/api/chat?id=${editId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json', // Set the content type to JSON
+      },
+      body: JSON.stringify({ title: newTitle }), // Send the new title in the request body
+    });
+
+    toast.promise(editPromise, {
+      loading: 'Editing chat...',
+      success: () => {
+        mutate((currentData) => {
+          // Flatten the current data
+          const flattenedData = currentData ? ([] as Chat[]).concat(...currentData) : [];
+
+          // Update the title in the history
+          const updatedData = flattenedData.map((h) =>
+            h.id === editId ? { ...h, title: newTitle } : h
+          );
+
+          // Return the updated data in the same structure as before
+          const pages = [];
+          const pageSize = PAGINATION; // Assuming each page has 10 items
+          for (let i = 0; i < Math.ceil(updatedData.length / pageSize); i++) {
+            pages.push(updatedData.slice(i * pageSize, (i + 1) * pageSize));
+          }
+          return pages; // Return the new pages structure
+        });
+        return 'Chat edited';
+      },
+      error: 'Failed to edit chat',
+    });
+  };
+
   if (!user) {
     return (
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <div className="text-zinc-500 w-full flex flex-row justify-center items-center text-sm gap-2 text-center">
-            Login to save and revisit previous chats.
-          </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <div className="text-zinc-500 w-full flex flex-row justify-center items-center text-sm gap-2 text-center">
+              Login to save and revisit previous chats.
+            </div>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
     );
   }
 
   if (isLoading) {
     return (
-      <SidebarGroup>
-        <div className="px-2 py-3 text-xs text-sidebar-foreground/50">
-          Today
-        </div>
-        <SidebarGroupContent>
-          <div className="flex flex-col gap-1">
-            {[64, 52, 73, 39, 67, 61, 79, 45].map((item) => (
-              <div
-                key={item}
-                className="rounded-md h-8 flex gap-2 px-2 items-center"
-              >
-                <div
-                  className="h-4 rounded-md flex-1 max-w-[--skeleton-width] bg-sidebar-accent-foreground/10"
-                  style={
-                    {
-                      '--skeleton-width': `${item}%`,
-                    } as React.CSSProperties
-                  }
-                />
-              </div>
-            ))}
+      <SidebarContent>
+        <SidebarGroup>
+          <div className="px-2 pb-3 pt-4 text-xs text-sidebar-foreground/50">
+            Today
           </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
+          <SidebarGroupContent>
+            <div className="flex flex-col gap-1">
+              {[64, 52, 73, 39, 67, 61, 79, 45].map((item) => (
+                <div
+                  key={item}
+                  className="rounded-md h-8 flex gap-2 px-2 items-center"
+                >
+                  <div
+                    className="h-4 rounded-md flex-1 max-w-[--skeleton-width] bg-sidebar-accent-foreground/10"
+                    style={
+                      {
+                        '--skeleton-width': `${item}%`,
+                      } as React.CSSProperties
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
     );
   }
 
   if (history?.length === 0) {
     return (
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <div className="text-zinc-500 w-full flex flex-row justify-center items-center text-center text-sm gap-2">
-            Your conversations will appear here once you start chatting.
-          </div>
-        </SidebarGroupContent>
-      </SidebarGroup>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <div className="text-zinc-500 w-full flex flex-row justify-center items-center text-center text-sm gap-2">
+              Your conversations will appear here once you start chatting.
+            </div>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
     );
   }
 
@@ -226,139 +327,152 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
 
   return (
     <>
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarMenu className='relative'>
-            {history &&
-              (() => {
-                const groupedChats = groupChatsByDate(history);
+      <SidebarContent onScroll={handleScroll}>
+        <SidebarGroup>
+          <SidebarGroupContent  >
+            <SidebarMenu className='relative'>
+              {history &&
+                (() => {
+                  const groupedChats = groupChatsByDate(history);
 
-                return (
-                  <>
-                    <div className='bg-gradient-to-b from-sidebar h-10 -mt-12 sticky top-0 left-0 z-10' />
-                    {groupedChats.today.length > 0 && (
-                      <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
-                          Today
-                        </div>
-                        {groupedChats.today.map((chat) => (
-                          <ChatItem
-                            key={chat.id}
-                            chat={chat}
-                            isActive={chat.id === id}
-                            onDelete={(chatId) => {
-                              setDeleteId(chatId);
-                              setShowDeleteDialog(true);
-                            }}
-                            setOpenMobile={setOpenMobile}
-                          />
-                        ))}
-                      </>
-                    )}
+                  return (
+                    <>
+                      <div className='bg-gradient-to-b from-sidebar h-10 -mt-12 sticky top-0 left-0 z-10' />
+                      {groupedChats.today.length > 0 && (
+                        <>
+                          <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
+                            Today
+                          </div>
+                          {groupedChats.today.map((chat) => (
+                            <ChatItem
+                              key={chat.id}
+                              chat={chat}
+                              isActive={chat.id === id}
+                              onDelete={(chatId) => {
+                                setDeleteId(chatId);
+                                setShowDeleteDialog(true);
+                              }}
+                              onEdit={handleEdit}
+                              setOpenMobile={setOpenMobile}
+                            />
+                          ))}
+                        </>
+                      )}
 
-                    {groupedChats.yesterday.length > 0 && (
-                      <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
-                          Yesterday
-                        </div>
-                        {groupedChats.yesterday.map((chat) => (
-                          <ChatItem
-                            key={chat.id}
-                            chat={chat}
-                            isActive={chat.id === id}
-                            onDelete={(chatId) => {
-                              setDeleteId(chatId);
-                              setShowDeleteDialog(true);
-                            }}
-                            setOpenMobile={setOpenMobile}
-                          />
-                        ))}
-                      </>
-                    )}
+                      {groupedChats.yesterday.length > 0 && (
+                        <>
+                          <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
+                            Yesterday
+                          </div>
+                          {groupedChats.yesterday.map((chat) => (
+                            <ChatItem
+                              key={chat.id}
+                              chat={chat}
+                              isActive={chat.id === id}
+                              onDelete={(chatId) => {
+                                setDeleteId(chatId);
+                              }}
+                              onEdit={handleEdit}
+                              setOpenMobile={setOpenMobile}
+                            />
+                          ))}
+                        </>
+                      )}
 
-                    {groupedChats.lastWeek.length > 0 && (
-                      <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
-                          Last 7 days
-                        </div>
-                        {groupedChats.lastWeek.map((chat) => (
-                          <ChatItem
-                            key={chat.id}
-                            chat={chat}
-                            isActive={chat.id === id}
-                            onDelete={(chatId) => {
-                              setDeleteId(chatId);
-                              setShowDeleteDialog(true);
-                            }}
-                            setOpenMobile={setOpenMobile}
-                          />
-                        ))}
-                      </>
-                    )}
+                      {groupedChats.lastWeek.length > 0 && (
+                        <>
+                          <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
+                            Last 7 days
+                          </div>
+                          {groupedChats.lastWeek.map((chat) => (
+                            <ChatItem
+                              key={chat.id}
+                              chat={chat}
+                              isActive={chat.id === id}
+                              onDelete={(chatId) => {
+                                setDeleteId(chatId);
+                                setShowDeleteDialog(true);
+                              }}
+                              onEdit={handleEdit}
+                              setOpenMobile={setOpenMobile}
+                            />
+                          ))}
+                        </>
+                      )}
 
-                    {groupedChats.lastMonth.length > 0 && (
-                      <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
-                          Last 30 days
-                        </div>
-                        {groupedChats.lastMonth.map((chat) => (
-                          <ChatItem
-                            key={chat.id}
-                            chat={chat}
-                            isActive={chat.id === id}
-                            onDelete={(chatId) => {
-                              setDeleteId(chatId);
-                              setShowDeleteDialog(true);
-                            }}
-                            setOpenMobile={setOpenMobile}
-                          />
-                        ))}
-                      </>
-                    )}
+                      {groupedChats.lastMonth.length > 0 && (
+                        <>
+                          <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
+                            Last 30 days
+                          </div>
+                          {groupedChats.lastMonth.map((chat) => (
+                            <ChatItem
+                              key={chat.id}
+                              chat={chat}
+                              isActive={chat.id === id}
+                              onDelete={(chatId) => {
+                                setDeleteId(chatId);
+                                setShowDeleteDialog(true);
+                              }}
+                              onEdit={handleEdit}
+                              setOpenMobile={setOpenMobile}
+                            />
+                          ))}
+                        </>
+                      )}
 
-                    {groupedChats.older.length > 0 && (
-                      <>
-                        <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-6">
-                          Older
+                      {groupedChats.older.length > 0 && (
+                        <>
+                          <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-6">
+                            Older
+                          </div>
+                          {groupedChats.older.map((chat) => (
+                            <ChatItem
+                              key={chat.id}
+                              chat={chat}
+                              isActive={chat.id === id}
+                              onDelete={(chatId) => {
+                                setDeleteId(chatId);
+                                setShowDeleteDialog(true);
+                              }}
+                              onEdit={handleEdit}
+                              setOpenMobile={setOpenMobile}
+                            />
+                          ))}
+                        </>
+                      )}
+                      {isValidating && <div className='absolute -translate-x-1/2 left-1/2 -bottom-5'>
+                        <div className='animate-spin'>
+                          <LoaderIcon size={20} />
                         </div>
-                        {groupedChats.older.map((chat) => (
-                          <ChatItem
-                            key={chat.id}
-                            chat={chat}
-                            isActive={chat.id === id}
-                            onDelete={(chatId) => {
-                              setDeleteId(chatId);
-                              setShowDeleteDialog(true);
-                            }}
-                            setOpenMobile={setOpenMobile}
-                          />
-                        ))}
-                      </>
-                    )}
-                    <div className='bg-gradient-to-t from-sidebar h-10 -mb-10 sticky bottom-0 left-0 z-10' />
-                  </>
-                );
-              })()}
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog} >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              chat and remove it from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+                      </div>}
+                      <div className='bg-gradient-to-t from-sidebar h-10 -mb-10 sticky bottom-0 left-0 z-10' />
+                    </>
+                  );
+                })()}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog} >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete your
+                chat and remove it from our servers.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete}>
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </SidebarContent>
+
     </>
   );
 }

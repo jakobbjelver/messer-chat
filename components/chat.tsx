@@ -47,6 +47,7 @@ export function Chat({
     body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds },
     initialMessages,
     maxSteps: 3,
+    experimental_throttle: 100,
     onFinish: (_, options) => {
       mutate('/api/history');
       window.history.replaceState({}, '', `/chat/${id}`);
@@ -65,12 +66,9 @@ export function Chat({
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
-  console.log("messages", dataMessages)
-
   // If chat is not loaded from db, get from streaming data
   const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)
-
-  console.log("streamingData", streamingData)
+  
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">

@@ -154,6 +154,15 @@ export async function deleteChatById({ id }: { id: string }) {
   }
 }
 
+export async function updateChatTitleById({ id, title }: { id: string, title: string }) {
+  try {
+    await db.update(chat).set({ title }).where(eq(chat.id, id));
+  } catch (error) {
+    console.error('Failed to update chat title in database');
+    throw error;
+  }
+}
+
 export async function getMessageById({ id }: { id: string }) {
   try {
     return await db
@@ -167,13 +176,16 @@ export async function getMessageById({ id }: { id: string }) {
 }
 
 
-export async function getChatsByUserId({ id }: { id: string }) {
+export async function getChatsByUserId({ id, page, limit }: { id: string, page: number, limit: number }) {
   try {
+    const offset = (page - 1) * limit;
     return await db
       .select()
       .from(chat)
       .where(eq(chat.userId, id))
-      .orderBy(desc(chat.createdAt));
+      .orderBy(desc(chat.createdAt))
+      .limit(limit)
+      .offset(offset);
   } catch (error) {
     console.error('Failed to get chats by user from database');
     throw error;

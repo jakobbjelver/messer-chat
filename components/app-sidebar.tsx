@@ -25,6 +25,11 @@ export function AppSidebar({ user }: { user: User | undefined }) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
 
+    // Scroll detection to load more chats
+    const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+      return event
+    };
+
   return (
     <Sidebar className="group-data-[side=left]:border-r-0">
       <SidebarHeader>
@@ -57,11 +62,9 @@ export function AppSidebar({ user }: { user: User | undefined }) {
           </div>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup className='px-0'>
-          <SidebarHistory user={user} />
-        </SidebarGroup>
-      </SidebarContent>
+
+      <SidebarHistory user={user} />
+
       <SidebarFooter className="gap-0 -mx-2">
         {user && (
           <SidebarGroup>

@@ -6,7 +6,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover"
-import { Hand } from 'lucide-react';
+import { Gauge, Hand } from 'lucide-react';
 import { LanguageModelUsage } from 'ai';
 import { models } from '@/lib/ai/models';
 import { Progress } from './ui/progress';
@@ -23,30 +23,32 @@ export function UsageCard(
 
     const selectedModel = models.find((model) => model.id === selectedModelId)
 
+    const formatter = new Intl.NumberFormat('fr-FR'); // 'fr-FR' uses space as a thousands separator
+
     return (
         <Popover>
-            <PopoverTrigger>
+            <PopoverTrigger asChild>
                 <Button
                     variant="outline"
                     size={'icon'}
                     className="md:size-8 size-10"
                 >
-                    <Hand />
+                    <Gauge />
                 </Button>
             </PopoverTrigger>
             <PopoverContent className='space-y-2 pb-5 pt-4 max-w-fit'>
-                    <p className='font-bold'>Token usage</p>
-                    <div className='grid grid-cols-2'>
-                        <p>Completion</p>
-                        <p className='text-right'>{usage?.completionTokens || 0}</p>
-                        <p>Prompt</p>
-                        <p className='text-right'>{usage?.promptTokens || 0}</p>
-                        <p>Total</p>
-                        <p className='text-right'>{usage?.totalTokens || 0}</p>
-                        <p>Available</p>
-                        <p className='text-right'>{selectedModel?.context_window_tokens || 0}</p>
-                    </div>
-                    <Progress className='h-1 w-full' value={(usage?.totalTokens || 0) / (selectedModel?.context_window_tokens || 0) * 100} />
+                <p className='font-bold'>Token usage</p>
+                <div className='grid grid-cols-2'>
+                    <p>Completion</p>
+                    <p className='text-right font-mono'>{formatter.format(usage?.completionTokens || 0)}</p>
+                    <p>Prompt</p>
+                    <p className='text-right font-mono'>{formatter.format(usage?.promptTokens || 0)}</p>
+                    <p>Total</p>
+                    <p className='text-right font-mono'>{formatter.format(usage?.totalTokens || 0)}</p>
+                    <p>Available</p>
+                    <p className='text-right font-mono'>{formatter.format(selectedModel?.context_window_tokens || 0)}</p>
+                </div>
+                <Progress className='h-1 w-full' value={(usage?.totalTokens || 0) / (selectedModel?.context_window_tokens || 0) * 100} />
             </PopoverContent>
         </Popover>
     );

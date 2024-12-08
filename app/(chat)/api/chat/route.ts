@@ -21,6 +21,7 @@ import {
   getChatById,
   saveChat,
   saveMessages,
+  updateChatTitleById,
 } from '@/lib/db/queries';
 import {
   generateUUID,
@@ -281,6 +282,38 @@ export async function DELETE(request: Request) {
     await deleteChatById({ id });
 
     return new Response('Chat deleted', { status: 200 });
+  } catch (error) {
+    return new Response('An error occurred while processing your request', {
+      status: 500,
+    });
+  }
+}
+
+export async function PUT(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get('id');
+  const { title } = await request.json(); // Assuming the new title is sent in the request body
+
+  if (!id || !title) {
+    return new Response('Not Found', { status: 404 });
+  }
+
+  const session = await auth();
+
+  if (!session || !session.user) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  try {
+    const chat = await getChatById({ id });
+
+    if (chat.userId !== session.user.id) {
+      return new Response('Unauthorized', { status: 401 });
+    }
+
+    await updateChatTitleById({ id, title });
+
+    return new Response('Chat title updated', { status: 200 });
   } catch (error) {
     return new Response('An error occurred while processing your request', {
       status: 500,
