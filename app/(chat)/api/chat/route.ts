@@ -17,6 +17,7 @@ import { customModel } from '@/lib/ai';
 import { models } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompts';
 import {
+  adminProtect,
   deleteChatById,
   getChatById,
   saveChat,
@@ -146,8 +147,6 @@ export async function POST(request: Request) {
 
     const retryMessageId = request.headers.get('retryMessageId');
 
-    console.log("retryMessageId: ", retryMessageId)
-
     if (!session || !session.user || !session.user.id) {
       return new Response('Unauthorized', { status: 401 });
     }
@@ -220,8 +219,6 @@ export async function POST(request: Request) {
                   });
                 }
 
-                console.log("response headers: ", request.headers)
-
                 return {
                   id: messageId,
                   chatId: id,
@@ -237,6 +234,7 @@ export async function POST(request: Request) {
 
           } catch (error) {
             console.error('Failed to save chat: ', error);
+            throw error
           }
         }
 
@@ -252,6 +250,7 @@ export async function POST(request: Request) {
       data: streamingData,
     });
   } catch (error) {
+    
     console.error("Failed generating response: ", error)
     return new Response('Failed to generate response', { status: 500 });
   }

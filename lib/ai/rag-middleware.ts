@@ -30,19 +30,22 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     // validate the provider metadata with Zod:
     const { success, data } = selectionSchema.safeParse(providerMetadata);
 
-    if (!success) return params; // no files selected
+    if (!success) return params; // no files selected (empty)
 
     const selection = data.files.selection;
 
     const recentMessage = messages.pop();
 
-    if (!recentMessage || recentMessage.role !== "user") {
+    // return if the message is the system message, or no knowledge base selected
+    if (!recentMessage || recentMessage.role !== "user" || selection.length === 0) {
       if (recentMessage) {
         messages.push(recentMessage);
       }
 
       return params;
     }
+
+
 
     console.log("Using RAG")
 
@@ -60,8 +63,6 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       system: "classify the user message as to either imply the knowledge of certain documents, or reference certain documents or external information not present in your training.",
       prompt: lastUserMessageContent,
     });
-
-    console.log("RAG classification: ", classification)
 
     // only use RAG for questions
     if (classification !== "implied" && classification !== "reference") {

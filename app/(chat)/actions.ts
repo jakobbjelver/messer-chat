@@ -8,9 +8,7 @@ import { customModel } from '@/lib/ai';
 import { ModelProvider } from '@/lib/ai/models';
 import { z } from 'zod';
 import { auth } from '../(auth)/auth';
-import { deleteKnowledgeBase, getKnowledgeBasesByUserId, saveKnowledgeBase } from '@/lib/db/queries';
-import { KnowledgeBase } from '@/lib/db/schema';
-import { ListBlobResult, ListBlobResultBlob } from '@vercel/blob';
+import { deleteKnowledgeBase, saveKnowledgeBase } from '@/lib/db/queries';
 
 const DIALOG_COOKIE_NAME = 'dialog:state';
 
@@ -34,8 +32,6 @@ export async function getModelId() {
   const cookieStore = await cookies();
   const modelIdFromCookie = cookieStore.get('model-id')?.value;
 
-  console.log("getting model cookie: ", modelIdFromCookie)
-
   const selectedModelId =
     models.find((model) => model.id === modelIdFromCookie)?.id ||
     DEFAULT_MODEL_NAME;
@@ -45,7 +41,6 @@ export async function getModelId() {
 
 export async function saveSelectedKnowledgeBaseIds(knowledgeBases: string[]) {
   const cookieStore = await cookies();
-  console.log("Setting cookie: ", JSON.stringify(knowledgeBases))
   cookieStore.set('knowledge-base-ids', JSON.stringify(knowledgeBases));
 }
 
@@ -54,9 +49,6 @@ export async function getSelectedKnowledgeBaseIds() {
   const knowledgeBaseIdsFromCookie = cookieStore.get('knowledge-base-ids')?.value;
 
   let selectedKnowledgeBaseIds: string[] = []; // Initialize directly as an empty array
-
-  console.log("Getting cookie: ", knowledgeBaseIdsFromCookie)
-
 
   try {
     selectedKnowledgeBaseIds = knowledgeBaseIdsFromCookie ? JSON.parse(knowledgeBaseIdsFromCookie) as string[] : []
