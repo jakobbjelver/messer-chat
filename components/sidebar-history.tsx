@@ -135,16 +135,16 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
   };
 
   // Use SWR Infinite for pagination
-  const { 
-    data, 
-    error, 
-    size, 
-    setSize, 
+  const {
+    data,
+    error,
+    size,
+    setSize,
     isLoading,
-    mutate, 
-    isValidating } 
+    mutate,
+    isValidating }
     = useSWRInfinite<Chat[]>(
-      getKey, 
+      getKey,
       fetcher,
       {
         revalidateOnFocus: false
@@ -155,7 +155,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
   const history: Chat[] = data ? ([] as Chat[]).concat(...data).filter((chat, index, self) =>
     index === self.findIndex((c) => c.id === chat.id)
   ) : [];
-  
+
   // Scroll detection to load more chats
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;

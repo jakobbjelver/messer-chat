@@ -129,6 +129,7 @@ const browse = tool({
 
 
 export async function POST(request: Request) {
+
   const {
     id,
     messages,
@@ -139,7 +140,11 @@ export async function POST(request: Request) {
     messages: Array<Message>;
     modelId: string;
     selectedKnowledgeBaseIds: string[] | [];
-  } = await request.json();
+  } = await request.json()
+    .catch((error) => {
+      console.log("Failed parsing request body: ", error)
+      return new Response('Not allowed', { status: 405 });
+    })
 
   try {
 
@@ -250,7 +255,7 @@ export async function POST(request: Request) {
       data: streamingData,
     });
   } catch (error) {
-    
+
     console.error("Failed generating response: ", error)
     return new Response('Failed to generate response', { status: 500 });
   }
