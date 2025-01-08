@@ -8,6 +8,7 @@ import { getChatById, getMessagesByChatId } from '@/lib/db/queries';
 import { convertToUIMessages } from '@/lib/utils';
 import { getModelId, getSelectedKnowledgeBaseIds } from '../../actions';
 import { unstable_noStore } from 'next/cache';
+import { Suspense } from 'react';
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;

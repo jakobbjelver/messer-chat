@@ -3,8 +3,7 @@
 import type { Attachment, LanguageModelUsage } from 'ai';
 import { useChat } from 'ai/react';
 import { useState } from 'react';
-import useSWR from 'swr';
-import { mutate } from 'swr'
+import useSWR, { useSWRConfig } from 'swr';
 
 import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
@@ -13,6 +12,7 @@ import { Message, type Vote } from '@/lib/db/schema';
 import { convertToUIMessages, fetcher, getUsageFromMessages, getUsageFromStreamingData } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
+import { useRouter } from 'next/navigation';
 
 export function Chat({
   id,
@@ -27,6 +27,9 @@ export function Chat({
 }) {
 
   const initialMessages = convertToUIMessages(dataMessages)
+  const router = useRouter();
+
+  const { mutate } = useSWRConfig()
 
   const {
     messages,
@@ -50,8 +53,8 @@ export function Chat({
         key => typeof key === 'string' && key.startsWith('/api/history'),
         undefined,
         { revalidate: true }
-      );      
-      window.history.replaceState({}, '', `/chat/${id}`);
+      );
+      router.replace(`/chat/${id}`);
     },
   });
 
@@ -68,7 +71,7 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   // If chat is not loaded from db, get from streaming data
-  const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)  
+  const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">

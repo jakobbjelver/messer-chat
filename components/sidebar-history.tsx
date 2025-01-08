@@ -53,17 +53,18 @@ type GroupedChats = {
 };
 
 const SearchPreview = ({ text, query, matchCount }: { text: string, query: string, matchCount: number }) => {
-  // Check if the query is empty
-  if (!query) {
-    return <span>{text}</span>; // Return the entire text if no query is provided
-  }
 
   // Find the index of the query in the text
   const index = text.toLowerCase().indexOf(query.toLowerCase());
 
   // If the query is not found, return the entire text
-  if (index === -1) {
-    return <span>{text}</span>;
+  if (index === -1 || !query) {
+    return (
+      <div className='flex flex-row items-center justify-between w-full overflow-hidden bg-card/30 px-3 py-2 rounded-md gap-2'>
+        <span className='text-xs font-normal truncate'>{text.substring(0, 40) || '—'}</span>
+        <Badge variant={'outline'} className='font-mono'>{matchCount}</Badge>
+      </div>
+    );  
   }
 
   // Calculate the start and end indices for the preview
@@ -178,8 +179,6 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
   };
 
   const searchChats = searchResults?.map(result => result.chat)
-
-  console.log("searchResults", searchResults)
 
   const isSearching = !!searchChats
 

@@ -26,6 +26,7 @@ import { useDebounce } from 'use-debounce';
 import useSWR, { mutate } from 'swr';
 import { fetcher } from '@/lib/utils';
 import { Input } from './ui/input';
+import { revalidatePath } from 'next/cache';
 
 export type SearchResult = {
   messages: Message[];
@@ -40,10 +41,12 @@ export function AppSidebar({ user }: { user: User | undefined }) {
   const [debouncedQuery] = useDebounce(searchQuery, 250); // Debounce for 300ms
 
   // Use SWR to fetch search results based on the debounced query
-  const { data: searchResults, error, isLoading } = useSWR<Array<SearchResult> | undefined>(
+  const { data, error, isLoading } = useSWR<Array<SearchResult> | undefined>(
     debouncedQuery ? `/api/history/search?query=${encodeURIComponent(debouncedQuery)}` : null,
     fetcher
   );
+
+  const searchResults = data || (searchQuery ? [] : undefined)
 
   return (
     <Sidebar className="group-data-[side=left]:border-r-0">
@@ -67,8 +70,8 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                 size={'icon'}
                 onClick={() => {
                   setOpenMobile(false);
-                  router.push('/');
-                  router.refresh();
+                  router.replace('/');
+                  router.refresh()
                 }}
               >
                 <PenBox />

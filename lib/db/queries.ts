@@ -372,7 +372,7 @@ export async function searchHistory({ id, query }: { id: string, query: string }
       .where(
         and(
           eq(chat.userId, id),
-          sql`to_tsvector('english', ${message.content}) @@ plainto_tsquery('english', ${query})`
+          sql`to_tsvector('english', ${message.content}) @@ to_tsquery('english', ${query})`
         )
       )
       .groupBy(chat.id, message.id) // Group by all selected chat fields
