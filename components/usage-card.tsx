@@ -36,7 +36,7 @@ export function UsageCard(
                     <Gauge />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className='space-y-2 pb-5 pt-4 max-w-fit'>
+            <PopoverContent className='space-y-2 pb-5 pt-4 max-w-fit ml-3'>
                 <p className='font-bold'>Token usage</p>
                 <div className='grid grid-cols-2'>
                     <p>Completion</p>

@@ -26,7 +26,7 @@ import {
 } from '@/lib/db/queries';
 import {
   generateUUID,
-  getMostRecentAssistantMessage,
+  getKnowledgeBasesFromProviderMetadata,
   getMostRecentUserMessage,
   sanitizeResponseMessages,
 } from '@/lib/utils';
@@ -213,6 +213,8 @@ export async function POST(request: Request) {
 
             if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
 
+            console.log("onFinish response: ", response)
+
             // Save new assistant
             await saveMessages({
               messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
@@ -231,7 +233,13 @@ export async function POST(request: Request) {
                   content: message.content,
                   createdAt: new Date(),
                   data: {
-                    usage
+                    usage,
+                    model: {
+                      value: model.label
+                    },
+                    knowledgeBases: {
+                      value: getKnowledgeBasesFromProviderMetadata(message.experimental_providerMetadata) || ''
+                    }
                   }
                 };
               }),

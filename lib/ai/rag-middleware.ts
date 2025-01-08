@@ -10,7 +10,7 @@ import {
   LanguageModelV1Prompt
 } from "ai";
 import { z } from "zod";
-import { getChunksByKnowledgeBases, saveMessages } from "../db/queries";
+import { getChunksByKnowledgeBases, getKnowledgeBasesByUserId, saveMessages } from "../db/queries";
 
 // schema for validating the custom provider metadata
 const selectionSchema = z.object({
@@ -45,8 +45,6 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       return params;
     }
 
-
-
     console.log("Using RAG")
 
     const lastUserMessageContent = recentMessage.content
@@ -79,20 +77,28 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     });
 
     // Embed the hypothetical answer
-    const { embedding: hypotheticalAnswerEmbedding } = await embed({
+    const embeddingPromise = embed({
       model: openai.embedding("text-embedding-3-small"),
       value: hypotheticalAnswer,
     });
 
     // find relevant chunks based on the selection
-    const chunksBySelection = await getChunksByKnowledgeBases({
+    const chunksBySelectionPromise = getChunksByKnowledgeBases({
       knowledgeBaseIds: selection,
     });
+
+    const knowledgeBasesPromise = getKnowledgeBasesByUserId({id: session.user?.id || ''})
+
+    const [embeddingResponse, chunksBySelection, knowledgeBases] = await Promise.all([
+      embeddingPromise,
+      chunksBySelectionPromise,
+      knowledgeBasesPromise
+    ])
 
     const chunksWithSimilarity = chunksBySelection.map((chunk) => ({
       ...chunk,
       similarity: cosineSimilarity(
-        hypotheticalAnswerEmbedding,
+        embeddingResponse.embedding,
         chunk.embedding,
       ),
     }));
@@ -119,6 +125,6 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     });
 
 
-    return { ...params, prompt: messages };
+    return { ...params, prompt: messages, providerMetadata: { knowledgeBases: { value: knowledgeBases.join(', ') } } };
   },
 };

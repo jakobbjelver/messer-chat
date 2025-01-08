@@ -2,19 +2,17 @@
 
 import type { Attachment, LanguageModelUsage } from 'ai';
 import { useChat } from 'ai/react';
-import { AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
-import useSWR, { useSWRConfig } from 'swr';
-import { useWindowSize } from 'usehooks-ts';
+import useSWR from 'swr';
+import { mutate } from 'swr'
 
 import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/components/use-scroll-to-bottom';
-import { Message, message, type Vote } from '@/lib/db/schema';
+import { Message, type Vote } from '@/lib/db/schema';
 import { convertToUIMessages, fetcher, getUsageFromMessages, getUsageFromStreamingData } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
-import { JSONValue } from 'postgres';
 
 export function Chat({
   id,
@@ -27,7 +25,6 @@ export function Chat({
   selectedModelId: string;
   selectedKnowledgeBaseIds: string[] | []
 }) {
-  const { mutate } = useSWRConfig();
 
   const initialMessages = convertToUIMessages(dataMessages)
 
@@ -48,8 +45,12 @@ export function Chat({
     initialMessages,
     maxSteps: 3,
     experimental_throttle: 100,
-    onFinish: (_, options) => {
-      mutate('/api/history');
+    onFinish: () => {
+      mutate(
+        key => typeof key === 'string' && key.startsWith('/api/history'),
+        undefined,
+        { revalidate: true }
+      );      
       window.history.replaceState({}, '', `/chat/${id}`);
     },
   });
@@ -67,8 +68,7 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   // If chat is not loaded from db, get from streaming data
-  const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)
-  
+  const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)  
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">

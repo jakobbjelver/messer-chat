@@ -37,10 +37,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import type { Chat } from '@/lib/db/schema';
-import { fetcher } from '@/lib/utils';
+import { fetcher, findMessageTextContentInSearchResult } from '@/lib/utils';
 import { Check, Ellipsis, PenBox, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { SearchResult } from './app-sidebar';
+import { Badge } from './ui/badge';
 
 type GroupedChats = {
   today: Chat[];
@@ -50,18 +52,55 @@ type GroupedChats = {
   older: Chat[];
 };
 
+const SearchPreview = ({ text, query, matchCount }: { text: string, query: string, matchCount: number }) => {
+  // Check if the query is empty
+  if (!query) {
+    return <span>{text}</span>; // Return the entire text if no query is provided
+  }
+
+  // Find the index of the query in the text
+  const index = text.toLowerCase().indexOf(query.toLowerCase());
+
+  // If the query is not found, return the entire text
+  if (index === -1) {
+    return <span>{text}</span>;
+  }
+
+  // Calculate the start and end indices for the preview
+  const start = Math.max(0, index - 15); // 15 characters before the query
+  const end = Math.min(text.length, index + query.length + 15); // 15 characters after the query
+
+  // Get the substring for the preview
+  const preview = "..." + text.substring(start, end) + " ...";
+
+  // Highlight the query in the preview
+  const highlightedPreview = preview.replace(
+    new RegExp(`(${query})`, 'gi'), // Case insensitive match
+    '<strong>$1</strong>' // Wrap the query in <strong> tags
+  );
+
+  return (
+    <div className='flex flex-row items-center justify-between w-full bg-card/30 px-3 py-2 rounded-md gap-2'>
+      <span className='text-xs font-normal' dangerouslySetInnerHTML={{ __html: highlightedPreview }} />
+      <Badge variant={'outline'} className='font-mono'>{matchCount}</Badge>
+    </div>
+  );
+};
+
 const ChatItem = ({
   chat,
   isActive,
   onDelete,
   onEdit,
   setOpenMobile,
+  searchPreview,
 }: {
   chat: Chat;
   isActive: boolean;
   onDelete: (chatId: string) => void;
   onEdit: (chatId: string, newTitle: string) => void;
   setOpenMobile: (open: boolean) => void;
+  searchPreview?: React.ReactNode;
 }) => {
 
   const [isEditing, setEditing] = useState<boolean>(false)
@@ -70,9 +109,11 @@ const ChatItem = ({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={isActive}>
-        {!isEditing ? <Link href={`/chat/${chat.id}`} onClick={() => setOpenMobile(false)}>
-          <span>{chat.title}</span>
-        </Link>
+        {!isEditing ?
+          <Link href={`/chat/${chat.id}`} className='grid h-fit' onClick={() => setOpenMobile(false)}>
+            <span>{chat.title}</span>
+            {searchPreview}
+          </Link>
           : <>
             <Input
               value={title}
@@ -86,6 +127,7 @@ const ChatItem = ({
               <X />
             </Button>
           </>}
+
       </SidebarMenuButton>
       {!isEditing && <DropdownMenu modal={true}>
         <DropdownMenuTrigger asChild>
@@ -114,11 +156,12 @@ const ChatItem = ({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>}
+
     </SidebarMenuItem>
   )
 }
 
-export function SidebarHistory({ user }: { user: User | undefined }) {
+export function SidebarHistory({ user, searchResults, searchQuery }: { user: User | undefined, searchResults: SearchResult[] | null, searchQuery: string }) {
   const { setOpenMobile } = useSidebar();
   const { id } = useParams();
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -134,6 +177,12 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     return user ? `/api/history?page=${pageIndex}&limit=${PAGINATION}` : null; // Adjust the API endpoint as needed
   };
 
+  const searchChats = searchResults?.map(result => result.chat)
+
+  console.log("searchResults", searchResults)
+
+  const isSearching = !!searchChats
+
   // Use SWR Infinite for pagination
   const {
     data,
@@ -142,24 +191,29 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     setSize,
     isLoading,
     mutate,
-    isValidating }
+    isValidating
+  }
     = useSWRInfinite<Chat[]>(
       getKey,
       fetcher,
       {
-        revalidateOnFocus: false
+        revalidateAll: !isSearching
       }
     );
 
-  // Flatten the data array and ensure uniqueness
-  const history: Chat[] = data ? ([] as Chat[]).concat(...data).filter((chat, index, self) =>
+
+  const dataChats = data ? ([] as Chat[]).concat(...data).filter((chat, index, self) =>
     index === self.findIndex((c) => c.id === chat.id)
   ) : [];
 
+  // Flatten the data array and ensure uniqueness
+  const history: Chat[] = searchChats || dataChats
+
   // Scroll detection to load more chats
+  // Can't be loading or in "search mode"
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
-    if (!isLoading && scrollHeight - scrollTop <= clientHeight + 50) {
+    if (!isLoading && !isSearching && scrollHeight - scrollTop <= clientHeight + 50) {
       setSize(size + 1); // Load more chats
     }
   };
@@ -201,9 +255,6 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
   const handleEdit = async (editId: string, newTitle: string) => {
     const editPromise = fetch(`/api/chat?id=${editId}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json', // Set the content type to JSON
-      },
       body: JSON.stringify({ title: newTitle }), // Send the new title in the request body
     });
 
@@ -284,7 +335,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
         <SidebarGroup>
           <SidebarGroupContent>
             <div className="text-zinc-500 w-full flex flex-row justify-center items-center text-center text-sm gap-2">
-              Your conversations will appear here once you start chatting.
+              {searchResults ? 'No search results found.' : 'Your conversations will appear here once you start chatting.'}
             </div>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -354,6 +405,13 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                               }}
                               onEdit={handleEdit}
                               setOpenMobile={setOpenMobile}
+                              searchPreview={
+                                searchResults && <SearchPreview
+                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
+                                  query={searchQuery}
+                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                />
+                              }
                             />
                           ))}
                         </>
@@ -374,6 +432,13 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                               }}
                               onEdit={handleEdit}
                               setOpenMobile={setOpenMobile}
+                              searchPreview={
+                                searchResults && <SearchPreview
+                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
+                                  query={searchQuery}
+                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                />
+                              }
                             />
                           ))}
                         </>
@@ -395,6 +460,13 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                               }}
                               onEdit={handleEdit}
                               setOpenMobile={setOpenMobile}
+                              searchPreview={
+                                searchResults && <SearchPreview
+                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
+                                  query={searchQuery}
+                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                />
+                              }
                             />
                           ))}
                         </>
@@ -416,6 +488,13 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                               }}
                               onEdit={handleEdit}
                               setOpenMobile={setOpenMobile}
+                              searchPreview={
+                                searchResults && <SearchPreview
+                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
+                                  query={searchQuery}
+                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                />
+                              }
                             />
                           ))}
                         </>
@@ -437,6 +516,14 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                               }}
                               onEdit={handleEdit}
                               setOpenMobile={setOpenMobile}
+                              searchPreview={
+                                searchResults && <SearchPreview
+                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
+                                  query={searchQuery}
+                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+
+                                />
+                              }
                             />
                           ))}
                         </>

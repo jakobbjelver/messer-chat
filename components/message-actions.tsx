@@ -17,6 +17,7 @@ import {
 import { Copy, CopyCheck, Info, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { CopyButton } from './copy-button';
+import { formatRelative } from 'date-fns';
 
 export function MessageActions({
   chatId,
@@ -188,7 +189,7 @@ export function MessageActions({
               <Info />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{message.data ? JSON.stringify(message.data) : 'No info'}</TooltipContent>
+          <TooltipContent>{'No additional info'}</TooltipContent>
         </Tooltip>
 
       </div>

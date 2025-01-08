@@ -15,7 +15,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, BrainCircuit, LibraryBig, RotateCcw } from 'lucide-react';
 
 import {
   Accordion,
@@ -24,6 +24,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { CallStackFormatter } from './callstack-formater';
+import { formatRelative } from 'date-fns';
+import { getValueFromMessageData } from '@/lib/utils';
 
 export const PreviewMessage = ({
   chatId,
@@ -38,9 +40,15 @@ export const PreviewMessage = ({
   isLoading: boolean;
   retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null
 }) => {
+
+  const relativeFormat = formatRelative(message.createdAt || new Date(), new Date())
+  const dateString = message.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
+  const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases')
+  const model = getValueFromMessageData(message.data, 'model')
+
   return (
     <motion.div
-      className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message"
+      className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message group"
       initial={{ y: 5, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       data-role={message.role}
@@ -126,6 +134,22 @@ export const PreviewMessage = ({
             isLoading={isLoading}
             retry={retry}
           />
+
+          {message.role === 'assistant' && (
+            <span className='flex flex-row gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-sm'>
+              <p>{dateString}</p>
+              <p>{model && '•  ' + model}</p>
+              <span>
+                {knowledgeBases && (
+                  <span className='flex flex-row items-center gap-1'>
+                  • 
+                  <LibraryBig size={14}/>
+                  <p>{knowledgeBases}</p>
+                  </span>
+                )}
+                </span>
+            </span>)}
+
         </div>
       </div>
     </motion.div>
@@ -165,7 +189,7 @@ export const ThinkingMessage = ({ children }: { children?: React.ReactNode }) =>
   );
 };
 
-export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>}) => {
+export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined> }) => {
   const role = 'assistant';
 
   console.log("Error: ", error)

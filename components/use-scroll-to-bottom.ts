@@ -13,8 +13,11 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
 
     if (container && end) {
       const observer = new MutationObserver(() => {
-        if (isLoading) {
-          end.scrollIntoView({ behavior: 'instant', block: 'end' });
+        // Check if the user is at the bottom
+        const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 10;
+
+        if (isLoading && isAtBottom) {
+          end.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }
       });
 
@@ -25,8 +28,7 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
         characterData: true,
       });
 
-      // Scroll to bottom on component mount
-      end.scrollIntoView({ behavior: 'instant', block: 'end' });
+      end.scrollIntoView({ behavior: 'smooth', block: 'end' });
 
       return () => observer.disconnect();
     }

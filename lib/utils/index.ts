@@ -5,6 +5,7 @@ import type {
   JSONValue,
   LanguageModelUsage,
   Message,
+  ProviderMetadata,
   ToolInvocation,
 } from 'ai';
 import { type ClassValue, clsx } from 'clsx';
@@ -12,6 +13,7 @@ import { twMerge } from 'tailwind-merge';
 import { customAlphabet } from "nanoid";
 
 import type { Message as DBMessage } from '@/lib/db/schema';
+import { SearchResult } from '@/components/app-sidebar';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -125,6 +127,8 @@ export function convertToUIMessages(
       role: message.role as Message['role'],
       content: textContent,
       toolInvocations,
+      createdAt: message.createdAt,
+      data: message.data,
     });
 
     return chatMessages;
@@ -252,4 +256,75 @@ export function getUsageFromStreamingData(streamingData: JSONValue[] | undefined
   }
 
   return null; // Return null if no usage found
+}
+
+export function getKnowledgeBasesFromProviderMetadata(providerMetadata: ProviderMetadata | undefined): string | undefined {
+  if (!providerMetadata) {
+    return; // Return false if providerMetadata is undefined
+  }
+
+  // Iterate over the keys of the providerMetadata object
+  for (const key in providerMetadata) {
+    const data = providerMetadata[key];
+    if (data && typeof data === 'object' && 'knowledgeBases' in data) {
+      return data.knowledgeBases?.toString(); // Return the value of isRAG if it exists
+    }
+  }
+
+  return; // Return false if no isRAG found
+}
+
+export function getValueFromMessageData(value: JSONValue | undefined, key: string): string | undefined {
+  // Check if the value is undefined
+  if (value === undefined) {
+    return undefined;
+  }
+
+  // Check if the value is an object and not null
+  if (typeof value === 'object' && value !== null) {
+    // Check if it's an array
+    if (Array.isArray(value)) {
+      // If it's an array, you cannot access properties by key
+      return undefined; // or handle it as needed
+    }
+
+    // If it's an object, check if the key exists
+    if (key in value) {
+      const result = value[key]; // Get the property value
+
+      // If the result is an object, return its "value" property if it exists
+      if (typeof result === 'object' && result !== null && 'value' in result) {
+        return result.value?.toString(); // Return the "value" property
+      }
+
+      return result?.toString(); // Return the original result if it doesn't have a "value" property
+    }
+  }
+
+  // If the value is not an object or the key doesn't exist, return undefined
+  return undefined;
+}
+
+export function findMessageTextContentInSearchResult(searchResults: SearchResult[], chatId: string): string {
+  const result = searchResults.find(result => result.chat.id === chatId);
+  
+  // Check if result exists
+  if (result) {
+    const message = result.messages[result.messages.length - 1]; // Get the last message
+
+    // Check if message.content is a string
+    if (typeof message.content === 'string') {
+      return message.content; // Return the string directly
+    }
+
+    // Check if message.content is an array
+    if (Array.isArray(message.content) && message.content.length > 0) {
+      const content = message.content[0]; // Get the first element of the array
+      if (typeof content === 'object' && content !== null && 'text' in content) {
+        return (content as { text: string }).text || ''; // Return text or empty string if text is undefined
+      }
+    }
+  }
+  
+  return ''; // Return empty string if no result or content is not valid
 }

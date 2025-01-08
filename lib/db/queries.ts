@@ -13,6 +13,7 @@ import {
   knowledgeBase,
   chunk,
   Chunk,
+  Chat,
 } from './schema';
 import { db } from '.';
 import { cache } from 'react';
@@ -354,6 +355,53 @@ export async function getVotesByChatId({ id }: { id: string }) {
     return await db.select().from(vote).where(eq(vote.chatId, id));
   } catch (error) {
     console.error('Failed to get votes by chat id from database', error);
+    throw error;
+  }
+}
+
+export async function searchHistory({ id, query }: { id: string, query: string }) {
+  try {
+    // Fetch all relevant messages and their associated chats
+    const results = await db
+      .select({
+        chat: chat,
+        message: message,
+      })
+      .from(message)
+      .leftJoin(chat, eq(message.chatId, chat.id))
+      .where(
+        and(
+          eq(chat.userId, id),
+          sql`to_tsvector('english', ${message.content}) @@ plainto_tsquery('english', ${query})`
+        )
+      )
+      .groupBy(chat.id, message.id) // Group by all selected chat fields
+      .orderBy(sql`MIN(${message.createdAt})`); // Order by the earliest message createdAt
+
+    // Group messages by chat
+    const groupedChats = results.reduce((acc, result) => {
+      const chatId = result?.chat?.id || '';
+
+      // Check if the chat already exists in the accumulator
+      if (!acc[chatId]) {
+        // If not, create a new entry for the chat
+        acc[chatId] = {
+          chat: result.chat as Chat, // Use type assertion here
+          messages: [],
+        };
+      }
+
+      // Push the message content into the messages array
+      acc[chatId].messages.push(result.message as Message); // Use type assertion if needed
+
+      return acc;
+    }, {} as Record<string, { chat: Chat; messages: Message[] }>);
+
+    // Convert the grouped object back into an array
+    return Object.values(groupedChats);
+
+  } catch (error) {
+    console.error('Failed to get messages with chat by user and query from database', error);
     throw error;
   }
 }
