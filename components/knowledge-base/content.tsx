@@ -66,7 +66,7 @@ export const KnowledgeBaseContent = ({
             setIsNew(false)
             mutate()
         }
-    }, [state]);
+    }, [state, mutate]);
 
     const handleSubmit = (formData: FormData) => {
         formAction(formData);

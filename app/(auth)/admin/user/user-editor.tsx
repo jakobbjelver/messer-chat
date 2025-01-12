@@ -35,7 +35,7 @@ export default function UserEditor({ user }: { user: User }) {
             setIsSuccessful(true);
             router.replace('/admin')
         }
-    }, [state, router]);
+    }, [state, router, actionVerb]);
 
     const handleSubmit = (formData: FormData) => {
         formAction(formData);

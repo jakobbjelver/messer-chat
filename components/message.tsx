@@ -16,7 +16,7 @@ import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
 import { AlertCircle, Brain, BrainCircuit, BrainCircuitIcon, Clock, ClockIcon, LibraryBig, LibraryBigIcon, RotateCcw, SearchIcon } from 'lucide-react';
-import * as _ from 'lodash'
+import _ from 'lodash';
 
 import {
   Accordion,

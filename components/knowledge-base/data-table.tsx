@@ -16,12 +16,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { ArrowRight, ChevronRight, Copy, Info, Trash } from "lucide-react"
-import { Dispatch, SetStateAction, useEffect, useState } from "react"
-import { saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions"
+import { Copy, Info, Trash, MoreHorizontal } from "lucide-react"
+import { Dispatch, SetStateAction, useState } from "react"
 import { KnowledgeBase as KnowledgeBaseType } from "@/lib/db/schema"
-import { MoreHorizontal } from "lucide-react"
-
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
