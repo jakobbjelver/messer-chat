@@ -41,7 +41,7 @@ import { WikipediaClient } from '@agentic/wikipedia'
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
-import * as _ from 'lodash'
+import _ from 'lodash'
 export const maxDuration = 60;
 
 type AllowedTools =
