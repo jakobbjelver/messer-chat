@@ -1,7 +1,7 @@
 import { openai } from '@ai-sdk/openai';
-import { google } from '@ai-sdk/google';
+import { google, GoogleGenerativeAIProviderSettings } from '@ai-sdk/google';
 
-import { experimental_wrapLanguageModel as wrapLanguageModel } from 'ai';
+import { generateText, experimental_wrapLanguageModel as wrapLanguageModel } from 'ai';
 
 import { ragMiddleware } from './rag-middleware';
 import { ModelProvider } from './models';
@@ -11,7 +11,8 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider)
     model: modelProvider === ModelProvider.OPEN_AI ? 
     openai(apiIdentifier) 
     : google(apiIdentifier, {
-      safetySettings: []
+      safetySettings: [],
+      useSearchGrounding: true,
     }),
     middleware: ragMiddleware,
   });

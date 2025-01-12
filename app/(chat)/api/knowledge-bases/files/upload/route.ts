@@ -1,8 +1,9 @@
 import { auth } from "@/app/(auth)/auth";
+import { DEFAULT_EMBEDDING_NAME } from "@/lib/ai/models";
 import { insertChunks } from "@/lib/db/queries";
 import { Chunk } from "@/lib/db/schema";
 import { getPdfContentFromUrl, sanitizeContent } from "@/lib/utils/pdf";
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { put, PutBlobResult } from "@vercel/blob";
 import { embedMany } from "ai";
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
       const chunkedContent = await textSplitter.createDocuments([content]);
 
       const { embeddings } = await embedMany({
-        model: openai.embedding("text-embedding-3-small"),
+        model: google.textEmbeddingModel(DEFAULT_EMBEDDING_NAME),
         values: chunkedContent.map((chunk) => chunk.pageContent),
       });
 

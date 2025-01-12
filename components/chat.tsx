@@ -9,7 +9,7 @@ import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/components/use-scroll-to-bottom';
 import { Message, type Vote } from '@/lib/db/schema';
-import { convertToUIMessages, fetcher, getUsageFromMessages, getUsageFromStreamingData } from '@/lib/utils';
+import { convertToUIMessages, fetcher, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
 import { useRouter } from 'next/navigation';
@@ -71,7 +71,9 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   // If chat is not loaded from db, get from streaming data
-  const usage = getUsageFromMessages(dataMessages) || getUsageFromStreamingData(streamingData)
+  const usage = getValueFromMessageData(messages[messages.length - 1]?.data || streamingData && streamingData[0], 'usage') as LanguageModelUsage
+ 
+  setMessages(mapStreamingDataToMessages(streamingData, messages))
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">

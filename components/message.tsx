@@ -15,7 +15,8 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, BrainCircuit, LibraryBig, RotateCcw } from 'lucide-react';
+import { AlertCircle, Brain, BrainCircuit, BrainCircuitIcon, Clock, ClockIcon, LibraryBig, LibraryBigIcon, RotateCcw, SearchIcon } from 'lucide-react';
+import * as _ from 'lodash'
 
 import {
   Accordion,
@@ -26,6 +27,11 @@ import {
 import { CallStackFormatter } from './callstack-formater';
 import { formatRelative } from 'date-fns';
 import { getValueFromMessageData } from '@/lib/utils';
+import { Encyclopedia } from './tools/encyclopedia';
+import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
+import React from 'react';
+
+type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
 
 export const PreviewMessage = ({
   chatId,
@@ -42,9 +48,32 @@ export const PreviewMessage = ({
 }) => {
 
   const relativeFormat = formatRelative(message.createdAt || new Date(), new Date())
-  const dateString = message.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
-  const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases')
-  const model = getValueFromMessageData(message.data, 'model')
+  const date = message.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
+  const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
+  const searchGrounding = getValueFromMessageData(message.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
+  const model = getValueFromMessageData(message.data, 'model') as string
+
+  const knowledgeBasesText =
+    knowledgeBases && knowledgeBases.length !== 0 &&
+    `${knowledgeBases[0].substring(0, 10)}${knowledgeBases[0].length > 10 ? '...' : ''}
+      ${knowledgeBases.length > 1 ? ` and ${knowledgeBases.length - 1} more` : ''}
+    `
+  const messageDetails = [
+    {
+      text: date
+    },
+    {
+      text: model
+    },
+    {
+      icon: SearchIcon,
+      text: !_.isEmpty(searchGrounding) ? 'Searched' : ''
+    },
+    {
+      icon: LibraryBigIcon,
+      text: knowledgeBasesText || ''
+    }
+  ]
 
   return (
     <motion.div
@@ -89,10 +118,13 @@ export const PreviewMessage = ({
                       ) :
                         toolName === 'browse' ? (
                           <Browse content={result} />
-                        )
-                          : (
-                            <pre>{JSON.stringify(result, null, 2)}</pre>
-                          )}
+                        ) :
+                          toolName === 'wikipedia' ? (
+                            <Encyclopedia content={result} />
+                          )
+                            : (
+                              <pre>{JSON.stringify(result, null, 2)}</pre>
+                            )}
                     </div>
                   );
                 }
@@ -107,8 +139,11 @@ export const PreviewMessage = ({
                     ) :
                       toolName === 'browse' ? (
                         <Browse />
-                      )
-                        : null}
+                      ) :
+                        toolName === 'wikipedia' ? (
+                          <Encyclopedia />
+                        )
+                          : null}
                   </div>
                 );
               })}
@@ -136,20 +171,17 @@ export const PreviewMessage = ({
           />
 
           {message.role === 'assistant' && (
-            <span className='flex flex-row gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-sm'>
-              <p>{dateString}</p>
-              <p>{model && '•  ' + model}</p>
-              <span>
-                {knowledgeBases && (
-                  <span className='flex flex-row items-center gap-1'>
-                  • 
-                  <LibraryBig size={14}/>
-                  <p>{knowledgeBases}</p>
-                  </span>
-                )}
-                </span>
+            <span className='flex flex-row gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-xs'>
+              {messageDetails.map((detail, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && detail.text && '•'}
+                  {detail.text && <span className='flex flex-row items-center gap-0.5'>
+                    {detail.icon && <detail.icon size={11} />}
+                    <p>{detail.text}</p>
+                  </span>}
+                </React.Fragment>
+              ))}
             </span>)}
-
         </div>
       </div>
     </motion.div>
@@ -218,7 +250,7 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
         <Card className='min-w-72'>
           <CardHeader className='pb-3 font-bold flex flex-row gap-3 items-center'>
             <AlertCircle className='text-destructive' />
-            Something went wrong
+            {error?.name || 'Something went wrong'}
           </CardHeader>
           <CardDescription className='px-6 py-2 text-base min-w-72 max-w-fit flex flex-row items-center justify-between'>
             {error?.message || 'An unknown error occured'}

@@ -1,16 +1,16 @@
 import { auth } from "@/app/(auth)/auth";
-import { openai } from "@ai-sdk/openai";
 import {
   cosineSimilarity,
   embed,
   Experimental_LanguageModelV1Middleware,
   generateObject,
   generateText,
-  LanguageModelV1CallOptions,
-  LanguageModelV1Prompt
 } from "ai";
 import { z } from "zod";
-import { getChunksByKnowledgeBases, getKnowledgeBasesByUserId, saveMessages } from "../db/queries";
+import { getChunksByKnowledgeBases, getKnowledgeBasesByUserId } from "../db/queries";
+import { google } from "@ai-sdk/google";
+import { DEFAULT_EMBEDDING_NAME, DEFAULT_MODEL_NAME } from "./models";
+import { classificationPrompt, ragPrompt } from "./prompts";
 
 // schema for validating the custom provider metadata
 const selectionSchema = z.object({
@@ -41,7 +41,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       if (recentMessage) {
         messages.push(recentMessage);
       }
-
+      
       return params;
     }
 
@@ -55,12 +55,14 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     // Classify the user prompt as whether it requires more context or not
     const { object: classification } = await generateObject({
       // fast model for classification:
-      model: openai("gpt-4o-mini", { structuredOutputs: true }),
+      model: google(DEFAULT_MODEL_NAME, { structuredOutputs: true }),
       output: "enum",
       enum: ["implied", "reference", "other"],
-      system: "classify the user message as to either imply the knowledge of certain documents, or reference certain documents or external information not present in your training.",
+      system: classificationPrompt,
       prompt: lastUserMessageContent,
     });
+
+    console.log("classification", classification)
 
     // only use RAG for questions
     if (classification !== "implied" && classification !== "reference") {
@@ -71,14 +73,14 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     // Use hypothetical document embeddings:
     const { text: hypotheticalAnswer } = await generateText({
       // fast model for generating hypothetical answer:
-      model: openai("gpt-4o-mini", { structuredOutputs: true }),
+      model: google(DEFAULT_MODEL_NAME, { structuredOutputs: true }),
       system: "Answer the user's question or follow the instruction:",
       prompt: lastUserMessageContent,
     });
 
     // Embed the hypothetical answer
     const embeddingPromise = embed({
-      model: openai.embedding("text-embedding-3-small"),
+      model: google.textEmbeddingModel(DEFAULT_EMBEDDING_NAME),
       value: hypotheticalAnswer,
     });
 
@@ -108,6 +110,17 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     const k = 10;
     const topKChunks = chunksWithSimilarity.slice(0, k);
 
+    // The most similar chunk is not relevant (close to 1)
+    if(topKChunks[0].similarity > 0.7) {
+      if (recentMessage) {
+        messages.push(recentMessage);
+      }
+
+      return params;
+    }
+
+    const knowledgeBaseNames = knowledgeBases.map(knowledgeBase => knowledgeBase.name)
+
     // add the chunks to the last user message
     messages.push({
       role: "user",
@@ -115,16 +128,22 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
         ...recentMessage.content,
         {
           type: "text",
-          text: "Here is some relevant information, which might be refered to artefacts related to document files, that you can use to answer the question or follow the instruction:",
+          text: ragPrompt,
         },
         ...topKChunks.map((chunk) => ({
           type: "text" as const,
           text: chunk.content,
         })),
+        {
+          type: "text",
+          text: `Ignore this: [[KB_START]]${knowledgeBaseNames.join(', ')}[[KB_END]]`,
+        },
       ],
-    });
+    }
+  );
 
 
-    return { ...params, prompt: messages, providerMetadata: { knowledgeBases: { value: knowledgeBases.join(', ') } } };
+
+    return { ...params, prompt: messages };
   },
 };

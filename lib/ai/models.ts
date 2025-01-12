@@ -53,6 +53,15 @@ export const models: Array<Model> = [
     description: 'Speed-optimized for real-time applications.',
     context_window_tokens: 1048576
   },
+  {
+    id: 'gemini-2.0-flash-exp',
+    label: 'Gemini 2.0 Flash',
+    apiIdentifier: 'gemini-2.0-flash-exp',
+    provider: ModelProvider.GOOGLE,
+    description: 'Experimental preview, fast and high-quality.',
+    context_window_tokens: 1048576
+  },
 ] as const;
 
-export const DEFAULT_MODEL_NAME: string = 'gemini-1.5-flash-latest';
+export const DEFAULT_MODEL_NAME: string = 'gemini-2.0-flash-exp';
+export const DEFAULT_EMBEDDING_NAME: string = 'text-embedding-004';

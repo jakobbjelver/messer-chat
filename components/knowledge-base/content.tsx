@@ -74,23 +74,29 @@ export const KnowledgeBaseContent = ({
 
     const handleDelete = async (knowledgeBaseId: string) => {
         try {
+
             setDeleting(true)
             await removeKnowledgeBase(knowledgeBaseId)
 
             const listUrl = `/api/knowledge-bases/files/list?knowledgeBaseId=${knowledgeBaseId}`
 
             const response = await fetch(listUrl, {
-              method: 'GET',
+                method: 'GET',
             });
-        
+
             const files = await response.json() as Array<ListBlobResultBlob>
             const fileUrls = files.map(file => file.url)
-        
+
             const deleteUrl = `/api/knowledge-bases/files/delete?fileUrls=${encodeURIComponent(JSON.stringify(fileUrls))}&knowledgeBaseId=${knowledgeBaseId}`;
-        
+
             await fetch(deleteUrl, {
-              method: 'DELETE',
+                method: 'DELETE',
             });
+
+            // Deselect after deleting
+            if (inUseIds.includes(knowledgeBaseId)) {
+                saveSelectedKnowledgeBaseIds(inUseIds.filter(id => id !== knowledgeBaseId))
+            }
 
             mutate()
 
@@ -111,7 +117,7 @@ export const KnowledgeBaseContent = ({
                 <DialogTitle>Knowledge Bases</DialogTitle>
                 {(isDeleting || isLoading) &&
                     <span className="animate-spin absolute -right-7 -top-1.5">
-                        <LoaderIcon size={18}/>
+                        <LoaderIcon size={18} />
                     </span>}
             </DialogHeader>
             <div className="h-[400px] relative">

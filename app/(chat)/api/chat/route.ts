@@ -4,7 +4,9 @@ import {
   LanguageModelResponseMetadata,
   type Message,
   StreamData,
+  StreamTextResult,
   convertToCoreMessages,
+  createDataStreamResponse,
   streamObject,
   streamText,
   tool,
@@ -26,18 +28,20 @@ import {
 } from '@/lib/db/queries';
 import {
   generateUUID,
-  getKnowledgeBasesFromProviderMetadata,
+  getKnowledgeBaseNamesFromRequestBody,
   getMostRecentUserMessage,
+  getValueFromProviderMetadata,
   sanitizeResponseMessages,
 } from '@/lib/utils';
 
 import { generateTitleFromUserMessage } from '../../actions';
 import { createAISDKTools } from '@agentic/ai-sdk'
 import { BingClient } from '@agentic/bing'
+import { WikipediaClient } from '@agentic/wikipedia'
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
-
+import * as _ from 'lodash'
 export const maxDuration = 60;
 
 type AllowedTools =
@@ -61,7 +65,8 @@ export type CalculateResponse = {
   expression: string;
 }
 
-const search = new BingClient()
+const bing = new BingClient()
+const wikipedia = new WikipediaClient()
 
 const calculate = tool({
   description:
@@ -183,91 +188,113 @@ export async function POST(request: Request) {
       ],
     });
 
-    const streamingData = new StreamData();
+    // immediately start streaming (solves RAG issues with status, etc.)
+    return createDataStreamResponse({
+      execute: async dataStream => {
 
-    const result = await streamText({
-      model: customModel(model.apiIdentifier, model.provider),
-      system: systemPrompt,
-      messages: coreMessages,
-      experimental_providerMetadata: {
-        files: {
-          selection: selectedKnowledgeBaseIds,
-        },
-      },
-      maxSteps: 4,
-      tools: {
-        calculate: calculate,
-        browse: browse,
-        ...createAISDKTools(search)
-      },
-      onFinish: async ({ response, usage, }) => {
+        const result = streamText({
+          model: customModel(model.apiIdentifier, model.provider),
+          system: systemPrompt,
+          messages: coreMessages,
+          experimental_providerMetadata: {
+            files: {
+              selection: selectedKnowledgeBaseIds,
+            },
+          },
+          maxSteps: 4,
+          tools: {
+            calculate: calculate,
+            browse: browse,
+            ...createAISDKTools(bing, wikipedia)
+          },
+          onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
 
-        streamingData.append({
-          usage
+            if (session.user?.id) {
+              try {
+                const responseMessagesWithoutIncompleteToolCalls =
+                  sanitizeResponseMessages(response.messages);
+
+                if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
+
+                // Save new assistant
+                await saveMessages({
+                  messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
+                    const messageId = retryMessageId && retryMessageId !== 'null' ? retryMessageId : generateUUID();
+
+                    if (message.role === 'assistant') {
+                      dataStream.writeMessageAnnotation({
+                        messageIdFromServer: messageId,
+                      });
+                    }
+
+                    const searchGroundingValue = getValueFromProviderMetadata('groundingMetadata', experimental_providerMetadata)
+                    const knowledgeBaseValue = getKnowledgeBaseNamesFromRequestBody(request.body || '')
+
+                    const extraData = {
+                      messageId: {
+                        value: messageId
+                      },
+                      usage,
+                      model: {
+                        value: model.label
+                      },
+                      knowledgeBases: {
+                        value: knowledgeBaseValue
+                      },
+                      searchGrounding: {
+                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : undefined
+                      }
+                    }
+
+                    // Append directly to stream (for UI)
+                    dataStream.writeData({
+                      ...extraData
+                    });
+
+                    return {
+                      id: messageId,
+                      chatId: id,
+                      role: message.role,
+                      content: message.content,
+                      createdAt: new Date(),
+                      data: extraData // Add to persistant storage (DB)
+                    };
+                  }),
+                })
+
+              } catch (error) {
+                console.error('Failed to save chat: ', error);
+                throw error
+              }
+            }
+          }
         });
 
-        if (session.user?.id) {
-          try {
-            const responseMessagesWithoutIncompleteToolCalls =
-              sanitizeResponseMessages(response.messages);
-
-            if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
-
-            console.log("onFinish response: ", response)
-
-            // Save new assistant
-            await saveMessages({
-              messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
-                const messageId = retryMessageId && retryMessageId !== 'null' ? retryMessageId : generateUUID();
-
-                if (message.role === 'assistant') {
-                  streamingData.appendMessageAnnotation({
-                    messageIdFromServer: messageId,
-                  });
-                }
-
-                return {
-                  id: messageId,
-                  chatId: id,
-                  role: message.role,
-                  content: message.content,
-                  createdAt: new Date(),
-                  data: {
-                    usage,
-                    model: {
-                      value: model.label
-                    },
-                    knowledgeBases: {
-                      value: getKnowledgeBasesFromProviderMetadata(message.experimental_providerMetadata) || ''
-                    }
-                  }
-                };
-              }),
-            })
-
-          } catch (error) {
-            console.error('Failed to save chat: ', error);
-            throw error
+        for await (const part of result.fullStream)
+          switch (part.type) {
+            case 'error': {
+              const error = part.error;
+              console.log("Streaming error part: ", error)
+              break;
+            }
           }
-        }
 
-        streamingData.close();
+        result.mergeIntoDataStream(dataStream);
+
       },
-      experimental_telemetry: {
-        isEnabled: true,
-        functionId: 'stream-text',
+      onError: error => {
+        console.log("Streaming error: ", error)
+        // Error messages are masked by default for security reasons.
+        // If you want to expose the error message to the client, you can do so here:
+        return error instanceof Error ? error.message : String(error);
       },
     });
 
-    return result.toDataStreamResponse({
-      data: streamingData,
-    });
   } catch (error) {
 
     console.error("Failed generating response: ", error)
     return new Response('Failed to generate response', { status: 500 });
   }
-
 }
 
 export async function DELETE(request: Request) {

@@ -126,7 +126,7 @@ export function convertToUIMessages(
       id: message.id,
       role: message.role as Message['role'],
       content: textContent,
-      toolInvocations,
+      toolInvocations: toolInvocations.length !== 0 ? toolInvocations : undefined,
       createdAt: message.createdAt,
       data: message.data,
     });
@@ -238,27 +238,8 @@ export function parseFileName(pathname: string): string {
   return pathParts[pathParts.length - 1]?.split('.')[0] || 'Unknown'
 }
 
-export function getUsageFromMessages(messages: DBMessage[]) {
-  const lastMessageData = messages[messages.length - 1]?.data
 
-  return (lastMessageData && typeof lastMessageData === 'object' && 'usage' in lastMessageData) ? lastMessageData.usage as LanguageModelUsage : null
-}
-
-export function getUsageFromStreamingData(streamingData: JSONValue[] | undefined): LanguageModelUsage | null {
-  if (!streamingData) {
-    return null; // Return null if streamingData is undefined
-  }
-
-  for (const data of streamingData) {
-    if (data && typeof data === 'object' && 'usage' in data) {
-      return data.usage as LanguageModelUsage; // Return the usage if found
-    }
-  }
-
-  return null; // Return null if no usage found
-}
-
-export function getKnowledgeBasesFromProviderMetadata(providerMetadata: ProviderMetadata | undefined): string | undefined {
+export function getValueFromProviderMetadata(prop: string, providerMetadata: ProviderMetadata | undefined): any | undefined {
   if (!providerMetadata) {
     return; // Return false if providerMetadata is undefined
   }
@@ -266,15 +247,34 @@ export function getKnowledgeBasesFromProviderMetadata(providerMetadata: Provider
   // Iterate over the keys of the providerMetadata object
   for (const key in providerMetadata) {
     const data = providerMetadata[key];
-    if (data && typeof data === 'object' && 'knowledgeBases' in data) {
-      return data.knowledgeBases?.toString(); // Return the value of isRAG if it exists
+    if (data && typeof data === 'object' && prop in data) {
+      return data[prop]
     }
   }
 
-  return; // Return false if no isRAG found
+  return; // Return false if nothing is found
 }
 
-export function getValueFromMessageData(value: JSONValue | undefined, key: string): string | undefined {
+export function getKnowledgeBaseNamesFromRequestBody(requestBody: string) {
+  const startDelimiter = '[[KB_START]]';
+  const endDelimiter = '[[KB_END]]';
+
+  // Split the string by the start delimiter
+  const parts = requestBody.split(startDelimiter);
+  const names = [];
+
+  // Iterate through the parts to find knowledge base names
+  for (let i = 1; i < parts.length; i++) {
+    const endPart = parts[i].split(endDelimiter)[0].trim(); // Get the part before the end delimiter
+    if (endPart) {
+      names.push(...endPart.split(',').map(name => name.trim())); // Split by comma and trim each name
+    }
+  }
+
+  return names; // Return the array of names
+}
+
+export function getValueFromMessageData(value: JSONValue | undefined, key: string): any | undefined {
   // Check if the value is undefined
   if (value === undefined) {
     return undefined;
@@ -294,10 +294,10 @@ export function getValueFromMessageData(value: JSONValue | undefined, key: strin
 
       // If the result is an object, return its "value" property if it exists
       if (typeof result === 'object' && result !== null && 'value' in result) {
-        return result.value?.toString(); // Return the "value" property
+        return result.value // Return the "value" property
       }
 
-      return result?.toString(); // Return the original result if it doesn't have a "value" property
+      return result // Return the original result if it doesn't have a "value" property
     }
   }
 
@@ -305,9 +305,31 @@ export function getValueFromMessageData(value: JSONValue | undefined, key: strin
   return undefined;
 }
 
+export function mapStreamingDataToMessages(streamingData: JSONValue[] | undefined, messages: Message[]): Message[] {
+
+  if (!streamingData) return messages
+
+  const reversedStreamingData = [...streamingData];
+
+  // Create a new array to hold the updated messages
+  const updatedMessages = messages.toReversed().map((message) => {
+      // If the message is from the assistant, map the last streaming data
+      if (message.role === 'assistant') {
+          if (reversedStreamingData.length > 0) {
+              // Assign the last streaming data to message.data
+              message.data = reversedStreamingData.pop(); // Get the last element and remove it from the array
+          }
+      }
+      // If the message is from the user, do not modify message.data
+      return message;
+  });
+
+  return updatedMessages.reverse();
+}
+
 export function findMessageTextContentInSearchResult(searchResults: SearchResult[], chatId: string): string {
   const result = searchResults.find(result => result.chat.id === chatId);
-  
+
   // Check if result exists
   if (result) {
     const message = result.messages[result.messages.length - 1]; // Get the last message
@@ -325,6 +347,6 @@ export function findMessageTextContentInSearchResult(searchResults: SearchResult
       }
     }
   }
-  
+
   return ''; // Return empty string if no result or content is not valid
 }

@@ -133,7 +133,7 @@ const ChatItem = ({
       {!isEditing && <DropdownMenu modal={true}>
         <DropdownMenuTrigger asChild>
           <SidebarMenuAction
-            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5 "
+            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5"
             showOnHover={!isActive}
           >
             <Ellipsis size={22} />
