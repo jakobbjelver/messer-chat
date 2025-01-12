@@ -6,7 +6,7 @@ import { getPdfContentFromUrl, sanitizeContent } from "@/lib/utils/pdf";
 import { google } from "@ai-sdk/google";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { put, PutBlobResult } from "@vercel/blob";
-import { embedMany } from "ai";
+import { Embedding, embedMany } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -95,10 +95,33 @@ export async function POST(request: Request) {
       });
       const chunkedContent = await textSplitter.createDocuments([content]);
 
-      const { embeddings } = await embedMany({
-        model: google.textEmbeddingModel(DEFAULT_EMBEDDING_NAME),
-        values: chunkedContent.map((chunk) => chunk.pageContent),
-      });
+      console.log("Chunks: ", chunkedContent.length)
+
+      // Function to split an array into smaller batches
+      function splitIntoBatches(array: Array<Record<string, any>>, batchSize: number) {
+        const batches = [];
+        for (let i = 0; i < array.length; i += batchSize) {
+          batches.push(array.slice(i, i + batchSize));
+        }
+        return batches;
+      }
+
+      // Split chunkedContent into batches of 100
+      const batches = splitIntoBatches(chunkedContent, 100);
+
+      // Array to hold all embeddings
+      const allEmbeddings: Embedding[] = [];
+
+      // Process each batch
+      for (const batch of batches) {
+        const { embeddings } = await embedMany({
+          model: google.textEmbeddingModel(DEFAULT_EMBEDDING_NAME),
+          values: batch.map((chunk) => chunk.pageContent),
+        });
+        allEmbeddings.push(...embeddings); // Collect all embeddings
+      }
+
+      // Now allEmbeddings contains the embeddings for all chunks
 
       await insertChunks({
         chunks: chunkedContent.map((chunk, i) => ({
@@ -106,7 +129,7 @@ export async function POST(request: Request) {
           knowledgeBaseId: knowledgeBaseId,
           filePath: `${user.email}/${knowledgeBaseId}/${filename}`,
           content: sanitizeContent(chunk.pageContent), // Sanitize here
-          embedding: embeddings[i],
+          embedding: allEmbeddings[i],
         })) as Chunk[],
       });
 
