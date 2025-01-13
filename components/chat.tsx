@@ -7,7 +7,7 @@ import useSWR, { useSWRConfig } from 'swr';
 
 import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
-import { useScrollToBottom } from '@/components/use-scroll-to-bottom';
+import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
 import { Message, type Vote } from '@/lib/db/schema';
 import { convertToUIMessages, fetcher, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';

@@ -19,6 +19,10 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
         if (isLoading && isAtBottom) {
           end.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }
+        // Always scroll to bottom if not loading
+        if (!isLoading) {
+          end.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
       });
 
       observer.observe(container, {
@@ -28,11 +32,12 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
         characterData: true,
       });
 
+      // Initial scroll to bottom
       end.scrollIntoView({ behavior: 'smooth', block: 'end' });
 
       return () => observer.disconnect();
     }
-  }, [isLoading]); // Add isLoading to the dependency array
+  }, [isLoading]);
 
   return [containerRef, endRef];
 }
