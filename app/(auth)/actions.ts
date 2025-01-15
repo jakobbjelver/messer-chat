@@ -2,10 +2,11 @@
 
 import { z } from 'zod';
 
-import { createUser, deleteUser as deleteUserQuery, getUser, updateUser } from '@/lib/db/queries';
+import { createUser, deleteUser as deleteUserQuery, getUser, getUserById, updateUser, updateUserName } from '@/lib/db/queries';
 
-import { signIn } from './auth';
+import { auth, signIn } from './auth';
 import { UserRole } from '@/types';
+import { revalidatePath } from 'next/cache';
 
 const loginFormSchema = z.object({
   email: z.string().email(),
@@ -30,6 +31,38 @@ const updateFormSchema = z.object({
 export interface LoginActionState {
   status: 'idle' | 'in_progress' | 'success' | 'failed' | 'invalid_data';
 }
+
+export const getCurrentDataUser = async () => {
+  try {
+    const authUser = (await auth())?.user || null
+
+    const dataUser = await getUserById(authUser?.id || null)
+
+    return dataUser[0]
+  } catch (error) {
+    return null
+  }
+}
+
+export const changeCurrentUserName = async (name: string): Promise<boolean> => {
+  try {
+
+    const userId = (await auth())?.user?.id
+
+    if (!userId) {
+      throw new Error("Not logged in.")
+    }
+
+    await updateUserName({
+      id: userId,
+      name: name
+    });
+
+    return true
+  } catch (error) {
+    return false;
+  }
+};
 
 export const login = async (
   _: LoginActionState,
@@ -62,7 +95,7 @@ export const deleteUser = async (
 ): Promise<void> => {
   try {
     const userId = formData.get('id')
-    if(!userId) return
+    if (!userId) return
 
     await deleteUserQuery(userId.toString())
     return

@@ -11,9 +11,9 @@ import { File, Hand, MessageSquarePlus, PenBox } from 'lucide-react';
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from 'react';
 import { KnowledgeBase } from './knowledge-base';
-import { DialogProvider } from '@/hooks/use-dialog';
 import { LanguageModelUsage } from 'ai';
 import { UsageCard } from './usage-card';
+import { Settings } from './settings';
 
 export function ChatHeader(
   { selectedModelId,
@@ -32,8 +32,11 @@ export function ChatHeader(
   return (
     <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2">
       <SidebarToggle />
+      <div className='order-2 ml-auto'>
+          <Settings />
+      </div>
       {(!open || windowWidth < 768) && (
-        <BetterTooltip content="New Chat">
+        <BetterTooltip content="New chat">
           <Button
             variant="outline"
             size={'icon'}
@@ -47,16 +50,14 @@ export function ChatHeader(
           </Button>
         </BetterTooltip>
       )}
-      <DialogProvider dialogName='knowledge-base'>
         <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
-      </DialogProvider>
-      <UsageCard 
-      selectedModelId={selectedModelId}
-      usage={usage}
+      <UsageCard
+        selectedModelId={selectedModelId}
+        usage={usage}
       />
       <ModelSelector
         selectedModelId={selectedModelId}
-        className="order-1 md:order-2"
+        className="order-1"
       />
     </header>
   );

@@ -17,7 +17,7 @@ import * as mathjs from 'mathjs';
 import { auth } from '@/app/(auth)/auth';
 import { customModel } from '@/lib/ai';
 import { models } from '@/lib/ai/models';
-import { systemPrompt } from '@/lib/ai/prompts';
+import { getSystemPrompt } from '@/lib/ai/prompts';
 import {
   adminProtect,
   deleteChatById,
@@ -194,7 +194,7 @@ export async function POST(request: Request) {
 
         const result = streamText({
           model: customModel(model.apiIdentifier, model.provider),
-          system: systemPrompt,
+          system: getSystemPrompt(model.provider),
           messages: coreMessages,
           experimental_providerMetadata: {
             files: {

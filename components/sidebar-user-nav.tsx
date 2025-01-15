@@ -18,9 +18,14 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
+import useSWR from 'swr';
+import { getCurrentDataUser } from '@/app/(auth)/actions';
+import { Skeleton } from './ui/skeleton';
 
 export function SidebarUserNav({ user }: { user: User }) {
   const { setTheme, theme } = useTheme();
+
+  const { data: dataUser, error, isLoading } = useSWR<User | null>('/api/user', getCurrentDataUser);
 
   return (
     <SidebarMenu>
@@ -35,7 +40,7 @@ export function SidebarUserNav({ user }: { user: User }) {
                 height={24}
                 className="rounded-full"
               />
-              <span className="truncate">{user?.name || user.email}</span>
+              {!isLoading ? <span className="truncate">{dataUser?.name || user.email}</span> : <Skeleton className='w-full h-6'/>}
               <ChevronUp className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>

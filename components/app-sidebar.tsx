@@ -62,7 +62,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
             >
               <MesserChatIcon size={20} />
             </Link>
-            <BetterTooltip content="New Chat" align="start">
+            <BetterTooltip content="New chat" align="start">
               <Button
                 variant="outline"
                 type="button"

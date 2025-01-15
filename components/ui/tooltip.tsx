@@ -11,6 +11,9 @@ const Tooltip = TooltipPrimitive.Root;
 
 const TooltipTrigger = TooltipPrimitive.Trigger;
 
+const TooltipArrow = TooltipPrimitive.Arrow;
+
+
 const TooltipContent = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
@@ -33,16 +36,22 @@ export const BetterTooltip = ({
   content,
   children,
   align = 'center',
+  side,
+  className,
   ...props
 }: React.ComponentPropsWithoutRef<typeof Tooltip> & {
   content: JSX.Element | string;
   align?: 'center' | 'end' | 'start';
+  side?: "top" | "right" | "bottom" | "left";
+  className?: string;
 }) => {
   return (
     <TooltipProvider delayDuration={0}>
       <Tooltip {...props}>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent align={align} className='md:block hidden'>{content}</TooltipContent>
+        <TooltipContent align={align} side={side} className={cn('md:block hidden text-xs', className)}>
+          {content}
+          </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

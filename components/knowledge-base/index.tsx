@@ -13,8 +13,9 @@ import { useEffect, useState } from "react";
 import { Badge } from "../ui/badge";
 import { KnowledgeBaseContent } from "./content";
 import { FilesContent } from "./files";
-import { DialogProvider, useDialog } from "@/hooks/use-dialog";
+import { useDialog } from "@/hooks/use-dialog";
 import { saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions";
+import { BetterTooltip } from "../ui/tooltip";
 
 export const KnowledgeBase = ({
     selectedKnowledgeBaseIds,
@@ -25,31 +26,32 @@ export const KnowledgeBase = ({
     const [selectedKnowledgeBase, setSelectedKnowledgeBase] = useState<KnowledgeBaseType | null>(null)
     const [inUseIds, setInUseIds] = useState<string[]>(selectedKnowledgeBaseIds)
 
-    const {open, setOpen, toggleDialog} = useDialog()
-    
+    const { open, toggleDialog } = useDialog('knowledge-base')
+
     const saveState = (open: boolean) => {
         !open && saveSelectedKnowledgeBaseIds(inUseIds)
     }
 
     const handleOpenChange = (isOpen: boolean) => {
         saveState(isOpen); // Call saveState with the new open state
-        setOpen(isOpen);    // Toggle the dialog state
+        toggleDialog();    // Toggle the dialog state
     };
 
     return (
         <Dialog onOpenChange={handleOpenChange} defaultOpen={open} open={open}>
-            <DialogTrigger asChild>
-                <Button
-                    variant="outline"
-                    size={'icon'}
-                    className="relative md:size-8 size-10"
-                >
-                    <LibraryBig />
-                    <Badge className="absolute -top-2.5 -right-2.5 px-2 scale-75 font-mono">{selectedKnowledgeBaseIds?.length || 0}</Badge>
-                </Button>
-            </DialogTrigger>
+            <BetterTooltip content="Knowledge bases">
+                <DialogTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size={'icon'}
+                        className="relative md:size-8 size-10"
+                    >
+                        <LibraryBig />
+                        <Badge className="absolute -top-2.5 -right-2.5 px-2 scale-75 font-mono">{selectedKnowledgeBaseIds?.length || 0}</Badge>
+                    </Button>
+                </DialogTrigger>
+            </BetterTooltip>
             <DialogContent className="md:max-w-lg w-full max-w-screen-sm">
-                <DialogHeader className="sr-only">Dialog Header</DialogHeader>
                 {!selectedKnowledgeBase ?
                     <KnowledgeBaseContent
                         inUseIds={inUseIds}

@@ -57,6 +57,30 @@ export const KnowledgeBaseContent = ({
     );
 
     useEffect(() => {
+        // Syncs/corrects local state and cookies with db
+        // Prevents inexisting knowledge bases from being selected in cookies, 
+        // and therefore unable to be deselcted
+        // Happens when KB is deleted on other client while selected on this client
+        if (!knowledgeBases || !inUseIds) {
+          return; // Exit if knowledgeBases or inUseIds are not available
+        }
+    
+        const knowledgeBaseIds = knowledgeBases.map(knowledgeBase => knowledgeBase.id);
+    
+        // Filter out IDs from inUseIds that are not in knowledgeBaseIds
+        const validInUseIds = inUseIds.filter(id => knowledgeBaseIds.includes(id));
+    
+        // Check if any IDs were filtered out
+        if (validInUseIds.length !== inUseIds.length) {
+          // If any IDs were filtered out, save cookies with the filtered array
+          saveSelectedKnowledgeBaseIds(validInUseIds);
+          // Also save local state
+          setInUseIds(validInUseIds)
+        }
+    
+      }, [knowledgeBases, inUseIds, saveSelectedKnowledgeBaseIds]);
+
+    useEffect(() => {
         if (state.status === 'failed') {
             toast.error(`Failed to add knowledge base`);
         } else if (state.status === 'invalid_data') {
@@ -92,11 +116,6 @@ export const KnowledgeBaseContent = ({
             await fetch(deleteUrl, {
                 method: 'DELETE',
             });
-
-            // Deselect after deleting
-            if (inUseIds.includes(knowledgeBaseId)) {
-                saveSelectedKnowledgeBaseIds(inUseIds.filter(id => id !== knowledgeBaseId))
-            }
 
             mutate()
 

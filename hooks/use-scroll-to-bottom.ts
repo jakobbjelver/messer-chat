@@ -17,11 +17,12 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
         const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 10;
 
         if (isLoading && isAtBottom) {
-          end.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          // end.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }
+
         // Always scroll to bottom if not loading
-        if (!isLoading) {
-          end.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        if (isLoading) {
+         // end.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }
       });
 
@@ -33,7 +34,7 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
       });
 
       // Initial scroll to bottom
-      end.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      //end.scrollIntoView({ behavior: 'smooth', block: 'end' });
 
       return () => observer.disconnect();
     }

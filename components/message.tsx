@@ -75,6 +75,8 @@ export const PreviewMessage = ({
     }
   ]
 
+  console.log("Search grounding: ", searchGrounding)
+
   return (
     <motion.div
       className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message group"

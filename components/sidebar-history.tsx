@@ -4,7 +4,7 @@ import { isToday, isYesterday, subMonths, subWeeks } from 'date-fns';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import type { User } from 'next-auth';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import useSWRInfinite from 'swr/infinite'
 import { debounce } from 'lodash'; // Import debounce from lodash
@@ -43,6 +43,8 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { SearchResult } from './app-sidebar';
 import { Badge } from './ui/badge';
+import { BetterTooltip } from './ui/tooltip';
+import { useOnClickOutside } from 'usehooks-ts'
 
 type GroupedChats = {
   today: Chat[];
@@ -64,7 +66,7 @@ const SearchPreview = ({ text, query, matchCount }: { text: string, query: strin
         <span className='text-xs font-normal truncate'>{text.substring(0, 40) || '—'}</span>
         <Badge variant={'outline'} className='font-mono'>{matchCount}</Badge>
       </div>
-    );  
+    );
   }
 
   // Calculate the start and end indices for the preview
@@ -107,58 +109,67 @@ const ChatItem = ({
   const [isEditing, setEditing] = useState<boolean>(false)
   const [title, setTitle] = useState<string>(chat.title)
 
+  const ref = useRef(null)
+
+  // Closes editing when clicked outside
+  useOnClickOutside(ref, () => setEditing(false))
+
   return (
-    <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={isActive}>
-        {!isEditing ?
-          <Link href={`/chat/${chat.id}`} className='grid h-fit' onClick={() => setOpenMobile(false)}>
-            <span>{chat.title}</span>
-            {searchPreview}
-          </Link>
-          : <>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className='pr-16 h-8 pl-2'
-            />
-            <Button onClick={() => { onEdit(chat.id, title); setEditing(false) }} variant={'outline'} size={'icon'} className='absolute right-8 size-6 top-1'>
-              <Check />
-            </Button>
-            <Button onClick={() => setEditing(false)} variant={'outline'} size={'icon'} className='absolute right-1 size-6 top-1'>
-              <X />
-            </Button>
-          </>}
+    <SidebarMenuItem ref={ref}>
+      <BetterTooltip content={chat.title} side='right' className='text-xs'>
+        <SidebarMenuButton asChild isActive={isActive}>
+          {!isEditing ?
+            <Link href={`/chat/${chat.id}`} className='grid h-fit' onClick={() => setOpenMobile(false)}>
+              <span>{chat.title}</span>
+              {searchPreview}
+            </Link>
+            : <>
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className='pr-16 h-9 pl-1.5'
+              />
+              <Button onClick={() => { onEdit(chat.id, title); setEditing(false) }} variant={'outline'} size={'icon'} className='absolute right-8 size-6 top-1.5'>
+                <Check />
+              </Button>
+              <Button onClick={() => setEditing(false)} variant={'outline'} size={'icon'} className='absolute right-1 size-6 top-1.5'>
+                <X />
+              </Button>
+            </>}
 
-      </SidebarMenuButton>
-      {!isEditing && <DropdownMenu modal={true}>
-        <DropdownMenuTrigger asChild>
-          <SidebarMenuAction
-            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5"
-            showOnHover={!isActive}
-          >
-            <Ellipsis size={22} />
-            <span className="sr-only">More</span>
-          </SidebarMenuAction>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" align="end">
-          <DropdownMenuItem
-            className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
-            onSelect={() => onDelete(chat.id)}
-          >
-            <TrashIcon />
-            <span>Delete</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={() => setEditing(true)}
-          >
-            <PenBox />
-            <span>Edit</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>}
+        </SidebarMenuButton>
+      </BetterTooltip>
+      {
+        !isEditing && <DropdownMenu modal={true}>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuAction
+              className={`data-[state=open]:bg-sidebar-accent ${isActive ? 'hover:bg-sidebar' : ''} bg-backgrounddata-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5`}
+              showOnHover={!isActive}
+            >
+              <Ellipsis size={22} />
+              <span className="sr-only">More</span>
+            </SidebarMenuAction>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="bottom" align="end">
+            <DropdownMenuItem
+              className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
+              onSelect={() => onDelete(chat.id)}
+            >
+              <TrashIcon />
+              <span>Delete</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={() => setEditing(true)}
+            >
+              <PenBox />
+              <span>Edit</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
 
-    </SidebarMenuItem>
+    </SidebarMenuItem >
   )
 }
 

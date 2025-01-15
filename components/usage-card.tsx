@@ -10,6 +10,7 @@ import { Gauge, Hand } from 'lucide-react';
 import { LanguageModelUsage } from 'ai';
 import { models } from '@/lib/ai/models';
 import { Progress } from './ui/progress';
+import { BetterTooltip } from './ui/tooltip';
 
 export function UsageCard(
     {
@@ -27,15 +28,17 @@ export function UsageCard(
 
     return (
         <Popover>
-            <PopoverTrigger asChild>
-                <Button
-                    variant="outline"
-                    size={'icon'}
-                    className="md:size-8 size-10"
-                >
-                    <Gauge />
-                </Button>
-            </PopoverTrigger>
+            <BetterTooltip content="Usage">
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size={'icon'}
+                        className="md:size-8 size-10"
+                    >
+                        <Gauge />
+                    </Button>
+                </PopoverTrigger>
+            </BetterTooltip>
             <PopoverContent className='space-y-2 pb-5 pt-4 max-w-fit ml-3'>
                 <p className='font-bold'>Token usage</p>
                 <div className='grid grid-cols-2'>

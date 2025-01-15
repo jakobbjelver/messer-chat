@@ -5,7 +5,14 @@ import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { materialDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyButton } from './copy-button';
-import virtualizedRenderer from 'react-syntax-highlighter-virtualized-renderer';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Newspaper } from 'lucide-react';
+import PrefetchLink from './prefetch-link';
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
@@ -20,9 +27,9 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
       if (children?.toString().endsWith('@@DOT@@')) {
         return (
-        <span className='inline-flex items-center relative h-3 w-5'>
-          <DotIcon />
-        </span>)
+          <span className='inline-flex items-center relative h-3 w-5'>
+            <DotIcon />
+          </span>)
       } else {
         return (
           <span className='font-bold'>
@@ -66,6 +73,57 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         </code>
       );
     },
+    sup: ({ children, ...props }) => {
+      return (
+        <sup {...props} className="text-sm">
+          {children}
+        </sup>
+      );
+    },
+    a: ({ node, children, ...props }) => {
+      if ('data-footnote-ref' in props) {
+        return (
+          <span className='size-5 inline-grid items-center justify-center rounded-full bg-muted'>
+            <a {...props} className='text-sm no-underline'>
+              {children}
+            </a>
+          </span>
+        )
+      }
+      if ('data-footnote-backref' in props) {
+        return (
+          <a {...props} className='text-sm underline-offset-2 mx-1'>
+            {children}
+          </a>
+        )
+      }
+      return (
+        <PrefetchLink href={props.href || ''} {...props} className='underline-offset-2'>
+          {children}
+        </PrefetchLink>
+      )
+    },
+    section: ({ node, children, ...props }) => {
+      if ('data-footnotes' in props) {
+        return (
+          <Accordion type="single" collapsible className="w-full mb-4">
+            <AccordionItem value="item-1">
+              <AccordionTrigger className='text-sm px-3 bg-muted/50 rounded-md'>
+                <Newspaper size={12} className='mr-3' />
+                Sources
+                <span className='grow' />
+              </AccordionTrigger>
+              <AccordionContent>
+                <section {...props} className='bg-muted/20 footnotes py-1 px-3 rounded-md'>
+                  {children}
+                </section>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        )
+      }
+      return <section {...props}>{children}</section>
+    }
   };
 
   return (

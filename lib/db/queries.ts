@@ -120,6 +120,25 @@ export async function updateUser({
   }
 }
 
+export async function updateUserName({
+  id,
+  name,
+}: {
+  id: string;
+  name: string
+}) {
+  try {
+    // Update the user in the database
+    return await db
+      .update(user)
+      .set({ name })
+      .where(eq(user.id, id));
+  } catch (error) {
+    console.error('Failed to update user name in the database');
+    throw error;
+  }
+}
+
 
 export async function saveChat({
   id,

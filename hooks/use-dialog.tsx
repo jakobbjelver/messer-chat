@@ -1,84 +1,48 @@
 'use client';
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 
-import * as React from 'react';
+export function useDialog(dialogName: string) {
+  const router = useRouter();
 
-type DialogContextType = {
-    open: boolean;
-    setOpen: (open: boolean) => void;
-    toggleDialog: () => void;
-};
+  // Function to get the hash without the '#'
+  const getHash = () => window.location.hash.substring(1).split(',')[0];
 
-const DialogContext = React.createContext<DialogContextType | null>(null);
+  // Initialize state using a function and getHash
+  const [open, setOpen] = useState(() => getHash().includes(dialogName));
 
-function useDialog() {
-    const context = React.useContext(DialogContext);
-    if (!context) {
-        throw new Error('useDialog must be used within a DialogProvider.');
-    }
-    return context;
+  useEffect(() => {
+    const handleHashChange = () => {
+      setOpen(getHash().includes(dialogName));
+    };
+
+    handleHashChange(); // Initial check
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, [dialogName]);
+
+  const toggleDialog = useCallback(() => {
+    setOpen((prevOpen) => {
+      const newOpen = !prevOpen;
+      let hash = getHash();
+      if (newOpen) {
+        hash = dialogName;
+      } else {
+        hash = '';
+      }
+
+      if (hash) {
+        window.location.hash = hash;
+      } else {
+        // Use router.replace to remove the /#
+        router.replace(window.location.pathname);
+      }
+      return newOpen;
+    });
+  }, [dialogName, router]);
+
+  return { open, toggleDialog };
 }
-
-const DialogProvider: React.FC<{ children: React.ReactNode, dialogName: string }> = ({ children, dialogName }) => {
-    const [open, setOpenState] = React.useState(false);
-
-    // Load the state from the URL hash when the component mounts
-    React.useEffect(() => {
-        const checkHash = () => {
-            const hash = window.location.hash.substring(1); // Remove the '#' character
-            setOpenState(hash === dialogName);
-        };
-
-        checkHash(); // Check the hash on mount
-        window.addEventListener('hashchange', checkHash); // Listen for hash changes
-
-        return () => {
-            window.removeEventListener('hashchange', checkHash); // Clean up the event listener
-        };
-    }, [open, dialogName]);
-
-    // Update the URL hash whenever the dialog state changes
-    const setOpen = React.useCallback((value: boolean) => {
-        setOpenState(value);
-        if (value) {
-            window.location.hash = dialogName;
-        } else {
-            window.location.hash = ''; // Clear the hash if the dialog is closed
-        }
-    }, [dialogName]);
-
-    const toggleDialog = React.useCallback(() => {
-        setOpenState((prevOpen) => {
-            const newOpen = !prevOpen;
-            if (newOpen) {
-                window.location.hash = dialogName;
-            } else {
-                window.location.hash = ''; // Clear the hash if the dialog is closed
-            }
-            return newOpen;
-        });
-    }, [dialogName]);
-
-    // Ensure the dialog state is synchronized with the URL hash
-    React.useEffect(() => {
-        const hash = window.location.hash.substring(1);
-        if (hash === dialogName && !open) {
-            setOpenState(true);
-        } else if (hash !== dialogName && open) {
-            setOpenState(false);
-        }
-    }, [open, dialogName]);
-
-    const contextValue = React.useMemo(() => ({
-        open,
-        setOpen,
-        toggleDialog,
-    }), [open, setOpen, toggleDialog]);
-
-    return (
-        <DialogContext.Provider value={contextValue}>
-            {children}
-        </DialogContext.Provider>
-    );
-};
-
-export { useDialog, DialogProvider };

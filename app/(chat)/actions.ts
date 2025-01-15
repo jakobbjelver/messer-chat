@@ -5,9 +5,10 @@ import { cookies } from 'next/headers';
 import { DEFAULT_MODEL_NAME, models, ModelProvider } from '@/lib/ai/models';
 
 import { customModel } from '@/lib/ai';
-import { z } from 'zod';  
+import { z } from 'zod';
 import { auth } from '../(auth)/auth';
-import { deleteKnowledgeBase, saveKnowledgeBase } from '@/lib/db/queries';
+import { deleteKnowledgeBase, saveKnowledgeBase, updateUserName } from '@/lib/db/queries';
+import urlMetadata from 'url-metadata';
 
 const DIALOG_COOKIE_NAME = 'dialog:state';
 
@@ -140,4 +141,51 @@ export async function generateTitleFromUserMessage({
   });
 
   return title;
+}
+
+interface LinkMetadata {
+  title?: string;
+  description?: string;
+  favicon?: string;
+  siteName?: string;
+}
+
+function extractDomainName(url: string): string | undefined {
+  try {
+    const parsedUrl = new URL(url);
+    return parsedUrl.hostname.replace(/^www\./, '');
+  } catch (error) {
+    console.error("Error parsing URL:", error);
+    return undefined;
+  }
+}
+
+function extractSiteNameFromTitle(title: string): string | undefined {
+  const delimiters = [" - ", " | "];
+
+  for (const delimiter of delimiters) {
+    const delimiterIndex = title.indexOf(delimiter);
+    if (delimiterIndex !== -1) {
+      return title.slice(0, delimiterIndex).trim();
+    }
+  }
+  return title.trim();
+}
+
+export async function getLinkMetadata(url: string): Promise<LinkMetadata> {
+  try {
+    const metadata = await urlMetadata(url);
+
+    const siteName = metadata.siteName || metadata.publisher || metadata.source || metadata['og:site_name'] || metadata.provider || metadata.author
+
+    return {
+      title: metadata.title,
+      description: metadata.description,
+      favicon: metadata.image || metadata.icon?.href || metadata.shortcutIcon?.href || (metadata.favicons && metadata.favicons[0] && metadata.favicons[0].href),
+      siteName: extractDomainName(metadata.url) || extractSiteNameFromTitle(siteName),
+    };
+  } catch (error) {
+    console.error("Error fetching metadata:", error);
+    return {};
+  }
 }

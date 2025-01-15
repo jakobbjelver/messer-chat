@@ -5,7 +5,6 @@ import Credentials from 'next-auth/providers/credentials';
 import { getUser } from '@/lib/db/queries';
 
 import { authConfig } from './auth.config';
-import { cache } from 'react';
 
 interface ExtendedSession extends Session {
   user: User;

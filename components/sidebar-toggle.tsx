@@ -9,10 +9,10 @@ import { Button } from './ui/button';
 export function SidebarToggle({
   className,
 }: ComponentProps<typeof SidebarTrigger>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, open } = useSidebar();
 
   return (
-    <BetterTooltip content="Toggle Sidebar" align="start">
+    <BetterTooltip content={`${open ? 'Close' : 'Open'} sidebar`} align="start">
       <Button
         onClick={toggleSidebar}
         variant="outline"
