@@ -6,7 +6,7 @@ export function useDialog(dialogName: string) {
   const router = useRouter();
 
   // Function to get the hash without the '#'
-  const getHash = () => window.location.hash.substring(1).split(',')[0];
+  const getHash = () => window && window.location.hash.substring(1).split(',')[0];
 
   // Initialize state using a function and getHash
   const [open, setOpen] = useState(() => getHash().includes(dialogName));

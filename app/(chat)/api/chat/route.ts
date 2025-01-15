@@ -24,7 +24,7 @@ import {
   getChatById,
   saveChat,
   saveMessages,
-  updateChatTitleById,
+  updateChatById,
 } from '@/lib/db/queries';
 import {
   generateUUID,
@@ -42,6 +42,7 @@ import axios from 'axios';
 import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
 import _ from 'lodash'
+import { Chat } from '@/lib/db/schema';
 export const maxDuration = 60;
 
 type AllowedTools =
@@ -331,9 +332,9 @@ export async function DELETE(request: Request) {
 export async function PUT(request: Request) {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
-  const { title } = await request.json(); // Assuming the new title is sent in the request body
+  const updatedChat: Partial<Chat> = await request.json(); // Assuming the new title is sent in the request body
 
-  if (!id || !title) {
+  if (!id || !updatedChat) {
     return new Response('Not Found', { status: 404 });
   }
 
@@ -350,7 +351,7 @@ export async function PUT(request: Request) {
       return new Response('Unauthorized', { status: 401 });
     }
 
-    await updateChatTitleById({ id, title });
+    await updateChatById({ id, updatedChat });
 
     return new Response('Chat title updated', { status: 200 });
   } catch (error) {

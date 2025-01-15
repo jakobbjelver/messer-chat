@@ -12,7 +12,7 @@ export const InstructionsSettings = () => {
             <Info className="h-4 w-4" />
             <AlertTitle>Coming soon</AlertTitle>
             <AlertDescription>
-                This feature is under development.
+                Custom instructions settings is under development.
             </AlertDescription>
         </Alert>
     );

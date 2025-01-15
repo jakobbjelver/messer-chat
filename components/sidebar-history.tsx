@@ -38,13 +38,14 @@ import {
 } from '@/components/ui/sidebar';
 import type { Chat } from '@/lib/db/schema';
 import { fetcher, findMessageTextContentInSearchResult } from '@/lib/utils';
-import { Check, Ellipsis, PenBox, X } from 'lucide-react';
+import { Check, Ellipsis, PenBox, Pin, PinOff, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { SearchResult } from './app-sidebar';
 import { Badge } from './ui/badge';
 import { BetterTooltip } from './ui/tooltip';
 import { useOnClickOutside } from 'usehooks-ts'
+import useSWR from 'swr';
 
 type GroupedChats = {
   today: Chat[];
@@ -95,6 +96,7 @@ const ChatItem = ({
   isActive,
   onDelete,
   onEdit,
+  onPin,
   setOpenMobile,
   searchPreview,
 }: {
@@ -102,6 +104,7 @@ const ChatItem = ({
   isActive: boolean;
   onDelete: (chatId: string) => void;
   onEdit: (chatId: string, newTitle: string) => void;
+  onPin: (chat: Chat) => void;
   setOpenMobile: (open: boolean) => void;
   searchPreview?: React.ReactNode;
 }) => {
@@ -146,17 +149,17 @@ const ChatItem = ({
               className={`data-[state=open]:bg-sidebar-accent ${isActive ? 'hover:bg-sidebar' : ''} bg-backgrounddata-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5`}
               showOnHover={!isActive}
             >
-              <Ellipsis size={22} />
+              <Ellipsis size={22}/>
               <span className="sr-only">More</span>
             </SidebarMenuAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="end">
             <DropdownMenuItem
-              className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
-              onSelect={() => onDelete(chat.id)}
+              className="cursor-pointer"
+              onSelect={() => onPin(chat)}
             >
-              <TrashIcon />
-              <span>Delete</span>
+              {chat.isPinned ? <PinOff /> : <Pin />}
+              <span>{chat.isPinned ? 'Unpin' : 'Pin'}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer"
@@ -164,6 +167,13 @@ const ChatItem = ({
             >
               <PenBox />
               <span>Edit</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
+              onSelect={() => onDelete(chat.id)}
+            >
+              <TrashIcon />
+              <span>Delete</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -193,6 +203,8 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
 
   const isSearching = !!searchChats
 
+
+
   // Use SWR Infinite for pagination
   const {
     data,
@@ -211,9 +223,25 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
       }
     );
 
+  // Use SWR Infinite for pagination
+  const {
+    data: pinnedData,
+    error: pinnedError,
+    isLoading: isPinnedLoading,
+    mutate: mutatePinned,
+  }
+    = useSWR<Chat[]>(
+      '/api/history?pinned=true',
+      fetcher,
+    );
 
-  const dataChats = data ? ([] as Chat[]).concat(...data).filter((chat, index, self) =>
+  const pinnedChats = pinnedData ? ([] as Chat[]).concat(...pinnedData).filter((chat, index, self) =>
     index === self.findIndex((c) => c.id === chat.id)
+  ) : [];
+
+  // Remove pinned from regular chats
+  const dataChats = data ? ([] as Chat[]).concat(...data).filter((chat, index, self) =>
+    index === self.findIndex((c) => c.id === chat.id) && !chat.isPinned
   ) : [];
 
   // Flatten the data array and ensure uniqueness
@@ -271,6 +299,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
     toast.promise(editPromise, {
       loading: 'Editing chat...',
       success: () => {
+        mutatePinned()
         mutate((currentData) => {
           // Flatten the current data
           const flattenedData = currentData ? ([] as Chat[]).concat(...currentData) : [];
@@ -291,6 +320,39 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
         return 'Chat edited';
       },
       error: 'Failed to edit chat',
+    });
+  };
+
+  const togglePin = async (chat: Chat) => {
+    const editPromise = fetch(`/api/chat/?id=${chat.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ isPinned: !chat.isPinned }), // Send the new title in the request body
+    });
+
+    toast.promise(editPromise, {
+      loading: `${chat.isPinned ? 'Unpinning' : 'Pinning'} chat...`,
+      success: () => {
+        mutatePinned()
+        mutate((currentData) => {
+          // Flatten the current data
+          const flattenedData = currentData ? ([] as Chat[]).concat(...currentData) : [];
+
+          // Update the title in the history
+          const updatedData = flattenedData.map((h) =>
+            h.id === chat.id ? { ...h, isPinned: !chat.isPinned } : h
+          );
+
+          // Return the updated data in the same structure as before
+          const pages = [];
+          const pageSize = PAGINATION; // Assuming each page has 10 items
+          for (let i = 0; i < Math.ceil(updatedData.length / pageSize); i++) {
+            pages.push(updatedData.slice(i * pageSize, (i + 1) * pageSize));
+          }
+          return pages; // Return the new pages structure
+        });
+        return `Chat ${chat.isPinned ? 'unpinned' : 'pinned'}`;
+      },
+      error: 'Failed to toggle pin',
     });
   };
 
@@ -398,7 +460,38 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
 
                   return (
                     <>
-                      <div className='bg-gradient-to-b from-sidebar h-10 -mt-12 sticky top-0 left-0 z-10' />
+                      <div className='bg-gradient-to-b from-sidebar h-8 -mt-10 sticky top-0 left-0 z-10' />
+
+                      {pinnedChats.length > 0 && (
+                        <>
+                          <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4 inline-flex items-center gap-0.5">
+                          <Pin size={12}/>
+                            Pinned
+                          </div>
+                          {pinnedChats.map((chat) => (
+                            <ChatItem
+                              key={chat.id}
+                              chat={chat}
+                              isActive={chat.id === id}
+                              onDelete={(chatId) => {
+                                setDeleteId(chatId);
+                                setShowDeleteDialog(true);
+                              }}
+                              onEdit={handleEdit}
+                              setOpenMobile={setOpenMobile}
+                              onPin={togglePin}
+                              searchPreview={
+                                searchResults && <SearchPreview
+                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
+                                  query={searchQuery}
+                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                />
+                              }
+                            />
+                          ))}
+                        </>
+                      )}
+
                       {groupedChats.today.length > 0 && (
                         <>
                           <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4">
@@ -415,6 +508,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               }}
                               onEdit={handleEdit}
                               setOpenMobile={setOpenMobile}
+                              onPin={togglePin}
                               searchPreview={
                                 searchResults && <SearchPreview
                                   text={findMessageTextContentInSearchResult(searchResults, chat.id)}
@@ -441,6 +535,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                                 setDeleteId(chatId);
                               }}
                               onEdit={handleEdit}
+                              onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
                                 searchResults && <SearchPreview
@@ -469,6 +564,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                                 setShowDeleteDialog(true);
                               }}
                               onEdit={handleEdit}
+                              onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
                                 searchResults && <SearchPreview
@@ -497,6 +593,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                                 setShowDeleteDialog(true);
                               }}
                               onEdit={handleEdit}
+                              onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
                                 searchResults && <SearchPreview
@@ -525,6 +622,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                                 setShowDeleteDialog(true);
                               }}
                               onEdit={handleEdit}
+                              onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
                                 searchResults && <SearchPreview
@@ -543,7 +641,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                           <LoaderIcon size={20} />
                         </div>
                       </div>}
-                      <div className='bg-gradient-to-t from-sidebar h-10 -mb-10 sticky bottom-0 left-0 z-10' />
+                      <div className='bg-gradient-to-t from-sidebar h-10 -mb-0 sticky bottom-0 left-0 z-10' />
                     </>
                   );
                 })()}

@@ -175,11 +175,11 @@ export async function deleteChatById({ id }: { id: string }) {
   }
 }
 
-export async function updateChatTitleById({ id, title }: { id: string, title: string }) {
+export async function updateChatById({ id, updatedChat }: { id: string, updatedChat: Partial<Chat> }) {
   try {
-    await db.update(chat).set({ title }).where(eq(chat.id, id));
+    await db.update(chat).set(updatedChat).where(eq(chat.id, id));
   } catch (error) {
-    console.error('Failed to update chat title in database');
+    console.error('Failed to update chat in database');
     throw error;
   }
 }
@@ -209,6 +209,19 @@ export async function getChatsByUserId({ id, page, limit }: { id: string, page: 
       .offset(offset);
   } catch (error) {
     console.error('Failed to get chats by user from database');
+    throw error;
+  }
+}
+
+export async function getPinnedChatsByUserId({ id }: { id: string }) {
+  try {
+    return await db
+      .select()
+      .from(chat)
+      .where(and(eq(chat.userId, id), eq(chat.isPinned, true)))
+      .orderBy(desc(chat.createdAt))
+  } catch (error) {
+    console.error('Failed to get pinned chats by user from database');
     throw error;
   }
 }

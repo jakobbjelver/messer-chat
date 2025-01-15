@@ -5,7 +5,7 @@ export const searchGroundingPrompt = `
 
   Here is a simple footnote[^1].
 
-  A footnote can also have multiple lines[^2].
+  A footnote can also have multiple lines and references[^2][^1].
 
   [^1]: My reference.
   [^2]: To add line breaks within a footnote, prefix new lines with 2 spaces.
@@ -24,6 +24,8 @@ export const searchGroundingPrompt = `
   Cats have four legs[^1]. 
 
   [^1]: Cat [Wikipedia](https://en.wikipedia.org/wiki/Cat).
+
+  There should always be both footnotes in-text AND full references and links when using search grounding. 
 
 `;
 

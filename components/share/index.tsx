@@ -35,7 +35,7 @@ export const Share = () => {
                     </Button>
                 </DialogTrigger>
             </BetterTooltip>
-            <DialogContent className="md:max-w-2xl w-full max-w-screen-md h-[500px] flex flex-col">
+            <DialogContent className="md:max-w-2xl w-full max-w-screen-md h-[250px] flex flex-col">
                 <DialogHeader className="w-fit relative font-bold text-lg">
                     <DialogTitle>Share chat</DialogTitle>
                     {false &&

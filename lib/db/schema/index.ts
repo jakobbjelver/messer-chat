@@ -32,6 +32,7 @@ export const chat = pgTable('Chat', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
   createdAt: timestamp('createdAt').notNull(),
   title: text('title').notNull(),
+  isPinned: boolean('isPinned').default(false),
   userId: uuid('userId')
     .notNull()
     .references(() => user.id, {onDelete: 'cascade'}),

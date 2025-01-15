@@ -22,6 +22,7 @@ import { changeCurrentUserName, getCurrentDataUser } from "@/app/(auth)/actions"
 import useSWR from "swr";
 import { Skeleton } from "../ui/skeleton";
 import { User } from "@/lib/db/schema";
+import { Separator } from "../ui/separator";
 
 export const UserNameFormSchema = z.object({
     name: z.string()
@@ -59,7 +60,7 @@ export const GeneralSettings = () => {
     const isEditing = form.getValues('name') !== user?.name
 
     return (
-        <>
+        <div className="space-y-4">
             <div className="flex md:flex-row flex-col gap-1 md:gap-0 w-full justify-between items-center">
                 <p className="w-full md:w-fit text-left">Theme</p>
                 <div className="w-fit gap-2 flex items-center">
@@ -72,7 +73,7 @@ export const GeneralSettings = () => {
                     <Moon size={18} />
                 </div>
             </div>
-            <hr className="my-4" />
+            <Separator/>
             {!isInitializing ? <div className="flex md:flex-row gap-1 md:gap-0 flex-col w-full justify-between items-center">
                 <p className="w-full md:w-fit text-left">Name</p>
                 <Form {...form}>
@@ -107,6 +108,6 @@ export const GeneralSettings = () => {
                 </Form>
             </div>
                 : <Skeleton className="w-full h-10" />}
-        </>
+        </div>
     );
 };

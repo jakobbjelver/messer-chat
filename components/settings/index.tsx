@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { Database, DatabaseIcon, GraduationCapIcon, LoaderIcon, Settings2Icon, SettingsIcon } from "lucide-react";
+import { Database, DatabaseIcon, GraduationCapIcon, LoaderIcon, Settings2Icon, SettingsIcon, ShareIcon, TerminalIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { useDialog } from "@/hooks/use-dialog";
 import { BetterTooltip } from "../ui/tooltip";
@@ -42,7 +42,7 @@ export const Settings = () => {
         {
             value: "instructions",
             name: "Instructions",
-            icon: <Settings2Icon size={16} />,
+            icon: <TerminalIcon size={16} />,
             content: <InstructionsSettings/>
         },
         {
@@ -74,10 +74,10 @@ export const Settings = () => {
                             <LoaderIcon size={18} />
                         </span>}
                 </DialogHeader>
-                <Tabs defaultValue="account" className="w-full h-full flex flex-row gap-8" orientation="vertical">
+                <Tabs defaultValue={sections[0].value} className="w-full h-full flex flex-row gap-8" orientation="vertical">
                     <TabsList className="flex flex-col h-fit gap-2 bg-background px-0">
                         {sections.map(({ value, name, icon, }) => (
-                            <TabsTrigger key={value} className="w-full text-md justify-start gap-2 px-0" value={value}>
+                            <TabsTrigger key={value} className="w-full text-md px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
                                 {icon}
                                 {name}
                             </TabsTrigger>
