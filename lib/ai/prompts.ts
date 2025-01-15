@@ -1,16 +1,29 @@
 import { ModelProvider } from "./models";
 
 export const searchGroundingPrompt = `
-  When using web search results, cite information using footnotes. Format footnotes like this: \`[^number]\`.  
-  Place the corresponding reference at the end of the sentence or paragraph.  
-  For multi-line references, indent subsequent lines with two spaces. 
-  When referencing a URL, hide the URL and use a descriptive title instead, like this: \`[title](URL "title")\`.
+  When searching the web with search grounding, provide footnotes to statements and links to references in the following format:
 
-  **Example:**
+  Here is a simple footnote[^1].
 
-  Cats have four legs[^1].
+  A footnote can also have multiple lines[^2].
 
-  [^1]:  Cat [Wikipedia](https://en.wikipedia.org/wiki/Cat "Cat on Wikipedia").
+  [^1]: My reference.
+  [^2]: To add line breaks within a footnote, prefix new lines with 2 spaces.
+    This is a second line.
+
+  Note: When providing a link to a reference, the URL should be visually hidden and replaced with a title, like the following: 
+
+  [hobbit-hole](https://en.wikipedia.org/wiki/Hobbit#Lifestyle "Hobbit lifestyles").
+
+  which renders like: 
+
+  <a href="https://en.wikipedia.org/wiki/Hobbit#Lifestyle" title="Hobbit lifestyles">hobbit-hole</a>
+
+  ### Example
+
+  Cats have four legs[^1]. 
+
+  [^1]: Cat [Wikipedia](https://en.wikipedia.org/wiki/Cat).
 
 `;
 
