@@ -13,7 +13,9 @@ import {
 import { ModelProvider, models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
-import { CheckCirclFillIcon, ChevronDownIcon, LogoGoogle, LogoOpenAI } from './icons';
+import { CheckCircleFillIcon, ChevronDownIcon, LogoGoogle, LogoOpenAI } from './icons';
+import { useWindowSize } from 'usehooks-ts';
+import { BrainCircuit } from 'lucide-react';
 
 export function ModelSelector({
   selectedModelId,
@@ -30,6 +32,10 @@ export function ModelSelector({
     [optimisticModelId],
   );
 
+  const { width: windowWidth } = useWindowSize();
+
+  const isMobile = windowWidth < 768
+
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
@@ -40,7 +46,7 @@ export function ModelSelector({
         )}
       >
         <Button variant="outline" className="md:px-2 md:h-8">
-          {selectModel?.label}
+          {isMobile ? <BrainCircuit/> : selectModel?.label}
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
@@ -76,7 +82,7 @@ export function ModelSelector({
             </div>
 
             <div className="text-primary dark:text-primary-foreground opacity-0 group-data-[active=true]/item:opacity-100">
-              <CheckCirclFillIcon />
+              <CheckCircleFillIcon />
             </div>
           </DropdownMenuItem>
         ))}

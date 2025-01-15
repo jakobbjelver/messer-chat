@@ -14,6 +14,7 @@ import { KnowledgeBase } from './knowledge-base';
 import { LanguageModelUsage } from 'ai';
 import { UsageCard } from './usage-card';
 import { Settings } from './settings';
+import { Share } from './share';
 
 export function ChatHeader(
   { selectedModelId,
@@ -32,25 +33,40 @@ export function ChatHeader(
   return (
     <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2">
       <SidebarToggle />
-      <div className='order-2 ml-auto'>
-          <Settings />
-      </div>
-      {(!open || windowWidth < 768) && (
-        <BetterTooltip content="New chat">
-          <Button
-            variant="outline"
-            size={'icon'}
-            className="order-2 ml-auto md:size-8 size-10"
-            onClick={() => {
-              router.push('/');
-              router.refresh();
-            }}
-          >
-            <PenBox />
-          </Button>
-        </BetterTooltip>
-      )}
-        <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
+      {(!open || windowWidth < 768) ? (
+        <>
+          <BetterTooltip content="New chat">
+            <Button
+              variant="outline"
+              size={'icon'}
+              className="order-2 ml-auto md:size-8 size-10"
+              onClick={() => {
+                router.push('/');
+                router.refresh();
+              }}
+            >
+              <PenBox />
+            </Button>
+          </BetterTooltip>
+          <div className='order-2'>
+            <Share />
+          </div>
+          <div className='order-2'>
+            <Settings />
+          </div>
+        </>
+      ) :
+        (
+          <>
+            <div className='order-2 ml-auto'>
+              <Share />
+            </div>
+            <div className='order-2'>
+              <Settings />
+            </div>
+          </>
+        )}
+      <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
       <UsageCard
         selectedModelId={selectedModelId}
         usage={usage}
