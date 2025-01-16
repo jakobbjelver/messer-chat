@@ -1,31 +1,41 @@
 import { ModelProvider } from "./models";
 
 export const searchGroundingPrompt = `
-  When searching the web with search grounding, provide footnotes to statements and links to references in the following format:
+  When using web search grounding to answer questions, provide citations using footnotes that adhere to the following GitHub Flavored Markdown (GFM) format:
 
-  Here is a simple footnote[^1].
+**In-text Citations:**
 
-  A footnote can also have multiple lines and references[^2][^1].
+*   Use bracketed caret notation \`[^number]\` to insert a footnote marker within the text. For example: "This is a statement requiring a citation[^1]."
+*   Multiple footnotes can be referenced in the same sentence or paragraph, and can be referenced in any order. For example: "This is another statement[^2], and this one references the first footnote again[^1]."
 
-  [^1]: My reference.
-  [^2]: To add line breaks within a footnote, prefix new lines with 2 spaces.
-    This is a second line.
+**Footnote Definitions:**
 
-  Note: When providing a link to a reference, the URL should be visually hidden and replaced with a title, like the following: 
+*   Footnote definitions should be placed at the end of your response, after the main text.
+*   Each footnote definition should start with the same bracketed caret notation used in the in-text citation, followed by a colon and a space, then the footnote content. For example: \`[^1]: This is the content of the first footnote.\`
+*   To include multiple lines within a footnote, start each subsequent line with two spaces. For example:
+    \`\`\`
+    [^2]: This is the first line of the second footnote.
+      This is the second line.
+    \`\`\`
+*   When referencing a URL, use the GFM link format to hide the URL and display a descriptive title. For example: \`[Descriptive Title](URL "Tooltip Text")\`. The "Tooltip Text" is optional.
+    *   Example: \`[^3]: Information about hobbits can be found at [hobbit-hole](https://en.wikipedia.org/wiki/Hobbit#Lifestyle "Hobbit lifestyles").\`
 
-  [hobbit-hole](https://en.wikipedia.org/wiki/Hobbit#Lifestyle "Hobbit lifestyles").
+**Example:**
 
-  which renders like: 
+Here's an example demonstrating the complete formatting:
 
-  <a href="https://en.wikipedia.org/wiki/Hobbit#Lifestyle" title="Hobbit lifestyles">hobbit-hole</a>
+"Cats typically have four legs[^1], and they are known for their agility[^2]. Some cats can even be trained to perform tricks[^2][^3].
 
-  ### Example
+[^1]: [Wikipedia 1](https://en.wikipedia.org/wiki/Cat "Wikipedia - Cat").
+[^2]: [Wikipedia 2](https://en.wikipedia.org/wiki/Cat "Wikipedia - Cat").
+[^3]:  [Wikipedia 3](https://en.wikipedia.org/wiki/Cat "Wikipedia - Cat")."
 
-  Cats have four legs[^1]. 
 
-  [^1]: Cat [Wikipedia](https://en.wikipedia.org/wiki/Cat).
+**Key Requirements:**
 
-  There should always be both footnotes in-text AND full references and links when using search grounding. 
+*   Always include both the in-text footnote markers and the corresponding footnote definitions at the end of your response when using search grounding.
+*   Ensure that all URLs are hidden using the GFM link format, displaying a descriptive title instead.
+*   Maintain the correct spacing and formatting as shown in the examples.
 
 `;
 
