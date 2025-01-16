@@ -12,7 +12,7 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { customAlphabet } from "nanoid";
 
-import type { Message as DBMessage } from '@/lib/db/schema';
+import type { Chat, Message as DBMessage } from '@/lib/db/schema';
 import { SearchResult } from '@/components/app-sidebar';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
@@ -41,6 +41,15 @@ export const fetcher = async (url: string) => {
   }
 
   return res.json();
+};
+
+export const PAGINATION = 20
+
+// Function to get the key for each page
+export const getKey = (pageIndex: number, previousPageData: Chat[] | null) => {
+  // If there is no previous page data or the previous page is empty, return null to stop fetching
+  if (previousPageData && !previousPageData.length) return null;
+  return `/api/history?page=${pageIndex}&limit=${PAGINATION}`; // Adjust the API endpoint as needed
 };
 
 export function getLocalStorage(key: string) {
@@ -313,15 +322,15 @@ export function mapStreamingDataToMessages(streamingData: JSONValue[] | undefine
 
   // Create a new array to hold the updated messages
   const updatedMessages = messages.toReversed().map((message) => {
-      // If the message is from the assistant, map the last streaming data
-      if (message.role === 'assistant') {
-          if (reversedStreamingData.length > 0) {
-              // Assign the last streaming data to message.data
-              message.data = reversedStreamingData.pop(); // Get the last element and remove it from the array
-          }
+    // If the message is from the assistant, map the last streaming data
+    if (message.role === 'assistant') {
+      if (reversedStreamingData.length > 0) {
+        // Assign the last streaming data to message.data
+        message.data = reversedStreamingData.pop(); // Get the last element and remove it from the array
       }
-      // If the message is from the user, do not modify message.data
-      return message;
+    }
+    // If the message is from the user, do not modify message.data
+    return message;
   });
 
   return updatedMessages.reverse();

@@ -9,10 +9,11 @@ import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
 import { Message, type Vote } from '@/lib/db/schema';
-import { convertToUIMessages, fetcher, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
+import { convertToUIMessages, fetcher, getKey, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
 import { useRouter } from 'next/navigation';
+import { unstable_serialize } from 'swr/infinite';
 
 export function Chat({
   id,
@@ -50,12 +51,10 @@ export function Chat({
     experimental_throttle: 100,
     onFinish: () => {
       mutate(
-        key => typeof key === 'string' && key.startsWith('/api/history'),
-        undefined,
-        { revalidate: true }
+        unstable_serialize(getKey)
       );
       router.replace(`/chat/${id}`);
-    },
+    }
   });
 
   const { data: votes } = useSWR<Array<Vote>>(
@@ -72,7 +71,7 @@ export function Chat({
 
   // If chat is not loaded from db, get from streaming data
   const usage = getValueFromMessageData(messages[messages.length - 1]?.data || streamingData && streamingData[0], 'usage') as LanguageModelUsage
- 
+
   setMessages(mapStreamingDataToMessages(streamingData, messages))
 
   return (

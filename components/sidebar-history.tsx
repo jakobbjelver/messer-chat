@@ -37,7 +37,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import type { Chat } from '@/lib/db/schema';
-import { fetcher, findMessageTextContentInSearchResult } from '@/lib/utils';
+import { fetcher, findMessageTextContentInSearchResult, getKey, PAGINATION } from '@/lib/utils';
 import { Check, Ellipsis, PenBox, Pin, PinOff, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -46,6 +46,7 @@ import { Badge } from './ui/badge';
 import { BetterTooltip } from './ui/tooltip';
 import { useOnClickOutside } from 'usehooks-ts'
 import useSWR from 'swr';
+import { throttle } from 'lodash';
 
 type GroupedChats = {
   today: Chat[];
@@ -190,20 +191,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const router = useRouter();
 
-  const PAGINATION = 20
-
-  // Function to get the key for each page
-  const getKey = (pageIndex: number, previousPageData: Chat[] | null) => {
-    // If there is no previous page data or the previous page is empty, return null to stop fetching
-    if (previousPageData && !previousPageData.length) return null;
-    return user ? `/api/history?page=${pageIndex}&limit=${PAGINATION}` : null; // Adjust the API endpoint as needed
-  };
-
   const searchChats = searchResults?.map(result => result.chat)
 
   const isSearching = !!searchChats
-
-
 
   // Use SWR Infinite for pagination
   const {
@@ -217,10 +207,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
   }
     = useSWRInfinite<Chat[]>(
       getKey,
-      fetcher,
-      {
-        revalidateAll: !isSearching
-      }
+      fetcher
     );
 
   // Use SWR Infinite for pagination
@@ -249,9 +236,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
 
   // Scroll detection to load more chats
   // Can't be loading or in "search mode"
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {    
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
-    if (!isLoading && !isSearching && scrollHeight - scrollTop <= clientHeight + 50) {
+    if (!isValidating && (scrollHeight - scrollTop <= clientHeight + 50)) {
       setSize(size + 1); // Load more chats
     }
   };
@@ -641,7 +628,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                           <LoaderIcon size={20} />
                         </div>
                       </div>}
-                      <div className='bg-gradient-to-t from-sidebar h-10 -mb-0 sticky bottom-0 left-0 z-10' />
+                      <div className='bg-gradient-to-t from-sidebar h-10 -mb-8 sticky bottom-0 left-0 z-10' />
                     </>
                   );
                 })()}
