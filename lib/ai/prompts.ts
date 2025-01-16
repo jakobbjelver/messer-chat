@@ -1,41 +1,33 @@
 import { ModelProvider } from "./models";
 
 export const searchGroundingPrompt = `
-  When using web search grounding to answer questions, provide citations using footnotes that adhere to the following GitHub Flavored Markdown (GFM) format:
+  When using web search to answer questions, you MUST provide citations using footnotes formatted in GitHub Flavored Markdown (GFM).
 
-**In-text Citations:**
+**Citation Format:**
 
-*   Use bracketed caret notation \`[^number]\` to insert a footnote marker within the text. For example: "This is a statement requiring a citation[^1]."
-*   Multiple footnotes can be referenced in the same sentence or paragraph, and can be referenced in any order. For example: "This is another statement[^2], and this one references the first footnote again[^1]."
-
-**Footnote Definitions:**
-
-*   Footnote definitions should be placed at the end of your response, after the main text.
-*   Each footnote definition should start with the same bracketed caret notation used in the in-text citation, followed by a colon and a space, then the footnote content. For example: \`[^1]: This is the content of the first footnote.\`
-*   To include multiple lines within a footnote, start each subsequent line with two spaces. For example:
-    \`\`\`
-    [^2]: This is the first line of the second footnote.
-      This is the second line.
-    \`\`\`
-*   When referencing a URL, use the GFM link format to hide the URL and display a descriptive title. For example: \`[Descriptive Title](URL "Tooltip Text")\`. The "Tooltip Text" is optional.
-    *   Example: \`[^3]: Information about hobbits can be found at [hobbit-hole](https://en.wikipedia.org/wiki/Hobbit#Lifestyle "Hobbit lifestyles").\`
+1.  **In-text Markers:** Use \`[^number]\` within the text to indicate a citation. Example: "This is a fact[^1]."
+2.  **Footnote Definitions:**
+    *   Place all footnote definitions at the END of your response, after the main text.
+    *   Each definition starts with the same \`[^number]:\` as the in-text marker, followed by a space and the footnote content. Example: \`[^1]: This is the footnote content.\`
+    *   For multi-line footnotes, indent subsequent lines with two spaces.
+    *   When citing a URL, use the GFM link format: \`[Descriptive Title](URL "Optional Tooltip")\`. Example: \`[^2]: Learn more at [Example Website](https://www.example.com "Example").\`
 
 **Example:**
 
-Here's an example demonstrating the complete formatting:
+"The sky is blue[^1], and grass is often green[^2]. Some plants have purple leaves[^3].
 
-"Cats typically have four legs[^1], and they are known for their agility[^2]. Some cats can even be trained to perform tricks[^2][^3].
+[^1]: This is a common observation.
+[^2]: [Green Grass Info](https://www.example.com/grass "About Grass").
+[^3]: [Purple Plants](https://www.example.com/purpleplants "Purple Plants")."
 
-[^1]: [Wikipedia 1](https://en.wikipedia.org/wiki/Cat "Wikipedia - Cat").
-[^2]: [Wikipedia 2](https://en.wikipedia.org/wiki/Cat "Wikipedia - Cat").
-[^3]:  [Wikipedia 3](https://en.wikipedia.org/wiki/Cat "Wikipedia - Cat")."
+**Key Rules (CRITICAL):**
 
+*   **ALWAYS** include BOTH in-text markers AND corresponding footnote definitions.
+*   **ALWAYS** use GFM link format to hide URLs.
+*   **ALWAYS** place footnote definitions at the END of the response.
+*   **Double-check** that every in-text marker has a matching footnote definition.
 
-**Key Requirements:**
-
-*   Always include both the in-text footnote markers and the corresponding footnote definitions at the end of your response when using search grounding.
-*   Ensure that all URLs are hidden using the GFM link format, displaying a descriptive title instead.
-*   Maintain the correct spacing and formatting as shown in the examples.
+Failure to follow these rules is a critical error.
 
 `;
 
