@@ -14,11 +14,14 @@ import {
   chunk,
   Chunk,
   Chat,
+  share,
+  Share,
 } from './schema';
 import { db } from '.';
 import { cache } from 'react';
 import { auth } from '@/app/(auth)/auth';
 import { UserRole } from '@/types';
+import { generateUUID } from '../utils';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -321,6 +324,16 @@ export async function getChatById({ id }: { id: string }) {
   }
 }
 
+export async function getShareById({ id }: { id: string }) {
+  try {
+    const [selectedChat] = await db.select().from(share).where(eq(share.id, id));
+    return selectedChat;
+  } catch (error) {
+    console.error('Failed to get share by id from database');
+    throw error;
+  }
+}
+
 export async function saveMessages({ messages }: { messages: Array<Message> }) {
   try {
     await db
@@ -443,4 +456,55 @@ export async function getAllUsers() {
   await adminProtect()
 
   return await db.select().from(user);
+}
+
+export async function getChatByShareId(shareId: string) {
+      const result = await db.select({
+          chat: chat,
+      }).from(share)
+          .where(eq(share.id, shareId))
+          .innerJoin(chat, eq(share.chatId, chat.id))
+          .limit(1);
+
+      return result[0]?.chat;
+}
+
+export async function getShareByChatId(chatId: string) {
+      const result = await db.select({
+          share: share,
+      }).from(chat)
+          .where(eq(chat.id, chatId))
+          .innerJoin(share, eq(chat.id, share.chatId))
+          .limit(1);
+
+      return result[0]?.share;
+}
+
+export async function getMessagesByShareId(shareId: string) {
+      const result = await db.select({
+          message: message,
+      }).from(share)
+          .where(eq(share.id, shareId))
+          .innerJoin(chat, eq(share.chatId, chat.id))
+          .innerJoin(message, eq(chat.id, message.chatId));
+
+      return result.map(item => item.message);
+}
+
+export async function getSharesAndChatsByUserId(userId: string) {
+      return await db.select({
+          share: share,
+          chat: chat,
+      }).from(chat)
+          .where(eq(chat.userId, userId))
+          .innerJoin(share, eq(chat.id, share.chatId));
+}
+
+export async function createShare(newShare: Share) {
+      await db.insert(share).values(newShare);
+      return newShare;
+}
+
+export async function deleteShare(shareId: string) {
+      await db.delete(share).where(eq(share.id, shareId));
 }

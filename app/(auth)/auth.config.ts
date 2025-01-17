@@ -16,6 +16,7 @@ export const authConfig = {
       const isOnChat = nextUrl.pathname.startsWith('/');
       const isOnRegister = nextUrl.pathname.startsWith('/register');
       const isOnLogin = nextUrl.pathname.startsWith('/login');
+      const isOnShare = nextUrl.pathname.startsWith('/share');
 
       // Allow access to the manifest file
       if (nextUrl.pathname === '/manifest.webmanifest' || nextUrl.pathname === '/manifest.json') {
@@ -26,8 +27,8 @@ export const authConfig = {
         return Response.redirect(new URL('/', nextUrl as unknown as URL));
       }
 
-      if (isOnRegister || isOnLogin) {
-        return true; // Always allow access to register and login pages
+      if (isOnRegister || isOnLogin || isOnShare) {
+        return true; // Always allow access to register and login pages, and share
       }
 
       if (isOnChat) {

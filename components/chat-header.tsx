@@ -15,16 +15,20 @@ import { LanguageModelUsage } from 'ai';
 import { UsageCard } from './usage-card';
 import { Settings } from './settings';
 import { Share } from './share';
+import { ShareDialog } from './share/dialog';
 
 export function ChatHeader(
-  { selectedModelId,
+  {
+    chatId,
+    selectedModelId,
     selectedKnowledgeBaseIds,
-    usage }:
-    {
-      selectedModelId: string,
-      selectedKnowledgeBaseIds: string[] | [],
-      usage: LanguageModelUsage | null
-    }) {
+    usage,
+  }: {
+    chatId?: string | undefined,
+    selectedModelId: string,
+    selectedKnowledgeBaseIds: string[] | [],
+    usage: LanguageModelUsage | null
+  }) {
   const router = useRouter();
   const { open } = useSidebar();
 
@@ -49,7 +53,7 @@ export function ChatHeader(
             </Button>
           </BetterTooltip>
           <div className='order-2'>
-            <Share />
+            <ShareDialog chatId={chatId}/>
           </div>
           <div className='order-2'>
             <Settings />
@@ -59,7 +63,7 @@ export function ChatHeader(
         (
           <>
             <div className='order-2 ml-auto'>
-              <Share />
+              <ShareDialog chatId={chatId}/>
             </div>
             <div className='order-2'>
               <Settings />

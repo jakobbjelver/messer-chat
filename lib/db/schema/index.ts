@@ -40,6 +40,16 @@ export const chat = pgTable('Chat', {
 
 export type Chat = InferSelectModel<typeof chat>;
 
+export const share = pgTable('Share', {
+  id: uuid('id').primaryKey().notNull().defaultRandom(),
+  createdAt: timestamp('createdAt').notNull(),
+  chatId: uuid('chatId')
+    .notNull()
+    .references(() => chat.id, {onDelete: 'cascade'}),
+});
+
+export type Share = InferSelectModel<typeof share>;
+
 export const knowledgeBase = pgTable('KnowledgeBase', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
   userId: uuid('userId')

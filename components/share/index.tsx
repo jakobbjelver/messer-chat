@@ -1,56 +1,60 @@
-"use client";
+'use client';
 
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTrigger,
-} from "@/components/ui/dialog"
-import { LoaderIcon, ShareIcon } from "lucide-react";
-import { Button } from "../ui/button";
-import { useDialog } from "@/hooks/use-dialog";
-import { BetterTooltip } from "../ui/tooltip";
-import { DialogTitle } from "@radix-ui/react-dialog";
-import {
-    Alert,
-    AlertDescription,
-    AlertTitle,
-} from "@/components/ui/alert"
-import { Info } from "lucide-react";
+import type { LanguageModelUsage } from 'ai';
 
-export const Share = () => {
+import { ChatHeader } from '@/components/chat-header';
+import { PreviewMessage } from '@/components/message';
+import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
+import { Chat, Message, Share as ShareType } from '@/lib/db/schema';
+import { convertToUIMessages, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
+import { ShareChatHeader } from './chat-header';
 
-    const { open, toggleDialog } = useDialog('share')
+export function Share({
+    share,
+    chat,
+    dataMessages
+}: {
+    share: ShareType;
+    chat: Chat,
+    dataMessages: Array<Message>;
+}) {
+
+    const messages = convertToUIMessages(dataMessages)
+
+    const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(false);
+
+    // Chat is always loaded from db, no need for StreamingData
+    const usage = getValueFromMessageData(messages[messages.length - 1]?.data, 'usage') as LanguageModelUsage
 
     return (
-        <Dialog onOpenChange={toggleDialog} open={open}>
-            <BetterTooltip content="Share">
-                <DialogTrigger asChild>
-                    <Button
-                        variant="outline"
-                        size={'icon'}
-                        className="relative md:size-8 size-10"
-                    >
-                        <ShareIcon />
-                    </Button>
-                </DialogTrigger>
-            </BetterTooltip>
-            <DialogContent className="md:max-w-2xl w-full max-w-screen-md h-[250px] flex flex-col">
-                <DialogHeader className="w-fit relative font-bold text-lg">
-                    <DialogTitle>Share chat</DialogTitle>
-                    {false &&
-                        <span className="animate-spin absolute -right-7 -top-1.5">
-                            <LoaderIcon size={18} />
-                        </span>}
-                </DialogHeader>
-                <Alert>
-                    <Info className="h-4 w-4" />
-                    <AlertTitle>Coming soon</AlertTitle>
-                    <AlertDescription>
-                        This feature is under development.
-                    </AlertDescription>
-                </Alert>
-            </DialogContent>
-        </Dialog>
+        <div className="relative flex flex-col min-w-0 h-dvh bg-background">
+            <ShareChatHeader
+                chatTitle={chat.title}
+                usage={usage} />
+            <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
+            <div
+                ref={messagesContainerRef}
+                className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
+            >
+
+                {messages.map((message, index) => (
+                    <PreviewMessage
+                        key={message.id}
+                        chatId={chat.id}
+                        message={message}
+                        isLoading={false}
+                        vote={undefined} // No vote (should disable)
+                        retry={null} // No retry
+                    />
+                ))}
+
+                <div
+                    ref={messagesEndRef}
+                    className="shrink-0 min-w-[24px] min-h-[24px]"
+                />
+
+            </div>
+            <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
+        </div>
     );
-};
+}

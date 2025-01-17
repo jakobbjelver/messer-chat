@@ -4,7 +4,7 @@ import { useSWRConfig } from 'swr';
 import { useCopyToClipboard } from 'usehooks-ts';
 
 import type { Vote } from '@/lib/db/schema';
-import { getMessageIdFromAnnotations } from '@/lib/utils';
+import { getMessageIdFromAnnotations, getValueFromMessageData } from '@/lib/utils';
 
 import { ThumbDownIcon, ThumbUpIcon } from './icons';
 import { Button } from './ui/button';
@@ -39,6 +39,8 @@ export function MessageActions({
   if (message.role === 'user') return null;
   if (message.toolInvocations && message.toolInvocations.length > 0)
     return null;
+
+  const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -189,7 +191,12 @@ export function MessageActions({
               <Info />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{'No additional info'}</TooltipContent>
+          <TooltipContent>{knowledgeBases && knowledgeBases.length ?
+          <div>
+            <p className='font-bold'>Knowledge base{knowledgeBases.length > 1 ? 's' : ''}</p>
+            <p className='font-extralight'>{knowledgeBases.join(', ')}</p>
+          </div>
+             : 'No additional info'}</TooltipContent>
         </Tooltip>
 
       </div>

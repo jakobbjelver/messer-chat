@@ -18,7 +18,7 @@ export function UsageCard(
         usage
     }:
         {
-            selectedModelId: string,
+            selectedModelId: string | undefined,
             usage: LanguageModelUsage | null
         }) {
 
