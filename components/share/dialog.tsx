@@ -31,8 +31,6 @@ export function ShareDialog({
     chatId?: string | undefined,
 }) {
 
-    if (!chatId) return null
-
     const { open, toggleDialog } = useDialog('share')
 
     const { data: share, error, isLoading: isInitializing, mutate } = useSWR<Share | null>(
@@ -130,6 +128,8 @@ export function ShareDialog({
             toast.error("Failed to update share link")
         }
     };
+
+    if (!chatId) return null
 
     return (
         <Dialog onOpenChange={toggleDialog} open={open}>
