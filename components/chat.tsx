@@ -9,7 +9,7 @@ import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
 import { Message, type Vote } from '@/lib/db/schema';
-import { convertToUIMessages, fetcher, getKey, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
+import { cn, convertToUIMessages, fetcher, getKey, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
 import { useRouter } from 'next/navigation';
@@ -77,14 +77,14 @@ export function Chat({
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">
       <ChatHeader
-        chatId={id}
+        chatId={messages.length ? id : undefined} // ID will always exist (pre-generated)
         selectedModelId={selectedModelId}
         selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
         usage={usage} />
       <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
       <div
         ref={messagesContainerRef}
-        className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
+        className={cn("flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 -mt-4 -mb-4", attachments.length > 0 ? 'pb-12' : 'pb-0')} // Add some padding to absolute attachments
       >
         {messages.length === 0 && <Overview />}
 

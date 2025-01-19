@@ -14,6 +14,8 @@ import { customAlphabet } from "nanoid";
 
 import type { Chat, Message as DBMessage } from '@/lib/db/schema';
 import { SearchResult } from '@/components/app-sidebar';
+import absoluteUrl from 'next-absolute-url';
+import { useIsClient } from 'usehooks-ts';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -359,3 +361,16 @@ export function findMessageTextContentInSearchResult(searchResults: SearchResult
 
   return ''; // Return empty string if no result or content is not valid
 }
+
+export function getShareUrl(shareId: string) {
+  'use client'
+  const { origin } = absoluteUrl()
+  return `${origin}/share/${shareId}`
+}
+
+export function getChatUrl(chatId: string) {
+  'use client'
+  const { origin } = absoluteUrl()
+  return `${origin}/chat/${chatId}`
+}
+

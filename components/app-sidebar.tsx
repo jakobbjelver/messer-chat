@@ -34,7 +34,6 @@ export type SearchResult = {
 };
 
 export function AppSidebar({ user }: { user: User | undefined }) {
-  const router = useRouter();
   const { setOpenMobile } = useSidebar();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,19 +62,17 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               <MesserChatIcon size={20} />
             </Link>
             <BetterTooltip content="New chat" align="start">
-              <Button
-                variant="outline"
-                type="button"
-                className='md:size-8 size-10'
-                size={'icon'}
-                onClick={() => {
-                  setOpenMobile(false);
-                  router.replace('/');
-                  router.refresh()
-                }}
-              >
-                <PenBox />
-              </Button>
+              <Link href={'/'}>
+                <Button
+                  variant="outline"
+                  type="button"
+                  size={'icon'}
+                  className='md:size-8 size-10'
+                  onClick={() => setOpenMobile(false)}
+                >
+                  <PenBox />
+                </Button>
+              </Link>
             </BetterTooltip>
           </div>
         </SidebarMenu>

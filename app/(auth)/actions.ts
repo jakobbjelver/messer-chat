@@ -7,8 +7,10 @@ import { createUser, deleteUser as deleteUserQuery, getUser, getUserById, update
 import { auth, signIn } from './auth';
 import { UserRole } from '@/types';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-const loginFormSchema = z.object({
+const signInFormSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
 });
@@ -28,7 +30,7 @@ const updateFormSchema = z.object({
   role: z.nativeEnum(UserRole),
 });
 
-export interface LoginActionState {
+export interface SignInActionState {
   status: 'idle' | 'in_progress' | 'success' | 'failed' | 'invalid_data';
 }
 
@@ -64,12 +66,29 @@ export const changeCurrentUserName = async (name: string): Promise<boolean> => {
   }
 };
 
-export const login = async (
-  _: LoginActionState,
+export const checkSession = async () => {
+  const session = await auth()
+
+  if (!session) {
+    const headersList = await headers()
+    console.log("headersList", headersList.entries().toArray())
+    const callbackUrl = headersList.get("referer")
+    const redirectUrl = `/signin?callbackUrl=${encodeURIComponent(callbackUrl || '')}`;
+    console.log("callbackUrl", callbackUrl)
+    console.log("redirectUrl", redirectUrl)
+    redirect(redirectUrl)
+
+  } else {
+    return session
+  }
+}
+
+export const signInAction = async (
+  _: SignInActionState,
   formData: FormData,
-): Promise<LoginActionState> => {
+): Promise<SignInActionState> => {
   try {
-    const validatedData = loginFormSchema.parse({
+    const validatedData = signInFormSchema.parse({
       email: formData.get('email'),
       password: formData.get('password'),
     });
@@ -114,7 +133,7 @@ export interface RegisterActionState {
   | 'invalid_data';
 }
 
-export const register = async (
+export const registerAction = async (
   _: RegisterActionState,
   formData: FormData,
 ): Promise<RegisterActionState> => {

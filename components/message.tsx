@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChatRequestOptions, Message } from 'ai';
+import type { Attachment, ChatRequestOptions, Message } from 'ai';
 import cx from 'classnames';
 import { motion } from 'framer-motion';
 
@@ -53,6 +53,14 @@ export const PreviewMessage = ({
   const searchGrounding = getValueFromMessageData(message.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
   const model = getValueFromMessageData(message.data, 'model') as string
 
+  const initialAttachments = getValueFromMessageData(message.data, 'fileAttachments') as Array<Attachment> || [] 
+
+
+  const attachments = message.experimental_attachments || initialAttachments
+
+  console.log("initialAttachments", initialAttachments)
+  console.log("message.experimental_attachments", message.experimental_attachments)
+
   const knowledgeBasesText =
     knowledgeBases && knowledgeBases.length !== 0 &&
     `${knowledgeBases[0].substring(0, 10)}${knowledgeBases[0].length > 10 ? '...' : ''}
@@ -74,8 +82,6 @@ export const PreviewMessage = ({
       text: knowledgeBasesText || ''
     }
   ]
-
-  console.log("Search grounding: ", searchGrounding)
 
   return (
     <motion.div
@@ -152,12 +158,13 @@ export const PreviewMessage = ({
             </div>
           )}
 
-          {message.experimental_attachments && (
-            <div className="flex flex-row gap-2">
-              {message.experimental_attachments.map((attachment) => (
+          {attachments && attachments.length > 0 && (
+            <div className="flex flex-row gap-1 pb-2">
+              {attachments.map((attachment, index) => (
                 <PreviewAttachment
-                  key={attachment.url}
+                  key={index}
                   attachment={attachment}
+                  inMessage={true}
                 />
               ))}
             </div>

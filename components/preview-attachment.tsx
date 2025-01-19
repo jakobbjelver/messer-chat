@@ -1,38 +1,44 @@
 import type { Attachment } from 'ai';
 
 import { LoaderIcon } from './icons';
-import { File, FileText, X } from 'lucide-react';
+import { File, FileText, ImageIcon, X } from 'lucide-react';
 import { Button } from './ui/button';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 export const PreviewAttachment = ({
   attachment,
   isUploading = false,
+  inMessage = false,
   onDelete,
 }: {
   attachment: Attachment;
   isUploading?: boolean;
+  inMessage?: boolean;
   onDelete?: () => Promise<void>
 }) => {
   const { name, url, contentType } = attachment;
 
   return (
-    <div className="flex flex-col gap-2 relative p-2">
-      {!isUploading && <Button onClick={onDelete && onDelete} className='absolute right-0 top-0 z-10 rounded-full size-8' variant={'secondary'} size={'icon'}>
+    <div className={cn("flex flex-col gap-1 relative pr-2", !inMessage && 'py-2')}>
+      {!isUploading && !inMessage && <Button onClick={onDelete && onDelete} className='absolute right-0 top-0 z-10 rounded-full size-8' variant={'outline'} size={'icon'}>
         <X/>
       </Button>}
       <div className="w-20 aspect-video bg-muted rounded-md relative flex flex-col items-center justify-center">
         {contentType ? (
           contentType.startsWith('image') ? (
-            // NOTE: it is recommended to use next/image for images
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            url ? (
+              <Image
               key={url}
+              width={50}
+              height={27}
               src={url}
               alt={name ?? 'An image attachment'}
               className="rounded-md size-full object-cover"
             />
+            ) : <ImageIcon className='dark:text-blue-500 text-blue-600'/>
           ) : contentType.startsWith('application') ? (
-            <FileText color='red'/>
+            <FileText className='dark:text-red-500 text-red-600'/>
           )
           : (
             <File/>
@@ -42,12 +48,12 @@ export const PreviewAttachment = ({
         )}
 
         {isUploading && (
-          <div className="animate-spin absolute text-zinc-500">
+          <div className="animate-spin absolute text-muted-foreground">
             <LoaderIcon />
           </div>
         )}
       </div>
-      <div className="text-xs text-zinc-500 max-w-16 truncate">{name}</div>
+      <div className={cn("text-xs max-w-20 truncate", inMessage ? 'dark:text-foreground text-background' : 'dark:text-muted-foreground text-foreground')}>{name}</div>
     </div>
   );
 };

@@ -16,12 +16,14 @@ import { Input } from "../ui/input";
 import { Share } from "@/lib/db/schema";
 import useSWR from "swr";
 import { toast } from "sonner";
-import { useServerAction } from "@/hooks/use-server-action";
-import { useCopyToClipboard } from "usehooks-ts";
+import { useCopyToClipboard, useIsClient } from "usehooks-ts";
 import { LoadingButton } from "../ui/loading-button";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { format, formatDistanceToNow } from "date-fns";
-import { createShareAction, deleteShareAction, getShareByChatIdAction } from "@/app/(share)/actions";
+import { createShareAction, deleteSharesAction, getShareByChatIdAction, updateShareAction } from "@/app/(share)/actions";
+import { useServerAction } from "@/hooks/use-server-action";
+import absoluteUrl from 'next-absolute-url'
+import { getShareUrl } from "@/lib/utils";
 
 export function ShareDialog({
     chatId,
@@ -47,7 +49,7 @@ export function ShareDialog({
 
     const isCreated = !!share
 
-    const shareUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/share/${isCreated ? share?.id : '...'}`
+    const shareUrl = getShareUrl(isCreated ? share?.id : '...')
 
     const {
         execute: createShare,
@@ -57,24 +59,32 @@ export function ShareDialog({
     } = useServerAction(createShareAction);
 
     const {
-        execute: deleteShare,
+        execute: updateShare,
+        pending: isUpdating,
+        error: updateShareError,
+        resetError: resetUpdateShareError,
+    } = useServerAction(updateShareAction);
+
+    const {
+        execute: deleteShares,
         pending: isDeleting,
         error: deleteShareError,
         resetError: resetDeleteShareError,
-    } = useServerAction(deleteShareAction);
+    } = useServerAction(deleteSharesAction);
 
     const handleCreateShare = async () => {
         if (!chatId) return;
         resetCreateShareError();
         try {
-            const newShare = await createShareAction(chatId);
+            const newShare = await createShare(chatId);
             if (newShare) {
                 mutate(newShare, { optimisticData: newShare, revalidate: false });
-                toast.success("Share link created.");
+                toast.success("Share link created");
 
             }
         } catch (error) {
             console.error("Failed to create share:", error);
+            toast.error("Failed to share chat")
         }
     };
 
@@ -96,11 +106,12 @@ export function ShareDialog({
         if (!share?.id) return;
         resetDeleteShareError();
         try {
-            await deleteShare(share.id);
+            await deleteShares([share.id]);
             mutate(null, { optimisticData: null, revalidate: false });
-            toast.success("Share link deleted.");
+            toast.success("Share link deleted");
         } catch (error) {
             console.error("Failed to delete share:", error);
+            toast.error("Failed to delete share link")
         }
     };
 
@@ -108,14 +119,15 @@ export function ShareDialog({
         if (!chatId) return;
         resetCreateShareError();
         try {
-            const newShare = await createShare(chatId);
-            if (newShare) {
-                mutate(newShare, { optimisticData: newShare, revalidate: false });
-                toast.success("Share link updated.");
+            const updatedShare = await updateShare(chatId);
+            if (share && updatedShare) {
+                mutate({ ...share, ...updatedShare }, { optimisticData: { ...share, ...updatedShare }, revalidate: false });
+                toast.success("Share link updated");
 
             }
         } catch (error) {
             console.error("Failed to update share:", error);
+            toast.error("Failed to update share link")
         }
     };
 
@@ -137,16 +149,16 @@ export function ShareDialog({
                     <DialogTitle>Share chat</DialogTitle>
                 </DialogHeader>
                 {!isInitializing &&
-                <>
-                    <DialogDescription>
-                        {!isCreated ?
-                            'Any new messages from you will stay private.'
-                            : 'Update the link to include any new messages.'}
-                    </DialogDescription>
-                    {isCreated && <DialogDescription className="text-sm text-muted-foreground">
-                            Last updated {formatDistanceToNow(share.createdAt)} ago on {format(share.createdAt, 'EEEE do, LLLL yyyy')}.
+                    <>
+                        <DialogDescription>
+                            {!isCreated ?
+                                'Any new messages from you will stay private.'
+                                : 'Update the link to include any new messages.'}
+                        </DialogDescription>
+                        {isCreated && <DialogDescription className="text-sm text-muted-foreground -mt-3">
+                            Last updated {formatDistanceToNow(share.updatedAt)} ago on {format(share.updatedAt, 'EEEE do, LLLL yyyy')}.
                         </DialogDescription>}
-                        </>}
+                    </>}
                 <div className="relative">
                     {!isInitializing ?
                         <>
@@ -167,7 +179,7 @@ export function ShareDialog({
                         </span>}
                 </div>
                 {isCreated && <div className="flex flex-row w-full items-center justify-end gap-3">
-                    <LoadingButton onClick={handleUpdateShare} loading={isCreating} variant={'outline'}>
+                    <LoadingButton onClick={handleUpdateShare} loading={isUpdating} variant={'outline'}>
                         <RefreshCcw />
                         Update
                     </LoadingButton>

@@ -16,8 +16,6 @@ import PrefetchLink from './prefetch-link';
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
-  console.log("content", children)
-
   const DotIcon = () => (
     <span className='animate-pulse size-4 bg-foreground rounded-full absolute' /> // Customize the icon as needed
   );

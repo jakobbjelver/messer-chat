@@ -171,6 +171,13 @@ export async function POST(request: Request) {
     const coreMessages = convertToCoreMessages(messages);
     const userMessage = getMostRecentUserMessage(coreMessages);
 
+    const latestFileAttachments  = messages.at(-1)?.experimental_attachments?.map(attachment => {
+      return {
+        ...attachment,
+        url: '' // No need to have all data, will make it slow
+      };
+    });
+
     if (!userMessage) {
       return new Response('No user message found', { status: 400 });
     }
@@ -185,7 +192,16 @@ export async function POST(request: Request) {
     // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
     !retryMessageId && await saveMessages({
       messages: [
-        { ...userMessage, id: generateUUID(), createdAt: new Date(), chatId: id, data: null },
+        { ...userMessage, 
+          id: generateUUID(), 
+          createdAt: new Date(), 
+          chatId: id, 
+          data: {
+            fileAttachments: {
+              value: latestFileAttachments || ''
+            }
+          } 
+        },
       ],
     });
 
@@ -209,6 +225,7 @@ export async function POST(request: Request) {
             ...createAISDKTools(bing, wikipedia)
           },
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
+            
 
             if (session.user?.id) {
               try {
@@ -244,7 +261,7 @@ export async function POST(request: Request) {
                       },
                       searchGrounding: {
                         value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : undefined
-                      }
+                      },
                     }
 
                     // Append directly to stream (for UI)

@@ -1,5 +1,5 @@
 'use server'
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/app/(auth)/auth';
 import { Chat as PreviewChat } from '@/components/chat';
 import { getChatById, getMessagesByChatId } from '@/lib/db/queries';
@@ -8,6 +8,10 @@ import { getModelId, getSelectedKnowledgeBaseIds } from '../../actions';
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const { id } = params;
+
+  if (!id) {
+    redirect('/');
+  }
 
   const [session, chat, selectedModelId, selectedKnowledgeBaseIds, messagesFromDb] = await Promise.all([
     auth(),

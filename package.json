@@ -80,7 +80,8 @@
     "metascraper-url": "^5.46.1",
     "nanoid": "^5.0.8",
     "net": "^1.0.2",
-    "next": "15.2.0-canary.2",
+    "next": "15.2.0-canary.15",
+    "next-absolute-url": "^1.2.2",
     "next-auth": "5.0.0-beta.25",
     "next-themes": "^0.3.0",
     "nextjs-toploader": "^3.7.15",
@@ -118,6 +119,7 @@
     "unist-util-visit": "^5.0.0",
     "url-metadata": "^4.1.1",
     "use-debounce": "^10.0.4",
+    "use-hash": "^1.1.0",
     "usehooks-ts": "^3.1.0",
     "zod": "^3.23.8"
   },

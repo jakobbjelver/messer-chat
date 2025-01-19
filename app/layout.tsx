@@ -7,6 +7,8 @@ import { ThemeProvider } from '@/components/theme-provider';
 import './globals.css';
 
 import 'tailwind-scrollbar'
+import { SessionProvider } from 'next-auth/react';
+import { auth } from './(auth)/auth';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
@@ -48,6 +50,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth()
   return (
     <html
       lang="en"
@@ -65,19 +68,22 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <NextTopLoader
-            color={'#911cff'}
-            showSpinner={false}
-          />
-          <Toaster position="top-center" />
-          {children}
-        </ThemeProvider>
+        <SessionProvider session={session}>
+
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <NextTopLoader
+              color={'#911cff'}
+              showSpinner={false}
+            />
+            <Toaster position="top-center" />
+            {children}
+          </ThemeProvider>
+        </SessionProvider>
       </body>
     </html>
   );

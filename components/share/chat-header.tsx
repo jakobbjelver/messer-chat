@@ -18,7 +18,7 @@ export function ShareChatHeader(
         selectedModelId={undefined}
         usage={usage}
       />
-      <p className="mx-auto font-semibold">{chatTitle}</p>
+      <p className="absolute left-1/2 -translate-x-1/2 font-semibold">{chatTitle}</p>
     </header>
   )
 }

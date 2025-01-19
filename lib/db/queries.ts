@@ -142,7 +142,6 @@ export async function updateUserName({
   }
 }
 
-
 export async function saveChat({
   id,
   userId,
@@ -459,52 +458,107 @@ export async function getAllUsers() {
 }
 
 export async function getChatByShareId(shareId: string) {
-      const result = await db.select({
-          chat: chat,
-      }).from(share)
-          .where(eq(share.id, shareId))
-          .innerJoin(chat, eq(share.chatId, chat.id))
-          .limit(1);
+  const result = await db.select({
+    chat: chat,
+  }).from(share)
+    .where(eq(share.id, shareId))
+    .innerJoin(chat, eq(share.chatId, chat.id))
+    .limit(1);
 
-      return result[0]?.chat;
+  return result[0]?.chat;
 }
 
 export async function getShareByChatId(chatId: string) {
-      const result = await db.select({
-          share: share,
-      }).from(chat)
-          .where(eq(chat.id, chatId))
-          .innerJoin(share, eq(chat.id, share.chatId))
-          .limit(1);
+  const result = await db.select({
+    share: share,
+  }).from(chat)
+    .where(eq(chat.id, chatId))
+    .innerJoin(share, eq(chat.id, share.chatId))
+    .limit(1);
 
-      return result[0]?.share;
+  return result[0]?.share;
 }
 
 export async function getMessagesByShareId(shareId: string) {
-      const result = await db.select({
-          message: message,
-      }).from(share)
-          .where(eq(share.id, shareId))
-          .innerJoin(chat, eq(share.chatId, chat.id))
-          .innerJoin(message, eq(chat.id, message.chatId));
+  const result = await db.select({
+    message: message,
+  }).from(share)
+    .where(eq(share.id, shareId))
+    .innerJoin(chat, eq(share.chatId, chat.id))
+    .innerJoin(message, eq(chat.id, message.chatId));
 
-      return result.map(item => item.message);
+  return result.map(item => item.message);
 }
 
 export async function getSharesAndChatsByUserId(userId: string) {
-      return await db.select({
-          share: share,
-          chat: chat,
-      }).from(chat)
-          .where(eq(chat.userId, userId))
-          .innerJoin(share, eq(chat.id, share.chatId));
+  return await db.select({
+    share: share,
+    chat: chat,
+  }).from(chat)
+    .where(eq(chat.userId, userId))
+    .innerJoin(share, eq(chat.id, share.chatId));
 }
 
 export async function createShare(newShare: Share) {
-      await db.insert(share).values(newShare);
-      return newShare;
+  await db.insert(share).values(newShare);
+  return newShare;
 }
 
-export async function deleteShare(shareId: string) {
-      await db.delete(share).where(eq(share.id, shareId));
+export async function deleteShares(shareIds: string[]) {
+  await db.delete(share).where(inArray(share.id, shareIds));
+}
+
+export async function updateShare({
+  id,
+  updatedShare
+}: {
+  id: string;
+  updatedShare: Partial<Share>
+}) {
+  try {
+    // Update the user in the database
+    return await db
+      .update(share)
+      .set(updatedShare)
+      .where(eq(share.id, id));
+  } catch (error) {
+    console.error('Failed to update share');
+    throw error;
+  }
+}
+
+export async function importChat(shareId: string, userId: string) {
+  try {
+    // 1. Get the shared chat and its messages
+    const sharedChat = await getChatByShareId(shareId);
+    if (!sharedChat) {
+      throw new Error("Shared chat not found");
+    }
+    const messages = await getMessagesByShareId(shareId);
+
+    // 2. Create a new chat for the current user
+    const newChatId = generateUUID();
+    const newChat = {
+      ...sharedChat,
+      id: newChatId,
+      userId: userId,
+      createdAt: new Date(),
+      isPinned: false, // Reset isPinned
+    };
+    await saveChat(newChat);
+
+    // 3. Copy messages to the new chat
+    const newMessages = messages.map((message) => ({
+      ...message,
+      id: generateUUID(),
+      chatId: newChatId,
+      createdAt: new Date(),
+    }));
+    await saveMessages({ messages: newMessages });
+
+    return newChat;
+  } catch (error) {
+    console.error("Error in importChat:", error);
+    throw new Error("Failed to import chat.");
+  }
 }

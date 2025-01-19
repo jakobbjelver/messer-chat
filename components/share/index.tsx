@@ -8,6 +8,13 @@ import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
 import { Chat, Message, Share as ShareType } from '@/lib/db/schema';
 import { convertToUIMessages, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
 import { ShareChatHeader } from './chat-header';
+import { Card } from '../ui/card';
+import { LoadingButton } from '../ui/loading-button';
+import { Import } from 'lucide-react';
+import { format, formatDistanceToNow } from 'date-fns';
+import { useServerAction } from '@/hooks/use-server-action';
+import { toast } from 'sonner';
+import { importChatAction } from '@/app/(share)/actions';
 
 export function Share({
     share,
@@ -26,6 +33,18 @@ export function Share({
     // Chat is always loaded from db, no need for StreamingData
     const usage = getValueFromMessageData(messages[messages.length - 1]?.data, 'usage') as LanguageModelUsage
 
+    const { execute: importChat, pending: isImporting } = useServerAction(importChatAction);
+
+    const handleImportChat = async () => {
+        try {
+            await importChat(share.id);
+            toast.success("Chat imported");
+        } catch (error: any) {
+            console.error("Failed to import chat:", error);
+            // toast.error("Failed to import chat");
+        }
+    };
+
     return (
         <div className="relative flex flex-col min-w-0 h-dvh bg-background">
             <ShareChatHeader
@@ -34,7 +53,7 @@ export function Share({
             <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
             <div
                 ref={messagesContainerRef}
-                className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-4 -mt-4 -mb-4"
+                className="flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 pb-20 -mt-4 -mb-4"
             >
 
                 {messages.map((message, index) => (
@@ -54,7 +73,22 @@ export function Share({
                 />
 
             </div>
+
             <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
+
+            <Card className='absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-row justify-between mx-auto px-4 pt-4 bg-sidebar pb-3 md:mb-6 gap-2 w-full md:max-w-xl z-20'>
+                <span>
+                    <p className='text-md font-semibold'>Bring a copy of this chat into your own history</p>
+                    <p className='text-xs text-muted-foreground mb-2'>
+                        Last updated {formatDistanceToNow(share.updatedAt)} ago on {format(share.updatedAt, 'EEEE do, LLLL yyyy')}
+
+                    </p>
+                </span>
+                <LoadingButton onClick={handleImportChat} loading={isImporting} variant={'secondary'} size={'lg'}>
+                    <Import />
+                    Import
+                </LoadingButton>
+            </Card>
         </div>
     );
 }

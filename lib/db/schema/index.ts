@@ -42,7 +42,7 @@ export type Chat = InferSelectModel<typeof chat>;
 
 export const share = pgTable('Share', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
-  createdAt: timestamp('createdAt').notNull(),
+  updatedAt: timestamp('createdAt').notNull(),
   chatId: uuid('chatId')
     .notNull()
     .references(() => chat.id, {onDelete: 'cascade'}),

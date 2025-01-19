@@ -1,13 +1,18 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getChatByShareId, getMessagesByShareId, getShareById } from '@/lib/db/queries';
 import { Share } from '@/components/share';
+import { isBefore } from 'date-fns';
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const { id } = params;
 
+  if (!id) {
+    redirect('/');
+  }
+
   const [share, sharedChat, messagesFromDb] = await Promise.all([
-    getShareById({id}),
+    getShareById({ id }),
     getChatByShareId(id),
     getMessagesByShareId(id)
   ]);
@@ -16,14 +21,16 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     return notFound(); // Ensure to return notFound
   }
 
-  // TODO:
-  // Filter messages after sharing date
+  // Messages added after share should be excluded for privacy reasons
+  const filteredMessages = messagesFromDb.filter(message => (
+    isBefore(message.createdAt, share.updatedAt)
+  ))
 
   return (
     <Share
       share={share}
       chat={sharedChat}
-      dataMessages={messagesFromDb}
+      dataMessages={filteredMessages}
     />
   );
 }

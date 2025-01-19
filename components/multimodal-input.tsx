@@ -32,14 +32,14 @@ import { useDropzone } from 'react-dropzone';
 
 const suggestedActions = [
   {
-    title: 'What is the weather',
-    label: 'in San Francisco?',
-    action: 'What is the weather in San Francisco?',
+    title: 'Search for the latest news',
+    label: 'in Artificial Intelligence',
+    action: 'Search and summarize the latest news in Artificial Intelligence',
   },
   {
-    title: 'Help me draft an essay',
-    label: 'about Silicon Valley',
-    action: 'Help me draft a short essay about Silicon Valley',
+    title: 'Read the docs',
+    label: 'from the Next.JS guide',
+    action: 'Read the provided documents of Next.JS',
   },
 ];
 
@@ -249,12 +249,12 @@ export function MultimodalInput({
   });
 
   return (
-    <div className="relative w-full flex flex-col gap-4">
-      {/* 
+    <div className="relative w-full flex flex-col">
+      
       {messages.length === 0 &&
         attachments.length === 0 &&
         uploadQueue.length === 0 && (
-          <div className="grid sm:grid-cols-2 gap-2 w-full">
+          <div className="grid sm:grid-cols-2 gap-2 w-full mb-4">
             {suggestedActions.map((suggestedAction, index) => (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -285,7 +285,6 @@ export function MultimodalInput({
             ))}
           </div>
         )}
-*/ }
       <input
         type="file"
         className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
@@ -295,18 +294,18 @@ export function MultimodalInput({
         tabIndex={-1} />
 
       {(attachments.length > 0 || uploadQueue.length > 0) && (
-        <div className="flex flex-row gap-2 overflow-x-scroll items-end">
-          {attachments.map((attachment) => (
+        <div className="flex flex-row overflow-x-scroll gap-3 items-end absolute w-full -top-[85px] z-[-1] bg-gradient-to-t via-background/75 from-background">
+          {attachments.map((attachment, index) => (
             <PreviewAttachment
-              key={attachment.url}
+              key={index}
               attachment={attachment}
               onDelete={() => deleteFile(attachment)} // Pass the delete function
             />
           ))}
 
-          {uploadQueue.map((filename) => (
+          {uploadQueue.map((filename, index) => (
             <PreviewAttachment
-              key={filename}
+              key={index}
               attachment={{
                 url: '',
                 name: filename,
@@ -325,7 +324,7 @@ export function MultimodalInput({
         value={input}
         onChange={handleInput}
         className={cx(
-          'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(80dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
+          'px-4 pt-4 pb-10 z-[1] min-h-[90px] max-h-[calc(80dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
           `rounded-xl border-2 border-transparent ${isDragActive ? 'bg-muted/60 border-ring border-dashed' : ''}`,
           className,
         )}
