@@ -496,6 +496,7 @@ export async function getSharesAndChatsByUserId(userId: string) {
     chat: chat,
   }).from(chat)
     .where(eq(chat.userId, userId))
+    .orderBy(desc(share.updatedAt))
     .innerJoin(share, eq(chat.id, share.chatId));
 }
 

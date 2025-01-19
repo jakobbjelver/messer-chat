@@ -54,8 +54,7 @@ export function DataTable<TData extends ShareChat, TValue>({
     const table = useReactTable({
         data,
         columns,
-        // @ts-ignore
-        getRowId: row => row.pathname, // use the row's pathname from the database as the row id
+        getRowId: row => row.share.id, // use the row's pathname from the database as the row id
         getCoreRowModel: getCoreRowModel(),
         onRowSelectionChange: setRowSelection,
         state: {

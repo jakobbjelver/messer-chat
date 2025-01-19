@@ -22,7 +22,6 @@ import { useActionState, useState } from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { createShareAction, deleteSharesAction, getShareByChatIdAction, updateShareAction } from "@/app/(share)/actions";
 import { useServerAction } from "@/hooks/use-server-action";
-import absoluteUrl from 'next-absolute-url'
 import { getShareUrl } from "@/lib/utils";
 
 export function ShareDialog({

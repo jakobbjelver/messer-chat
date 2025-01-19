@@ -65,7 +65,7 @@ export const columns: ColumnDef<ShareChat>[] = [
             const updatedAt = row.original.share.updatedAt || 0
 
             return <div className="flex flex-row gap-3 items-center justify-start text-nowrap">
-                {format(updatedAt, 'EEEE do, LLLL yyyy')}.
+                {format(updatedAt, 'dd LLLL, yyyy')}.
             </div>
         },
     },

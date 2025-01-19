@@ -364,13 +364,24 @@ export function findMessageTextContentInSearchResult(searchResults: SearchResult
 
 export function getShareUrl(shareId: string) {
   'use client'
-  const { origin } = absoluteUrl()
+  let origin: string = ''
+
+  try {
+    origin = absoluteUrl().origin
+  } catch (error) {
+    // Do nothing. If window is undefined
+  }
   return `${origin}/share/${shareId}`
 }
 
 export function getChatUrl(chatId: string) {
-  'use client'
-  const { origin } = absoluteUrl()
+  let origin: string = ''
+
+  try {
+    origin = absoluteUrl().origin
+  } catch (error) {
+    // Do nothing. If window is undefined
+  }
   return `${origin}/chat/${chatId}`
 }
 

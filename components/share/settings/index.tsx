@@ -47,7 +47,7 @@ export const SharedChatsSettings = () => {
     
             resetDeleteShareError();
 
-            const subject = idsToDelete.length > 0 ? 'links' : 'link'
+            const subject = idsToDelete.length > 1 ? 'links' : 'link'
     
             try {
                 await deleteShares(idsToDelete);
@@ -92,7 +92,7 @@ export const SharedChatsSettings = () => {
                     <div className='absolute h-6 bg-gradient-to-t bottom-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
                 </div>
                 {!isEmpty && <div className="flex flex-row w-full items-center justify-end gap-3">
-                    <LoadingButton onClick={() => handleDelete()} disabled={!selectionCount} loading={false} variant={'destructive'}>
+                    <LoadingButton onClick={() => handleDelete()} disabled={!selectionCount || isDeleting} loading={isDeleting} variant={'destructive'}>
                         <Trash />
                         Delete 
                         {selectionCount !== 0 && <p className="font-mono">{'(' + selectionCount + ')'}</p>}
