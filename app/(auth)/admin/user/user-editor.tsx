@@ -5,7 +5,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { SubmitButton } from '@/components/submit-button';
-import { register, RegisterActionState } from '../../actions';
+import { registerAction, RegisterActionState } from '../../actions';
 import { User } from '@/lib/db/schema';
 import { UserForm } from '@/components/user-form';
 
@@ -19,7 +19,7 @@ export default function UserEditor({ user }: { user: User }) {
     const [isSuccessful, setIsSuccessful] = useState(false);
 
     const [state, formAction] = useActionState<RegisterActionState, FormData>(
-        register,
+        registerAction,
         {
             status: 'idle',
         },
