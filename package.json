@@ -109,6 +109,7 @@
     "react-virtualized": "^9.22.5",
     "react-window": "^1.8.10",
     "remark-gfm": "^4.0.0",
+    "remove-markdown": "^0.6.0",
     "server-only": "^0.0.1",
     "sonner": "^1.5.0",
     "swr": "^2.2.5",

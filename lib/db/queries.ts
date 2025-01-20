@@ -22,6 +22,7 @@ import { cache } from 'react';
 import { auth } from '@/app/(auth)/auth';
 import { UserRole } from '@/types';
 import { generateUUID } from '../utils';
+import { SearchResult } from '@/components/app-sidebar';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -157,6 +158,10 @@ export async function saveChat({
       createdAt: new Date(),
       userId,
       title,
+    })
+    .onConflictDoUpdate({
+      target: chat.id,
+      set: { title },
     });
   } catch (error) {
     console.error('Failed to save chat in database');
@@ -404,20 +409,28 @@ export async function getVotesByChatId({ id }: { id: string }) {
   }
 }
 
-export async function searchHistory({ id, query }: { id: string, query: string }) {
+export async function searchHistory({ userId, query }: { userId: string, query: string }) {
   try {
+    // Split the query into words and join them with the '&' operator
+    const tsQueryString = query
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .join(' & ');
+
     // Fetch all relevant messages and their associated chats
     const results = await db
       .select({
         chat: chat,
         message: message,
+        highlight: sql<unknown>`ts_headline(${message.content}, to_tsquery(${tsQueryString}), 'MaxWords=20, MinWords=10, StartSel=⦗, StopSel=⦗')`,
       })
       .from(message)
       .leftJoin(chat, eq(message.chatId, chat.id))
       .where(
         and(
-          eq(chat.userId, id),
-          sql`to_tsvector('english', ${message.content}) @@ to_tsquery('english', ${query})`
+          eq(chat.userId, userId),
+          sql`to_tsvector(${message.content}) @@ to_tsquery(${tsQueryString})`
         )
       )
       .groupBy(chat.id, message.id) // Group by all selected chat fields
@@ -437,10 +450,13 @@ export async function searchHistory({ id, query }: { id: string, query: string }
       }
 
       // Push the message content into the messages array
-      acc[chatId].messages.push(result.message as Message); // Use type assertion if needed
+      acc[chatId].messages.push({ ...result.message, highlight: result.highlight } as Message & { highlight: string }); // Use type assertion if needed
 
       return acc;
-    }, {} as Record<string, { chat: Chat; messages: Message[] }>);
+    }, {} as Record<string, { chat: Chat; messages: (Message & { highlight: unknown })[] }>);
+
+
+    console.log("Returned searches: ", Object.values(groupedChats))
 
     // Convert the grouped object back into an array
     return Object.values(groupedChats);
@@ -518,10 +534,10 @@ export async function updateShare({
 }) {
   try {
     // Update the user in the database
-    return await db
+    await db
       .update(share)
       .set(updatedShare)
-      .where(eq(share.id, id));
+      .where(eq(share.id, id))
   } catch (error) {
     console.error('Failed to update share');
     throw error;

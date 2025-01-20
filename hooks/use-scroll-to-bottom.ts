@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
+export function useScrollToBottom<T extends HTMLElement>(): [
   RefObject<T>,
   RefObject<T>,
 ] {
@@ -13,17 +13,7 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
 
     if (container && end) {
       const observer = new MutationObserver(() => {
-        // Check if the user is at the bottom
-        const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 10;
-
-        if (isLoading && isAtBottom) {
-          end.scrollIntoView({ behavior: 'smooth', block: 'end' });
-        }
-
-        // Always scroll to bottom if not loading
-        if (isLoading) {
-         end.scrollIntoView({ behavior: 'smooth', block: 'end' });
-        }
+        end.scrollIntoView({ behavior: 'instant', block: 'end' });
       });
 
       observer.observe(container, {
@@ -33,12 +23,9 @@ export function useScrollToBottom<T extends HTMLElement>(isLoading: boolean): [
         characterData: true,
       });
 
-      // Initial scroll to bottom
-      end.scrollIntoView({ behavior: 'smooth', block: 'end' });
-
       return () => observer.disconnect();
     }
-  }, [isLoading]);
+  }, []);
 
   return [containerRef, endRef];
 }

@@ -65,7 +65,7 @@ export function Chat({
     }
   );
 
-  const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(isLoading);
+  const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>();
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
@@ -73,6 +73,7 @@ export function Chat({
   const usage = getValueFromMessageData(messages[messages.length - 1]?.data || streamingData && streamingData[0], 'usage') as LanguageModelUsage
 
   setMessages(mapStreamingDataToMessages(streamingData, messages))
+
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">
@@ -109,11 +110,9 @@ export function Chat({
             <ThinkingMessage />
           )}
 
-        {/* Last message is from user? Also a sort of error?? 
-        {(error || (messages.length > 0 && messages[messages.length - 1].role === 'user' && !isLoading)) && (
+        {error && (
           <ErrorMessage error={error} retry={reload} />
         )}
-        */}
 
         <div
           ref={messagesEndRef}

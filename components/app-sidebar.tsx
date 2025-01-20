@@ -21,7 +21,7 @@ import { BetterTooltip } from '@/components/ui/tooltip';
 import Link from 'next/link';
 import { PenBox, Search, X } from 'lucide-react';
 import { Chat, Message } from '@/lib/db/schema';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 import useSWR, { mutate } from 'swr';
 import { fetcher } from '@/lib/utils';
@@ -29,14 +29,17 @@ import { Input } from './ui/input';
 import { revalidatePath } from 'next/cache';
 
 export type SearchResult = {
-  messages: Message[];
   chat: Chat;
+  messages: (Message & {
+    highlight: string;
+  })[]
 };
 
 export function AppSidebar({ user }: { user: User | undefined }) {
   const { setOpenMobile } = useSidebar();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const [debouncedQuery] = useDebounce(searchQuery, 250); // Debounce for 300ms
 
   // Use SWR to fetch search results based on the debounced query
@@ -46,6 +49,18 @@ export function AppSidebar({ user }: { user: User | undefined }) {
   );
 
   const searchResults = data || (searchQuery ? [] : undefined)
+
+  useEffect(() => {
+    if (searchQuery) {
+      setIsTyping(true)
+      const timer = setTimeout(() => {
+        setIsTyping(false);
+      }, 250);
+      return () => clearTimeout(timer);
+    } else {
+      setIsTyping(false);
+    }
+  }, [searchQuery]);
 
   return (
     <Sidebar className="group-data-[side=left]:border-r-0">
@@ -88,7 +103,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
         {searchQuery && <Button onClick={() => setSearchQuery('')} variant={'ghost'} size={'icon'} className="absolute right-3 scale-75"><X /></Button>}
       </div>
 
-      {isLoading ?
+      {isLoading || isTyping ?
         <div className='flex flex-grow pt-4'>
           <div className='absolute -translate-x-1/2 left-1/2'>
             <div className='animate-spin'>

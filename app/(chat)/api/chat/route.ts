@@ -184,9 +184,10 @@ export async function POST(request: Request) {
 
     const chat = await getChatById({ id });
 
-    if (!chat) {
+    // First time or every 3 system messages
+    if (!chat || (messages.length + 1) % 6 === 0) {
       const title = await generateTitleFromUserMessage({ message: userMessage });
-      await saveChat({ id, userId: session.user.id, title });
+      await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
 
     // Do not save last user message if it is a retry (otherwise 2 user messages in a row),

@@ -244,7 +244,7 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
     >
       <div
         className={cx(
-          'flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-3xl',
+          'flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl max-w-xl group-data-[role=user]/message:py-2 rounded-3xl',
           {
             'group-data-[role=user]/message:bg-muted': true,
           },

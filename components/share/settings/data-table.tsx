@@ -87,71 +87,63 @@ export function DataTable<TData extends ShareChat, TValue>({
                     ))}
                 </TableHeader>
                 <TableBody>
-                    {table.getRowModel().rows?.length ? (
-                        table.getRowModel().rows.map((row) => (
-                            row && <TableRow
-                                key={row.original.share.id}
-                                data-state={row.getIsSelected() && "selected"}
-                            >
-                                {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id}>
-                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                    </TableCell>
-                                ))}
-                                <TableCell>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" className="h-8 w-8 p-0">
-                                                <span className="sr-only">Open menu</span>
-                                                <MoreHorizontal className="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem
-                                                className="cursor-pointer"
-                                                onClick={async () => {
-                                                    const shareUrl = getShareUrl(row.original.share.id)
-                                                    await copyToClipboard(shareUrl);
-                                                    toast.success('Share link copied');
-                                                }}
-                                            >
-                                                <Copy />
-                                                Copy share link
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem asChild className="cursor-pointer">
-                                                <Link href={getChatUrl(row.original.chat.id)} target="_blank">
-                                                    <ExternalLink />
-                                                    Open chat
-                                                </Link>
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem asChild className="cursor-pointer">
-                                                <Link href={getChatUrl(row.original.chat.id) + '#share'} target="_blank">
-                                                    <ExternalLink />
-                                                    Update link
-                                                </Link>
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem
-                                                className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
-                                                onSelect={() => onDelete([row.original.share.id])}
-                                            >
-                                                <TrashIcon />
-                                                <span>Delete</span>
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                    {table.getRowModel().rows.map((row) => (
+                        row && <TableRow
+                            key={row.original.share.id}
+                            data-state={row.getIsSelected() && "selected"}
+                        >
+                            {row.getVisibleCells().map((cell) => (
+                                <TableCell key={cell.id}>
+                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                 </TableCell>
-                            </TableRow>
-                        ))
-                    ) : (
-                        <TableRow>
-                            <TableCell colSpan={columns.length} className="!bg-background text-center items-center justify-center flex flex-row gap-3 w-full">
-                                <Info />
-                                No chats shared yet
+                            ))}
+                            <TableCell>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" className="h-8 w-8 p-0">
+                                            <span className="sr-only">Open menu</span>
+                                            <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem
+                                            className="cursor-pointer"
+                                            onClick={async () => {
+                                                const shareUrl = getShareUrl(row.original.share.id)
+                                                await copyToClipboard(shareUrl);
+                                                toast.success('Share link copied');
+                                            }}
+                                        >
+                                            <Copy />
+                                            Copy share link
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem asChild className="cursor-pointer">
+                                            <Link href={getChatUrl(row.original.chat.id)} target="_blank">
+                                                <ExternalLink />
+                                                Open chat
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem asChild className="cursor-pointer">
+                                            <Link href={getChatUrl(row.original.chat.id) + '#share'} target="_blank">
+                                                <ExternalLink />
+                                                Update link
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                            className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
+                                            onSelect={() => onDelete([row.original.share.id])}
+                                        >
+                                            <TrashIcon />
+                                            <span>Delete</span>
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </TableCell>
                         </TableRow>
-                    )}
+                    ))
+                    }
                 </TableBody>
             </Table>
         </div>

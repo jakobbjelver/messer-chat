@@ -7,14 +7,14 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { Check, Copy, CopyCheck, Link, LoaderIcon, RefreshCcw, RotateCcw, RotateCw, ShareIcon, Trash } from "lucide-react";
+import { AlertCircle, Check, Copy, CopyCheck, Link, LoaderIcon, RefreshCcw, RotateCcw, RotateCw, ShareIcon, Trash } from "lucide-react";
 import { Button } from "../ui/button";
 import { useDialog } from "@/hooks/use-dialog";
 import { BetterTooltip } from "../ui/tooltip";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { Input } from "../ui/input";
 import { Share } from "@/lib/db/schema";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { toast } from "sonner";
 import { useCopyToClipboard, useIsClient } from "usehooks-ts";
 import { LoadingButton } from "../ui/loading-button";
@@ -23,6 +23,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { createShareAction, deleteSharesAction, getShareByChatIdAction, updateShareAction } from "@/app/(share)/actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { getShareUrl } from "@/lib/utils";
+import { ShareChat } from "./settings/columns";
 
 export function ShareDialog({
     chatId,
@@ -32,12 +33,11 @@ export function ShareDialog({
 
     const { open, toggleDialog } = useDialog('share')
 
+    const { mutate: globalMutate } = useSWRConfig()
+
     const { data: share, error, isLoading: isInitializing, mutate } = useSWR<Share | null>(
         chatId,
-        getShareByChatIdAction,
-        {
-            revalidateOnFocus: false
-        }
+        getShareByChatIdAction
     );
 
     const [_, copyToClipboard] = useCopyToClipboard();
@@ -75,7 +75,11 @@ export function ShareDialog({
         try {
             const newShare = await createShare(chatId);
             if (newShare) {
-                mutate(newShare, { optimisticData: newShare, revalidate: false });
+                mutate(newShare, {
+                    optimisticData: () => newShare,
+                    revalidate: true,
+                });
+                globalMutate('allShares');
                 toast.success("Share link created");
 
             }
@@ -104,7 +108,11 @@ export function ShareDialog({
         resetDeleteShareError();
         try {
             await deleteShares([share.id]);
-            mutate(null, { optimisticData: null, revalidate: false });
+            mutate(null, {
+                optimisticData: () => null,
+                revalidate: true,
+            });
+            globalMutate('allShares');
             toast.success("Share link deleted");
         } catch (error) {
             console.error("Failed to delete share:", error);
@@ -113,15 +121,18 @@ export function ShareDialog({
     };
 
     const handleUpdateShare = async () => {
-        if (!chatId) return;
+        if (!share?.id) return;
+        
         resetCreateShareError();
         try {
-            const updatedShare = await updateShare(chatId);
-            if (share && updatedShare) {
-                mutate({ ...share, ...updatedShare }, { optimisticData: { ...share, ...updatedShare }, revalidate: false });
-                toast.success("Share link updated");
+            const updatedShare = await updateShare(share.id);
 
+            if(share && updatedShare) {
+                mutate({ ...share, ...updatedShare }, { optimisticData: { ...share, ...updatedShare }, revalidate: false });
+                globalMutate('allShares');
+                toast.success("Share link updated");
             }
+
         } catch (error) {
             console.error("Failed to update share:", error);
             toast.error("Failed to update share link")
@@ -173,9 +184,14 @@ export function ShareDialog({
                                     Create
                                 </LoadingButton>}
                         </>
-                        : <span className="animate-spin absolute left-1/2 top-8">
-                            <LoaderIcon size={18} />
-                        </span>}
+                        : error ?
+                            <span className="flex flex-col items-center justify-center gap-2">
+                                <AlertCircle className="text-red-600" />
+                                <p className="font-semibold">An error occured</p>
+                                <p>Something went wrong</p>
+                            </span> : <span className="animate-spin absolute left-1/2 top-8">
+                                <LoaderIcon size={18} />
+                            </span>}
                 </div>
                 {isCreated && <div className="flex flex-row w-full items-center justify-end gap-3">
                     <LoadingButton onClick={handleUpdateShare} loading={isUpdating} variant={'outline'}>

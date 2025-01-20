@@ -32,14 +32,14 @@ import { useDropzone } from 'react-dropzone';
 
 const suggestedActions = [
   {
-    title: 'Search for the latest news',
-    label: 'in Artificial Intelligence',
-    action: 'Search and summarize the latest news in Artificial Intelligence',
+    title: 'Search for and brief me',
+    label: 'about the latest news',
+    action: 'Search and summarize the latest news',
   },
   {
-    title: 'Read the docs',
-    label: 'from the Next.JS guide',
-    action: 'Read the provided documents of Next.JS',
+    title: 'Read and summarize',
+    label: 'the provided documents',
+    action: 'Read and summarize the provided documents',
   },
 ];
 
@@ -324,8 +324,8 @@ export function MultimodalInput({
         value={input}
         onChange={handleInput}
         className={cx(
-          'px-4 pt-4 pb-10 z-[1] min-h-[90px] max-h-[calc(80dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
-          `rounded-xl border-2 border-transparent ${isDragActive ? 'bg-muted/60 border-ring border-dashed' : ''}`,
+          'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(80dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
+          `rounded-xl ring-1 ring-zinc-600 ${isDragActive ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
           className,
         )}
         rows={1}

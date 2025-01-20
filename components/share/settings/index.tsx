@@ -1,5 +1,5 @@
 "use client";
-import { ChevronRight, Info } from "lucide-react";
+import { AlertCircle, ChevronRight, Info } from "lucide-react";
 import { DataTable } from "./data-table";
 import { columns, ShareChat } from "./columns";
 import { useState } from "react";
@@ -13,51 +13,73 @@ import {
 import { LoaderIcon, Trash } from "lucide-react";
 import { useDialog } from "@/hooks/use-dialog";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { deleteSharesAction, getSharesAndChatsForUserAction } from "@/app/(share)/actions";
 import { BetterTooltip } from "@/components/ui/tooltip";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { Button } from "@/components/ui/button";
 import { useServerAction } from "@/hooks/use-server-action";
 import { toast } from "sonner";
+import { Share } from "@/lib/db/schema";
 
 export const SharedChatsSettings = () => {
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
-    const { data: shareChats, error, isLoading: isInitializing, mutate } = useSWR<ShareChat[] | undefined>('/api/shared', getSharesAndChatsForUserAction);
+    const { mutate: globalMutate } = useSWRConfig()
 
-    const { toggleDialog, open } = useDialog('settings-shared')
+    const { data: shareChats,
+        error,
+        isLoading: isInitializing,
+        mutate }
+        = useSWR<ShareChat[] | undefined>('allShares', getSharesAndChatsForUserAction);
+
+    const { toggleDialog, open } = useDialog('manage-shared-chats')
 
     const isEmpty = !(shareChats && shareChats.length !== 0)
 
     const selectionCount = Object.keys(rowSelection).length
 
-        const {
-            execute: deleteShares,
-            pending: isDeleting,
-            error: deleteShareError,
-            resetError: resetDeleteShareError,
-        } = useServerAction(deleteSharesAction);
+    const {
+        execute: deleteShares,
+        pending: isDeleting,
+        error: deleteShareError,
+        resetError: resetDeleteShareError,
+    } = useServerAction(deleteSharesAction);
 
-        const handleDelete = async (shareIds?: string[]) => {
-            const idsToDelete = shareIds || Object.keys(rowSelection).filter(key => rowSelection[key]);
+    const handleDelete = async (shareIds?: string[]) => {
+        const idsToDelete = shareIds || Object.keys(rowSelection).filter(key => rowSelection[key]);
 
-            if (idsToDelete.length === 0) return;    
-    
-            resetDeleteShareError();
+        if (idsToDelete.length === 0) return;
 
-            const subject = idsToDelete.length > 1 ? 'links' : 'link'
-    
-            try {
-                await deleteShares(idsToDelete);
-                mutate();
-                toast.success(`Shared ${subject} deleted`);
-            } catch (error) {
-                console.error("Failed to delete share:", error);
-                toast.error(`Failed to delete shared ${subject}`)
-            }
-        };
+        resetDeleteShareError();
+
+        const subject = idsToDelete.length > 1 ? 'links' : 'link'
+
+        const chatIds = shareChats?.filter(sharedChat => idsToDelete?.includes(sharedChat.share.id)).map(sharedChat => sharedChat.chat.id)
+
+        try {
+            await deleteShares(idsToDelete);
+            mutate( (prevShareChats) => {
+                if(!prevShareChats) return []
+                return prevShareChats.filter(sharedChat => !idsToDelete.includes(sharedChat.share.id))
+            }, {
+                optimisticData: (prevShareChats) => {
+                    if(!prevShareChats) return []
+                    return prevShareChats.filter(sharedChat => !idsToDelete.includes(sharedChat.share.id))
+                },
+                revalidate: true,
+            });
+
+            chatIds?.forEach((chatId) => {
+                globalMutate(`${chatId}`);
+            })
+            toast.success(`Shared ${subject} deleted`);
+        } catch (error) {
+            console.error("Failed to delete share:", error);
+            toast.error(`Failed to delete shared ${subject}`)
+        }
+    };
 
     return (
         <Dialog onOpenChange={toggleDialog} open={open}>
@@ -77,24 +99,37 @@ export const SharedChatsSettings = () => {
                             Any new messages from you will stay private.
                         </DialogDescription>}
                     </>}
-                <div className="relative">
+                <div className="relative min-h-44">
                     <div className='absolute h-6 bg-gradient-to-b top-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
-                    {!isInitializing ?
-                        <DataTable
-                            columns={columns}
-                            setRowSelection={setRowSelection}
-                            rowSelection={rowSelection}
-                            onDelete={handleDelete}
-                            data={shareChats || []} />
-                        : <span className="animate-spin absolute left-1/2 top-8">
+                    {isInitializing ?
+                        <span className="animate-spin absolute left-1/2 top-1/3">
                             <LoaderIcon size={18} />
-                        </span>}
+                        </span>
+                        : error ?
+                            <>
+                                <span className="bg-background text-center items-center justify-center flex flex-row gap-3 absolute top-1/3 left-1/2 -translate-x-1/2">
+                                    <AlertCircle className="text-red-600" />
+                                    Something went wrong
+                                </span>
+                            </>
+                            : isEmpty ?
+                                <span className="bg-background text-center items-center justify-center flex flex-row gap-3 absolute top-1/3 left-1/2 -translate-x-1/2">
+                                    <Info />
+                                    No chats shared yet
+                                </span>
+                                :
+                                <DataTable
+                                    columns={columns}
+                                    setRowSelection={setRowSelection}
+                                    rowSelection={rowSelection}
+                                    onDelete={handleDelete}
+                                    data={shareChats || []} />}
                     <div className='absolute h-6 bg-gradient-to-t bottom-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
                 </div>
                 {!isEmpty && <div className="flex flex-row w-full items-center justify-end gap-3">
                     <LoadingButton onClick={() => handleDelete()} disabled={!selectionCount || isDeleting} loading={isDeleting} variant={'destructive'}>
                         <Trash />
-                        Delete 
+                        Delete
                         {selectionCount !== 0 && <p className="font-mono">{'(' + selectionCount + ')'}</p>}
                     </LoadingButton>
                 </div>}

@@ -320,46 +320,49 @@ export function mapStreamingDataToMessages(streamingData: JSONValue[] | undefine
 
   if (!streamingData) return messages
 
-  const reversedStreamingData = [...streamingData];
+  const reversedStreamingData = [...streamingData].toReversed();
+  const reversedAssistantMessages = [...messages].toReversed();
 
   // Create a new array to hold the updated messages
-  const updatedMessages = messages.toReversed().map((message) => {
+  const updatedAssistantMessages = reversedAssistantMessages.map((message, index) => {
     // If the message is from the assistant, map the last streaming data
-    if (message.role === 'assistant') {
-      if (reversedStreamingData.length > 0) {
+      if (reversedStreamingData.length > 0 && !message.data) {
         // Assign the last streaming data to message.data
-        message.data = reversedStreamingData.pop(); // Get the last element and remove it from the array
+        message.data = reversedStreamingData[index]; // Get the last element and remove it from the array
       }
-    }
+    
     // If the message is from the user, do not modify message.data
     return message;
   });
 
-  return updatedMessages.reverse();
+  const updatedMessages = messages.map((message) => (
+    updatedAssistantMessages.find(am => am.id == message.id)
+  ))
+  .filter(message => !!message)
+
+  return updatedMessages;
 }
 
-export function findMessageTextContentInSearchResult(searchResults: SearchResult[], chatId: string): string {
-  const result = searchResults.find(result => result.chat.id === chatId);
+export function convertHighlightToString(highlight: unknown): string {
 
   // Check if result exists
-  if (result) {
-    const message = result.messages[result.messages.length - 1]; // Get the last message
+  if (!highlight) return ''
 
-    // Check if message.content is a string
-    if (typeof message.content === 'string') {
-      return message.content; // Return the string directly
-    }
+  // Check if highlight is a string
+  if (typeof highlight === 'string') {
+    return highlight; // Return the string directly
+  }
 
-    // Check if message.content is an array
-    if (Array.isArray(message.content) && message.content.length > 0) {
-      const content = message.content[0]; // Get the first element of the array
-      if (typeof content === 'object' && content !== null && 'text' in content) {
-        return (content as { text: string }).text || ''; // Return text or empty string if text is undefined
-      }
+  // Check if highlight is an array (Assistant or Tool message)
+  if (Array.isArray(highlight)) {
+    const h = highlight[0]
+    if (typeof h === 'object' && h !== null && 'text' in h) {
+      return (h as { text: string }).text || ''; // Return text or empty string if text is undefined
     }
   }
 
-  return ''; // Return empty string if no result or content is not valid
+  return ''
+
 }
 
 export function getShareUrl(shareId: string) {

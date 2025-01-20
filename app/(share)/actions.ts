@@ -18,7 +18,10 @@ export async function getChatByShareIdAction(shareId: string) {
     }
 }
 
-export async function getShareByChatIdAction(chatId: string) {
+export async function getShareByChatIdAction(chatId?: string | undefined) {
+
+    if(!chatId) return null
+
     try {
 
         return await getShareByChatId(chatId)
@@ -85,8 +88,7 @@ export async function updateShareAction(shareId: string) {
         const updatedShare = {
             updatedAt: new Date(),
         } as Partial<Share>;
-        await updateShare({ id: shareId, updatedShare });
-
+        await updateShare({ id: shareId, updatedShare })
         return updatedShare
     } catch (error) {
         console.error("Error in deleteShare:", error);

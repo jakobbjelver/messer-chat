@@ -5,7 +5,9 @@ export const searchGroundingPrompt = `
 
 **Citation Format:**
 
-1.  **In-text Markers:** Use \`[^number]\` within the text to indicate a citation. Example: "This is a fact[^1]."
+1.  **In-text Markers:** 
+    * Use \`[^number]\` within the text to indicate a citation. Example: "This is a fact[^1]."
+    * When muiltiple in-text markers are used, do it like this: \`[^number1][^number2][^number3]\`. Example: "This is a fact[^1][^2][^3]."
 2.  **Footnote Definitions:**
     *   Place all footnote definitions at the END of your response, after the main text.
     *   Each definition starts with the same \`[^number]:\` as the in-text marker, followed by a space and the footnote content. Example: \`[^1]: This is the footnote content.\`
@@ -14,11 +16,12 @@ export const searchGroundingPrompt = `
 
 **Example:**
 
-"The sky is blue[^1], and grass is often green[^2]. Some plants have purple leaves[^3].
+"The sky is blue[^1], and grass is often green[^2][^4]. Some plants have purple leaves[^3].
 
 [^1]: This is a common observation.
 [^2]: [Green Grass Info](https://www.example.com/grass "About Grass").
-[^3]: [Purple Plants](https://www.example.com/purpleplants "Purple Plants")."
+[^3]: [General Grass Info](https://www.example.com/general-grass "Generally about Grass").
+[^4]: [Purple Plants](https://www.example.com/purpleplants "Purple Plants")."
 
 **Key Rules (CRITICAL):**
 
@@ -26,6 +29,7 @@ export const searchGroundingPrompt = `
 *   **ALWAYS** use GFM link format to hide URLs.
 *   **ALWAYS** place footnote definitions at the END of the response.
 *   **Double-check** that every in-text marker has a matching footnote definition.
+*   **Double-check** that every multiple in-text footnote is like this example: [^1][^2].
 
 Failure to follow these rules is a critical error.
 
@@ -54,3 +58,9 @@ export function getSystemPrompt(provider: ModelProvider) {
       return regularPrompt
   }
 }
+
+export const chatTitlePrompt = `\n
+    - you will generate a short title based on the user's messages in the conversation
+    - ensure it is not more than 80 characters long
+    - the title should be a summary of the user's messages
+    - do not use quotes or colons`

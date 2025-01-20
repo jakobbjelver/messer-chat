@@ -7,8 +7,7 @@ import type { User } from 'next-auth';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import useSWRInfinite from 'swr/infinite'
-import { debounce } from 'lodash'; // Import debounce from lodash
-
+import removeMd from 'remove-markdown';
 import { LoaderIcon, MoreHorizontalIcon, TrashIcon } from '@/components/icons';
 import {
   AlertDialog,
@@ -37,8 +36,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import type { Chat } from '@/lib/db/schema';
-import { fetcher, findMessageTextContentInSearchResult, getKey, PAGINATION } from '@/lib/utils';
-import { Check, Ellipsis, PenBox, Pin, PinOff, X } from 'lucide-react';
+import { fetcher, getChatUrl, getKey, getShareUrl, PAGINATION } from '@/lib/utils';
+import { Check, Ellipsis, PenBox, Pin, PinOff, ShareIcon, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { SearchResult } from './app-sidebar';
@@ -46,6 +45,7 @@ import { Badge } from './ui/badge';
 import { BetterTooltip } from './ui/tooltip';
 import { useOnClickOutside } from 'usehooks-ts'
 import useSWR from 'swr';
+import { Markdown } from './markdown';
 
 type GroupedChats = {
   today: Chat[];
@@ -55,38 +55,54 @@ type GroupedChats = {
   older: Chat[];
 };
 
-const SearchPreview = ({ text, query, matchCount }: { text: string, query: string, matchCount: number }) => {
+const SearchPreview = ({ chatId, searchResults }: { chatId: string, searchResults: SearchResult[] | null }) => {
 
-  // Find the index of the query in the text
-  const index = text.toLowerCase().indexOf(query.toLowerCase());
+  if (!searchResults) return null
 
-  // If the query is not found, return the entire text
-  if (index === -1 || !query) {
-    return (
-      <div className='flex flex-row items-center justify-between w-full overflow-hidden bg-card/30 px-3 py-2 rounded-md gap-2'>
-        <span className='text-xs font-normal truncate'>{text.substring(0, 40) || '—'}</span>
-        <Badge variant={'outline'} className='font-mono'>{matchCount}</Badge>
-      </div>
-    );
+  const messages = searchResults.find(result => result.chat.id === chatId)?.messages
+
+  const { content: fullText, highlight } = messages?.at(0) || {}
+
+  if (!highlight) {
+    if (typeof fullText == 'string') {
+      return (
+        <div className='flex flex-row items-center justify-between w-full overflow-hidden bg-card/30 px-3 py-2 rounded-md gap-2'>
+          <span className='text-xs font-normal truncate'>{fullText.substring(0, 40) || '—'}</span>
+          <Badge variant={'outline'} className='font-mono'>{messages?.length}</Badge>
+        </div>
+      )
+    } else {
+      return null
+    }
   }
 
-  // Calculate the start and end indices for the preview
-  const start = Math.max(0, index - 15); // 15 characters before the query
-  const end = Math.min(text.length, index + query.length + 15); // 15 characters after the query
+  console.log("highlight", highlight)
 
-  // Get the substring for the preview
-  const preview = "..." + text.substring(start, end) + " ...";
+
+  const plainText = removeMd(highlight); // GFM supported
+
+  function escapeRegExp(string: string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
+  }
+
+  console.log("plainText", plainText)
+
+  const delimiter = '⦗'
+
+  const regex = new RegExp(escapeRegExp(delimiter) + "(.*?)" + escapeRegExp(delimiter), "g");
 
   // Highlight the query in the preview
-  const highlightedPreview = preview.replace(
-    new RegExp(`(${query})`, 'gi'), // Case insensitive match
+  let highlightedPreview = plainText.replace(
+    regex, // Case insensitive match
     '<strong>$1</strong>' // Wrap the query in <strong> tags
   );
 
+  highlightedPreview = '...' + highlightedPreview + '...'
+
   return (
-    <div className='flex flex-row items-center justify-between w-full bg-card/30 px-3 py-2 rounded-md gap-2'>
+    <div className='flex flex-row items-center justify-between w-full bg-card/30 px-3 py-2 rounded-md gap-2 text-xs'>
       <span className='text-xs font-normal' dangerouslySetInnerHTML={{ __html: highlightedPreview }} />
-      <Badge variant={'outline'} className='font-mono'>{matchCount}</Badge>
+      <Badge variant={'outline'} className='font-mono'>{messages?.length}</Badge>
     </div>
   );
 };
@@ -149,7 +165,7 @@ const ChatItem = ({
               className={`data-[state=open]:bg-sidebar-accent ${isActive ? 'hover:bg-sidebar' : ''} bg-backgrounddata-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5`}
               showOnHover={!isActive}
             >
-              <Ellipsis size={22}/>
+              <Ellipsis size={22} />
               <span className="sr-only">More</span>
             </SidebarMenuAction>
           </DropdownMenuTrigger>
@@ -235,9 +251,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
 
   // Scroll detection to load more chats
   // Can't be loading or in "search mode"
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {    
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
-    if (!isValidating && (scrollHeight - scrollTop <= clientHeight + 50)) {
+    if (!isValidating && !searchChats?.length && (scrollHeight - scrollTop <= clientHeight + 25)) {
       setSize(size + 1); // Load more chats
     }
   };
@@ -448,10 +464,10 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                     <>
                       <div className='bg-gradient-to-b from-sidebar h-8 -mt-10 sticky top-0 left-0 z-10' />
 
-                      {pinnedChats.length > 0 && (
+                      {pinnedChats.length > 0 && !searchChats?.length && (
                         <>
                           <div className="px-2 py-1 text-xs text-sidebar-foreground/50 mt-4 inline-flex items-center gap-0.5">
-                          <Pin size={12}/>
+                            <Pin size={12} />
                             Pinned
                           </div>
                           {pinnedChats.map((chat) => (
@@ -467,10 +483,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               setOpenMobile={setOpenMobile}
                               onPin={togglePin}
                               searchPreview={
-                                searchResults && <SearchPreview
-                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
-                                  query={searchQuery}
-                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                <SearchPreview
+                                  chatId={chat.id}
+                                  searchResults={searchResults}
                                 />
                               }
                             />
@@ -496,10 +511,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               setOpenMobile={setOpenMobile}
                               onPin={togglePin}
                               searchPreview={
-                                searchResults && <SearchPreview
-                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
-                                  query={searchQuery}
-                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                <SearchPreview
+                                  chatId={chat.id}
+                                  searchResults={searchResults}
                                 />
                               }
                             />
@@ -524,10 +538,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
-                                searchResults && <SearchPreview
-                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
-                                  query={searchQuery}
-                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                <SearchPreview
+                                  chatId={chat.id}
+                                  searchResults={searchResults}
                                 />
                               }
                             />
@@ -553,10 +566,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
-                                searchResults && <SearchPreview
-                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
-                                  query={searchQuery}
-                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                <SearchPreview
+                                  chatId={chat.id}
+                                  searchResults={searchResults}
                                 />
                               }
                             />
@@ -582,10 +594,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
-                                searchResults && <SearchPreview
-                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
-                                  query={searchQuery}
-                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
+                                <SearchPreview
+                                  chatId={chat.id}
+                                  searchResults={searchResults}
                                 />
                               }
                             />
@@ -611,11 +622,9 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                               onPin={togglePin}
                               setOpenMobile={setOpenMobile}
                               searchPreview={
-                                searchResults && <SearchPreview
-                                  text={findMessageTextContentInSearchResult(searchResults, chat.id)}
-                                  query={searchQuery}
-                                  matchCount={searchResults.find(result => result.chat.id === chat.id)?.messages.length || 0}
-
+                                <SearchPreview
+                                  chatId={chat.id}
+                                  searchResults={searchResults}
                                 />
                               }
                             />
