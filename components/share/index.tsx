@@ -28,7 +28,7 @@ export function Share({
 
     const messages = convertToUIMessages(dataMessages)
 
-    const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(false);
+    const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>();
 
     // Chat is always loaded from db, no need for StreamingData
     const usage = getValueFromMessageData(messages[messages.length - 1]?.data, 'usage') as LanguageModelUsage
