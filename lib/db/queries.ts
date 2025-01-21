@@ -153,7 +153,7 @@ export async function saveChat({
   title: string;
 }) {
   try {
-    return await db.insert(chat).values({
+    await db.insert(chat).values({
       id,
       createdAt: new Date(),
       userId,

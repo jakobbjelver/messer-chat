@@ -1,13 +1,7 @@
 import {
-  ChatRequestOptions,
-  LanguageModel,
-  LanguageModelResponseMetadata,
   type Message,
-  StreamData,
-  StreamTextResult,
   convertToCoreMessages,
   createDataStreamResponse,
-  streamObject,
   streamText,
   tool,
 } from 'ai';
@@ -43,6 +37,8 @@ import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
 import _ from 'lodash'
 import { Chat } from '@/lib/db/schema';
+import { formatDuration, interval, intervalToDuration } from 'date-fns';
+
 export const maxDuration = 60;
 
 type AllowedTools =
@@ -136,6 +132,12 @@ const browse = tool({
 
 export async function POST(request: Request) {
 
+  console.time('POST request')
+
+  console.time("Request processing");
+
+  const startTime = new Date()
+
   const {
     id,
     messages,
@@ -182,11 +184,17 @@ export async function POST(request: Request) {
       return new Response('No user message found', { status: 400 });
     }
 
-    const chat = await getChatById({ id });
+    console.timeEnd("Request processing");
+
+    console.time("Database operations");
+
+    const chat = await getChatById({ id }); // Needed for checking if first message/new chat below?
 
     // First time or every 3 system messages
     if (!chat || (messages.length + 1) % 6 === 0) {
+      console.time("Chat title generation");
       const title = await generateTitleFromUserMessage({ message: userMessage });
+      console.timeEnd("Chat title generation");
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
 
@@ -206,8 +214,12 @@ export async function POST(request: Request) {
       ],
     });
 
+    console.timeEnd("Database operations");
+
+    console.time("Stream processing");
+
     // immediately start streaming (solves RAG issues with status, etc.)
-    return createDataStreamResponse({
+    const streamResponse = createDataStreamResponse({
       execute: async dataStream => {
 
         const result = streamText({
@@ -249,10 +261,11 @@ export async function POST(request: Request) {
                     const searchGroundingValue = getValueFromProviderMetadata('groundingMetadata', experimental_providerMetadata)
                     const knowledgeBaseValue = getKnowledgeBaseNamesFromRequestBody(request.body || '')
 
+                    const endTime = new Date()
+                    const intervalTime = interval(startTime, endTime)
+                    const duration = intervalToDuration(intervalTime)
+
                     const extraData = {
-                      messageId: {
-                        value: messageId
-                      },
                       usage,
                       model: {
                         value: model.label
@@ -263,6 +276,9 @@ export async function POST(request: Request) {
                       searchGrounding: {
                         value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : undefined
                       },
+                      timeToRespond: {
+                        value: formatDuration(duration)
+                      }
                     }
 
                     // Append directly to stream (for UI)
@@ -309,10 +325,16 @@ export async function POST(request: Request) {
       },
     });
 
+    console.timeEnd("Stream processing");
+
+    return streamResponse
+
   } catch (error) {
 
     console.error("Failed generating response: ", error)
     return new Response('Failed to generate response', { status: 500 });
+  } finally {
+    console.timeEnd("POST request");
   }
 }
 

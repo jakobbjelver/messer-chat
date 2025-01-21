@@ -15,7 +15,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, Brain, BrainCircuit, BrainCircuitIcon, Clock, ClockIcon, LibraryBig, LibraryBigIcon, RotateCcw, SearchIcon } from 'lucide-react';
+import { AlertCircle, Brain, BrainCircuit, BrainCircuitIcon, Clock, ClockIcon, LibraryBig, LibraryBigIcon, RotateCcw, SearchIcon, TimerIcon } from 'lucide-react';
 import _ from 'lodash';
 
 import {
@@ -51,15 +51,12 @@ export const PreviewMessage = ({
   const date = message.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
   const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
   const searchGrounding = getValueFromMessageData(message.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
+  const timeToRespond = getValueFromMessageData(message.data, 'timeToRespond') as string | undefined
   const model = getValueFromMessageData(message.data, 'model') as string
 
   const initialAttachments = getValueFromMessageData(message.data, 'fileAttachments') as Array<Attachment> || [] 
 
-
   const attachments = message.experimental_attachments || initialAttachments
-
-  console.log("initialAttachments", initialAttachments)
-  console.log("message.experimental_attachments", message.experimental_attachments)
 
   const knowledgeBasesText =
     knowledgeBases && knowledgeBases.length !== 0 &&
@@ -72,6 +69,10 @@ export const PreviewMessage = ({
     },
     {
       text: model
+    },
+    {
+      icon: TimerIcon,
+      text: timeToRespond
     },
     {
       icon: SearchIcon,
