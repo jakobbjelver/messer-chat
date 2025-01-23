@@ -27,6 +27,7 @@ export function Chat({
   selectedKnowledgeBaseIds: string[] | []
 }) {
 
+
   const initialMessages = convertToUIMessages(dataMessages)
   const router = useRouter();
 

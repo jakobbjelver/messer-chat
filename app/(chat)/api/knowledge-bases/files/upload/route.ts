@@ -74,7 +74,6 @@ export async function POST(request: Request) {
           access: "public",
         });
 
-
       } catch (error) {
         console.error("Error uploading blob", error)
         return NextResponse.json({ error: 'Upload failed' }, { status: 500 });

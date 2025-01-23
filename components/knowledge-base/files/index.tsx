@@ -43,9 +43,9 @@ export const FilesContent = ({
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
+    const [uploadQueue, setUploadQueue] = useState<Array<File>>([]);
     const [isDeleting, setDeleting] = useState<boolean>(false);
-    const [uploadProgressCount, setUploadProgressCount] = useState<number>(0);
+    const [uploadedFileCount, setUploadedFileCount] = useState<number>(0);
 
     const isUploading = !!uploadQueue.length
 
@@ -66,12 +66,14 @@ export const FilesContent = ({
 
             // Update progress
             xhr.upload.onprogress = (event) => {
-                setUploadProgressCount((prev) => prev + 1); 
+                // You can add a more granular progress here if needed
+                // For now, we'll just track the number of files uploaded
             };
 
             xhr.onload = async () => {
                 if (xhr.status >= 200 && xhr.status < 300) {
                     const response = await xhr.responseText;
+                    setUploadedFileCount((prev) => prev + 1);
                     resolve(JSON.parse(response) as ListBlobResultBlob);
                 } else {
                     const { error } = JSON.parse(xhr.responseText);
@@ -122,14 +124,15 @@ export const FilesContent = ({
             toast.error('Failed to delete file, please try again!');
         } finally {
             setDeleting(false)
+            setRowSelection({})
         }
     };
 
     const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(event.target.files || []);
 
-        setUploadQueue(files.map((file) => file.name));
-        setUploadProgressCount(0); // Reset progress after upload
+        setUploadQueue(files);
+        setUploadedFileCount(0); // Reset progress after upload
 
         try {
             const uploadPromises = files.map((file) => uploadFile(file));
@@ -150,14 +153,14 @@ export const FilesContent = ({
             console.error('Error uploading files!', error);
         } finally {
             setUploadQueue([]);
-            setUploadProgressCount(0); // Reset progress after upload
+            setUploadedFileCount(0); // Reset progress after upload
         }
     }
 
 
     const onDrop = async (acceptedFiles: File[]) => {
-        setUploadQueue(acceptedFiles.map((file) => file.name));
-        setUploadProgressCount(0); // Reset progress before starting upload
+        setUploadQueue(acceptedFiles);
+        setUploadedFileCount(0); // Reset progress before starting upload
 
         try {
             const uploadPromises = acceptedFiles.map((file) => uploadFile(file));
@@ -178,7 +181,7 @@ export const FilesContent = ({
             console.error('Error uploading files!', error);
         } finally {
             setUploadQueue([]);
-            setUploadProgressCount(0); // Reset progress after upload
+            setUploadedFileCount(0); // Reset progress after upload
         }
     };
 
@@ -188,6 +191,8 @@ export const FilesContent = ({
     });
 
     error && console.error("Failed to get knowledge base files: ", error)
+
+    const progress = isUploading ? (uploadedFileCount / uploadQueue.length) * 100 : 0;
 
     return (
         <>
@@ -199,14 +204,14 @@ export const FilesContent = ({
                     {!isLoading &&
                         <>
                             •
-                            <span className="text-sm font-light">
+                            <span className="text-sm font-light font-mono">
                                 {totalSize ? prettyBytes(totalSize) : 'Empty'}
                             </span>
                         </>}
                 </DialogTitle>
                 {isUploading && <div className="flex flex-row gap-3 items-center w-full absolute -bottom-2">
-                    <Progress value={(uploadProgressCount / uploadQueue.length) * 100} className="h-1" />
-                    <p className="text-xs text-nowrap">{uploadProgressCount} / {uploadQueue.length}</p>
+                    <Progress value={progress} className="h-1" />
+                    <p className="text-xs text-nowrap">{uploadedFileCount} / {uploadQueue.length}</p>
                 </div>}
             </DialogHeader>
             <div

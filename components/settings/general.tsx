@@ -60,9 +60,9 @@ export const GeneralSettings = () => {
     const isEditing = form.getValues('name') !== user?.name
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-6">
             <div className="flex md:flex-row flex-col gap-1 md:gap-0 w-full justify-between items-center">
-                <p className="w-full md:w-fit text-left">Theme</p>
+                <p className="w-full md:w-fit text-left text-lg">Theme</p>
                 <div className="w-fit gap-2 flex items-center">
                     <Sun size={18} />
                     <Switch
@@ -75,7 +75,7 @@ export const GeneralSettings = () => {
             </div>
             <Separator/>
             {!isInitializing ? <div className="flex md:flex-row gap-1 md:gap-0 flex-col w-full justify-between items-center">
-                <p className="w-full md:w-fit text-left">Name</p>
+                <p className="w-full md:w-fit text-left text-lg">Name</p>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-3 relative">
                         <FormField

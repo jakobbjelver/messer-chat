@@ -28,11 +28,12 @@ export const SharedChatsSettings = () => {
 
     const { mutate: globalMutate } = useSWRConfig()
 
-    const { data: shareChats,
+    const { 
+        data: shareChats,
         error,
         isLoading: isInitializing,
-        mutate }
-        = useSWR<ShareChat[] | undefined>('allShares', getSharesAndChatsForUserAction);
+        mutate 
+    } = useSWR<ShareChat[] | undefined>('allShares', getSharesAndChatsForUserAction);
 
     const { toggleDialog, open } = useDialog('manage-shared-chats')
 
@@ -85,7 +86,7 @@ export const SharedChatsSettings = () => {
         <Dialog onOpenChange={toggleDialog} open={open}>
             <DialogTrigger asChild>
                 <span className="flex flex-row items-center justify-between w-full my-2 group cursor-pointer">
-                    <p className="group-hover:underline underline-offset-2 text-muted-foreground">Manage shared chats</p>
+                    <p className="group-hover:underline underline-offset-2 text-muted-foreground">Manage public links to chats</p>
                     <ChevronRight />
                 </span>
             </DialogTrigger>

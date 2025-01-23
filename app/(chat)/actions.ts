@@ -1,15 +1,19 @@
 'use server';
 
-import { type CoreUserMessage, generateText } from 'ai';
+import { type CoreUserMessage, cosineSimilarity, embed, generateText } from 'ai';
 import { cookies } from 'next/headers';
-import { DEFAULT_MODEL_NAME, models, ModelProvider } from '@/lib/ai/models';
+import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME } from '@/lib/ai/models';
 
 import { customModel } from '@/lib/ai';
 import { z } from 'zod';
 import { auth } from '../(auth)/auth';
-import { deleteKnowledgeBase, saveKnowledgeBase, updateUserName } from '@/lib/db/queries';
+import { deleteKnowledgeBase, getSettingsByUserId, saveKnowledgeBase, upsertSettings, updateUserName, getStatsByUserId, getChunksByFilePaths } from '@/lib/db/queries';
 import urlMetadata from 'url-metadata';
-import { chatTitlePrompt } from '@/lib/ai/prompts';
+import { chatTitlePrompt, referenceStyleSystemPrompt } from '@/lib/ai/prompts';
+import { CustomReferenceStyleFile, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
+import { DBSettings } from '@/lib/db/schema';
+import { convertToDBSettings, convertToUISettings } from '@/lib/utils';
+import { google } from '@ai-sdk/google';
 
 const DIALOG_COOKIE_NAME = 'dialog:state';
 
@@ -105,6 +109,19 @@ export const addKnowledgeBase = async (
   }
 };
 
+export const createKnowledgeBase = async (
+  { name }: { name: string },
+) => {
+
+  const userId = (await auth())?.user?.id
+
+  if (!userId) return
+
+  return await saveKnowledgeBase(
+    { name, userId }
+  );
+};
+
 export const removeKnowledgeBase = async (
   id: string
 ): Promise<void> => {
@@ -138,6 +155,54 @@ export async function generateTitleFromUserMessage({
   });
 
   return title;
+}
+
+export async function getReferenceStyleContentFromUserMessage(
+  referenceStyle: SettingsAcademia['referenceStyle'],
+  lastUserMessageContent: string
+) {
+  if (referenceStyle?.value == SettingsReferenceStyles.CUSTOM && referenceStyle?.custom?.pathname) {
+
+    // Use hypothetical document embeddings:
+    const { text: hypotheticalAnswer } = await generateText({
+      // fast model for generating hypothetical answer:
+      model: google(DEFAULT_MODEL_NAME, { structuredOutputs: true }),
+      system: referenceStyleSystemPrompt,
+      prompt: lastUserMessageContent,
+    });
+
+    // Embed the hypothetical answer
+    const embeddingPromise = embed({
+      model: google.textEmbeddingModel(DEFAULT_EMBEDDING_NAME),
+      value: hypotheticalAnswer,
+    });
+
+    // find relevant chunks based on the reference style guide
+    const chunksBySelectionPromise = getChunksByFilePaths({
+      filePaths: [referenceStyle?.custom?.pathname],
+    });
+
+    const [embeddingResponse, chunksBySelection] = await Promise.all([
+      embeddingPromise,
+      chunksBySelectionPromise,
+    ])
+
+    const chunksWithSimilarity = chunksBySelection.map((chunk) => ({
+      ...chunk,
+      similarity: cosineSimilarity(
+        embeddingResponse.embedding,
+        chunk.embedding,
+      ),
+    }));
+
+    // rank the chunks by similarity and take the top K
+    chunksWithSimilarity.sort((a, b) => b.similarity - a.similarity);
+    const k = 10;
+    const topKChunks = chunksWithSimilarity.slice(0, k);
+
+    return topKChunks.map(chunk => chunk.content).join(' ')
+
+  }
 }
 
 interface LinkMetadata {
@@ -185,4 +250,42 @@ export async function getLinkMetadata(url: string): Promise<LinkMetadata> {
     console.error("Error fetching metadata:", error);
     return {};
   }
+}
+
+export async function saveSettings(updatedSettings: Partial<UISettings>) {
+  const userId = (await auth())?.user?.id
+
+  if (!userId) return null
+
+  updatedSettings.userId = userId
+
+  const dbSettings = convertToDBSettings(updatedSettings)
+
+  console.log("saveSettings: ", dbSettings)
+
+  return await upsertSettings(dbSettings)
+
+}
+
+export async function getSettings(): Promise<UISettings | null> {
+  const userId = (await auth())?.user?.id
+
+  if (!userId) return null
+
+  const dbSettings: DBSettings = await getSettingsByUserId(userId)
+
+  const uiSettings = convertToUISettings(dbSettings)
+
+  console.log("getSettings: ", uiSettings)
+
+  return uiSettings
+
+}
+
+export async function getStats(): Promise<SettingsStats | null> {
+  const userId = (await auth())?.user?.id
+
+  if (!userId) return null
+
+  return await getStatsByUserId(userId)
 }

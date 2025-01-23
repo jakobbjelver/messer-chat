@@ -35,7 +35,7 @@ export const chat = pgTable('Chat', {
   isPinned: boolean('isPinned').default(false),
   userId: uuid('userId')
     .notNull()
-    .references(() => user.id, {onDelete: 'cascade'}),
+    .references(() => user.id, { onDelete: 'cascade' }),
 });
 
 export type Chat = InferSelectModel<typeof chat>;
@@ -45,7 +45,7 @@ export const share = pgTable('Share', {
   updatedAt: timestamp('createdAt').notNull(),
   chatId: uuid('chatId')
     .notNull()
-    .references(() => chat.id, {onDelete: 'cascade'}),
+    .references(() => chat.id, { onDelete: 'cascade' }),
 });
 
 export type Share = InferSelectModel<typeof share>;
@@ -54,7 +54,7 @@ export const knowledgeBase = pgTable('KnowledgeBase', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
   userId: uuid('userId')
     .notNull()
-    .references(() => user.id, {onDelete: 'cascade'}),
+    .references(() => user.id, { onDelete: 'cascade' }),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   name: text('name').notNull(),
   filePaths: text('filePaths').array().default(sql`'{}'::text[]`) // Default empty
@@ -66,10 +66,10 @@ export const chunk = pgTable("Chunk", {
   id: text("id").primaryKey().notNull(),
   filePath: text("filePath").notNull(),
   content: text("content").notNull(),
-  embedding: real("embedding").array().notNull(), 
+  embedding: real("embedding").array().notNull(),
   knowledgeBaseId: uuid('knowledgeBaseId')
     .notNull()
-    .references(() => knowledgeBase.id, {onDelete: 'cascade'}),
+    .references(() => knowledgeBase.id, { onDelete: 'cascade' }),
 });
 
 export type Chunk = InferSelectModel<typeof chunk>;
@@ -78,7 +78,7 @@ export const message = pgTable('Message', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
   chatId: uuid('chatId')
     .notNull()
-    .references(() => chat.id, {onDelete: 'cascade'}),
+    .references(() => chat.id, { onDelete: 'cascade' }),
   role: varchar('role').notNull(),
   content: json('content').notNull(),
   createdAt: timestamp('createdAt').notNull(),
@@ -87,15 +87,27 @@ export const message = pgTable('Message', {
 
 export type Message = InferSelectModel<typeof message>;
 
+export const settings = pgTable('Settings', {
+  userId: uuid('userId')
+    .primaryKey()
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  instructions: json('instructions').$type<Array<JSONValue>>(),
+  academia: json('academia').$type<Array<JSONValue>>(),
+  advanced: json('advanced').$type<Array<JSONValue>>()
+});
+
+export type DBSettings = InferSelectModel<typeof settings>;
+
 export const vote = pgTable(
   'Vote',
   {
     chatId: uuid('chatId')
       .notNull()
-      .references(() => chat.id, {onDelete: 'cascade'}),
+      .references(() => chat.id, { onDelete: 'cascade' }),
     messageId: uuid('messageId')
       .notNull()
-      .references(() => message.id, {onDelete: 'cascade'}),
+      .references(() => message.id, { onDelete: 'cascade' }),
     isUpvoted: boolean('isUpvoted').notNull(),
   },
   (table) => {

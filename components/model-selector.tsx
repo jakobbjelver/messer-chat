@@ -13,7 +13,7 @@ import {
 import { ModelProvider, models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
-import { CheckCircleFillIcon, ChevronDownIcon, LogoGoogle, LogoOpenAI } from './icons';
+import { CheckCircleFillIcon, ChevronDownIcon, LogoGoogle, LogoOpenAI, LogoXAI } from './icons';
 import { useWindowSize } from 'usehooks-ts';
 import { BrainCircuit } from 'lucide-react';
 
@@ -46,7 +46,7 @@ export function ModelSelector({
         )}
       >
         <Button variant="outline" className="md:px-2 md:h-8">
-          {isMobile ? <BrainCircuit/> : selectModel?.label}
+          {isMobile ? <BrainCircuit /> : selectModel?.label}
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
@@ -69,8 +69,11 @@ export function ModelSelector({
               {model.provider === ModelProvider.GOOGLE ?
                 <LogoGoogle />
                 : model.provider === ModelProvider.OPEN_AI ?
-                  <LogoOpenAI /> :
-                  null}
+                  <LogoOpenAI />
+                  :
+                  model.provider === ModelProvider.X_AI ?
+                    <LogoXAI /> :
+                    null}
               <div className="flex flex-col gap-1 items-start">
                 {model.label}
                 {model.description && (

@@ -1,7 +1,7 @@
 'server-only';
 
 import { genSaltSync, hashSync } from 'bcrypt-ts';
-import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 
 import {
   user,
@@ -16,13 +16,16 @@ import {
   Chat,
   share,
   Share,
+  DBSettings,
+  settings,
 } from './schema';
 import { db } from '.';
 import { cache } from 'react';
 import { auth } from '@/app/(auth)/auth';
-import { UserRole } from '@/types';
+import { SettingsStats, UserRole } from '@/types';
 import { generateUUID } from '../utils';
 import { SearchResult } from '@/components/app-sidebar';
+import { format } from 'date-fns';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -159,12 +162,43 @@ export async function saveChat({
       userId,
       title,
     })
-    .onConflictDoUpdate({
-      target: chat.id,
-      set: { title },
-    });
+      .onConflictDoUpdate({
+        target: chat.id,
+        set: { title },
+      });
   } catch (error) {
     console.error('Failed to save chat in database');
+    throw error;
+  }
+}
+
+export async function upsertSettings(updatedSettings: DBSettings) {
+  try {
+
+    await db.insert(settings).values(
+      { ...updatedSettings }
+    )
+      .onConflictDoUpdate({
+        target: settings.userId,
+        set: { ...updatedSettings },
+      });
+
+  } catch (error) {
+    console.error('Failed to upsert settings in database');
+    throw error;
+  }
+}
+
+export async function getSettingsByUserId(userId: string) {
+  try {
+    const result = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.userId, userId))
+
+    return result[0]
+  } catch (error) {
+    console.error('Failed to get settings in database');
     throw error;
   }
 }
@@ -254,10 +288,14 @@ export async function saveKnowledgeBase({
   userId: string
 }) {
   try {
-    return await db.insert(knowledgeBase).values({
-      name,
-      userId
-    });
+    const returning = await db
+      .insert(knowledgeBase).values({
+        name,
+        userId
+      })
+      .returning();
+
+    return returning[0]
   } catch (error) {
     console.error('Failed to save chat in database');
     throw error;
@@ -579,3 +617,62 @@ export async function importChat(shareId: string, userId: string) {
     throw new Error("Failed to import chat.");
   }
 }
+
+export const getStatsByUserId = async (
+  userId: string
+): Promise<SettingsStats> => {
+  // 1. Activity Heatmap
+  const activityHeatmapData = await db
+    .select({
+      date: sql<Date>`DATE(${message.createdAt})`.mapWith(
+        (date) => date
+      ),
+      count: count(),
+    })
+    .from(message)
+    .innerJoin(chat, eq(message.chatId, chat.id))
+    .where(eq(chat.userId, userId))
+    .groupBy(sql`DATE(${message.createdAt})`);
+
+  const activityHeatmap: SettingsStats['activityHeatmap'] = activityHeatmapData.map(({date, count}) => {
+    return {
+      date: format(date, 'yyyy-MM-dd'),
+      count
+    }
+  })
+  // 2. Chats with Most Messages
+  const chatsWithMostMessages: SettingsStats['chatsWithMostMessages'] = await db
+    .select({
+      chat: chat,
+      count: count(),
+    })
+    .from(chat)
+    .innerJoin(message, eq(chat.id, message.chatId))
+    .where(eq(chat.userId, userId))
+    .groupBy(chat.id)
+    .orderBy(sql`count DESC`)
+    .limit(5)
+
+  // 5. Summary Data
+  const summaryData = await db
+    .select({
+      totalChats: sql<number>`COUNT(${chat.id})`.mapWith(val => val),
+      totalMessages: sql<number>`COALESCE(SUM(CASE WHEN ${message.id} IS NOT NULL THEN 1 ELSE 0 END), 0)`.mapWith(val => val),
+    })
+    .from(chat)
+    .where(eq(chat.userId, userId))
+    .leftJoin(message, eq(chat.id, message.chatId))
+    .then(async (res) => {
+      const totalChats = await db.select({ count: count() }).from(chat).where(eq(chat.userId, userId)).then(res => res[0]?.count || 0)
+      return {
+        totalChats: totalChats,
+        totalMessages: res[0]?.totalMessages || 0,
+      };
+    });
+
+  return {
+    activityHeatmap,
+    chatsWithMostMessages,
+    summaryData,
+  };
+};

@@ -1,6 +1,78 @@
+import { Chat, DBSettings } from "@/lib/db/schema";
+
 export enum UserRole {
-    ADMIN = "admin",
-    MODERATOR = "moderator",
-    REGULAR = "regular"
+  ADMIN = "admin",
+  MODERATOR = "moderator",
+  REGULAR = "regular"
+}
+
+export enum SettingsReferenceStyles {
+  DEFAULT = "Default",
+  HARVARD = "Harvard",
+  MLA = "MLA",
+  APA = "APA",
+  IEEE = "IEEE",
+  CUSTOM = "Custom",
+}
+
+// Does not need to be undefinable - will not be part of DB as queried
+export interface SettingsStats {
+  activityHeatmap: {
+    date: string,
+    count: number
+  }[];
+  chatsWithMostMessages: {
+    chat: Chat
+    count: number
+  }[],
+  summaryData: {
+    totalChats: number;
+    totalMessages: number;
+  },
+}
+
+export interface CustomReferenceStyleFile {
+  knowledgeBaseId?: string
+  name?: string,
+  pathname?: string,
+  url?: string,
+  size?: number,
+  lastModifiedAt?: number
+}
+
+export interface SettingsAcademia {
+  referenceStyle?: {
+    value: SettingsReferenceStyles,
+    custom?: CustomReferenceStyleFile
   }
-  
+}
+
+export interface SettingsAdvanced {
+  parameters?: {
+    temperature?: number;
+    maxTokens?: number;
+    topP?: number;
+    topK?: number;
+    frequencyPenalty?: number;
+    presencePenalty?: number;
+  },
+  specialModes?: {
+  }
+}
+
+export interface SettingsInstructions {
+  base?: {
+    active: boolean
+    prompt: string
+  },
+  background?: {
+    active: boolean
+    prompt: string
+  }
+}
+
+export type UISettings = Omit<DBSettings, 'instructions' | 'academia' | 'advanced'> & {
+  instructions: SettingsInstructions | null,
+  academia: SettingsAcademia | null,
+  advanced: SettingsAdvanced | null
+}

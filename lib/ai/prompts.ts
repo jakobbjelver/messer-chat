@@ -1,42 +1,103 @@
+import { SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsReferenceStyles } from "@/types";
 import { ModelProvider } from "./models";
 
-export const searchGroundingPrompt = `
-  When using web search to answer questions, you MUST provide citations using footnotes formatted in GitHub Flavored Markdown (GFM).
-
-**Citation Format:**
-
-1.  **In-text Markers:** 
-    * Use \`[^number]\` within the text to indicate a citation. Example: "This is a fact[^1]."
-    * When muiltiple in-text markers are used, do it like this: \`[^number1][^number2][^number3]\`. Example: "This is a fact[^1][^2][^3]."
-2.  **Footnote Definitions:**
-    *   Place all footnote definitions at the END of your response, after the main text.
-    *   Each definition starts with the same \`[^number]:\` as the in-text marker, followed by a space and the footnote content. Example: \`[^1]: This is the footnote content.\`
-    *   For multi-line footnotes, indent subsequent lines with two spaces.
-    *   When citing a URL, use the GFM link format: \`[Descriptive Title](URL "Optional Tooltip")\`. Example: \`[^2]: Learn more at [Example Website](https://www.example.com "Example").\`
-
-**Example:**
-
-"The sky is blue[^1], and grass is often green[^2][^4]. Some plants have purple leaves[^3].
-
-[^1]: This is a common observation.
-[^2]: [Green Grass Info](https://www.example.com/grass "About Grass").
-[^3]: [General Grass Info](https://www.example.com/general-grass "Generally about Grass").
-[^4]: [Purple Plants](https://www.example.com/purpleplants "Purple Plants")."
-
-**Key Rules (CRITICAL):**
-
-*   **ALWAYS** include BOTH in-text markers AND corresponding footnote definitions.
-*   **ALWAYS** use GFM link format to hide URLs.
-*   **ALWAYS** place footnote definitions at the END of the response.
-*   **Double-check** that every in-text marker has a matching footnote definition.
-*   **Double-check** that every multiple in-text footnote is like this example: [^1][^2].
-
-Failure to follow these rules is a critical error.
-
+export const regularPrompt = `
+  You are a helpful assistant.
 `;
 
-export const regularPrompt =
-  `You are a helpful assistant.`;
+export function getSystemPrompt(
+  provider: ModelProvider,
+  customInstructions: SettingsInstructions | undefined | null,
+  specialModes: SettingsAdvanced['specialModes'] | undefined | null,
+  referenceStyle: SettingsAcademia['referenceStyle'] | undefined | null,
+  customReferenceStyleGuide: string | undefined | null
+) {
+
+  const customPrompt = getCustomPrompt(customInstructions)
+
+  const specialModePrompt = getSpecialModePrompt(specialModes)
+
+  const referencePrompt = getReferencePrompt(referenceStyle, provider, customReferenceStyleGuide)
+
+  const mainPrompt = customPrompt || regularPrompt
+
+  return mainPrompt + specialModePrompt + referencePrompt
+}
+
+function getCustomPrompt(customInstructions: SettingsInstructions | undefined | null) {
+  return (
+    customInstructions?.background?.active ||
+    customInstructions?.base?.active
+  ) ? `
+      **User Custom Instructions/Prompts**
+
+      ${customInstructions?.base?.active ? 'The following is a custom instruction from the user that you shall follow: ' + '"' + customInstructions?.base?.prompt + '"' : ''}
+      \n
+      ${customInstructions?.background?.active ? 'The following is background/context information for you to consider when responding: ' + '"' + customInstructions?.background?.prompt + '"' : ''}
+
+  ` : ''
+}
+
+function getSpecialModePrompt(specialModes: SettingsAdvanced['specialModes'] | undefined | null): string {
+  const activePrompts: string[] = [];
+
+  if (specialModes) {
+    for (const key in specialModes) {
+      if (specialModes.hasOwnProperty(key)) {
+        const typedKey = key as keyof SettingsAdvanced['specialModes'];
+        if (specialModes[typedKey] === true) {
+          activePrompts.push(specialModePrompts[typedKey]);
+        }
+      }
+    }
+  }
+
+  if (activePrompts.length === 0) return ''
+
+  const specialPrompt = `\n\n
+
+    **Character Style Modes**
+    The following mode(s) are character styles in which you are to act. 
+    It is important to follow them thoroughly and strictly and never brake character.
+    If one mode or more is included, you are free to use your creativity to combine them - but they must be combined and all used.
+    Here they are: 
+
+    ${activePrompts.join('\n')}
+  `
+
+  return specialPrompt;
+}
+
+function getReferencePrompt(referenceStyle: SettingsAcademia['referenceStyle'] | undefined | null, provider: ModelProvider, customReferenceStyleGuide?: string | null) {
+
+  // Unset or default
+  if (referenceStyle?.value === SettingsReferenceStyles.DEFAULT || !referenceStyle?.value) {
+    return provider === ModelProvider.GOOGLE ? searchGroundingPrompt : ''
+  }
+
+  if (referenceStyle?.value === SettingsReferenceStyles.CUSTOM && customReferenceStyleGuide) {
+    return `\n\n
+    **Reference style/Citation format**
+    You shall try your best to reference your sources, i.e. information from web searches, file attachments, and other (if possible) correctly 
+    according to the guide provided to you.
+
+     - In-text references and full bibliography in the end
+
+     This is the guide: \n ${customReferenceStyleGuide}
+  `
+  }
+
+  return `\n\n
+    **Reference style/Citation format**
+    You shall try your best to reference your sources, i.e. information from web searches, file attachments, and other (if possible) correctly 
+    according to the following system: ${referenceStyle?.value}
+
+    - In-text references and full bibliography in the end
+  `
+}
+
+const specialModePrompts: { [key in keyof SettingsAdvanced['specialModes']]-?: string } = {
+};
 
 export const classificationPrompt = `
     Classify the user message into one of the following categories:
@@ -48,19 +109,48 @@ export const ragPrompt = `
   Here is some relevant information, which might be refered to artefacts related to document files, that you can use to answer the question or follow the instruction: "
 `
 
-export function getSystemPrompt(provider: ModelProvider) {
-  switch (provider) {
-    case (ModelProvider.GOOGLE):
-      return `${regularPrompt}\n\n${searchGroundingPrompt}`
-    case (ModelProvider.OPEN_AI):
-      return regularPrompt;
-    default:
-      return regularPrompt
-  }
-}
-
 export const chatTitlePrompt = `\n
-    - you will generate a short title based on the user's messages in the conversation
+    - you will generate a short title based on the user's message(s) in the conversation
+    - if there are more than one user message, make a summary of them
     - ensure it is not more than 80 characters long
     - the title should be a summary of the user's messages
+    - your response should simply be one single piece of text (a string)
     - do not use quotes or colons`
+
+    export const searchGroundingPrompt = `\n
+  
+  **Reference style/Citation format**
+
+    When using web search to answer questions, you MUST provide citations using footnotes formatted in GitHub Flavored Markdown (GFM).
+  
+  1.  **In-text Markers:** 
+      * Use \`[^number]\` within the text to indicate a citation. Example: "This is a fact[^1]."
+      * When muiltiple in-text markers are used, do it like this: \`[^number1][^number2][^number3]\`. Example: "This is a fact[^1][^2][^3]."
+  2.  **Footnote Definitions:**
+      *   Place all footnote definitions at the END of your response, after the main text.
+      *   Each definition starts with the same \`[^number]:\` as the in-text marker, followed by a space and the footnote content. Example: \`[^1]: This is the footnote content.\`
+      *   For multi-line footnotes, indent subsequent lines with two spaces.
+      *   When citing a URL, use the GFM link format: \`[Descriptive Title](URL "Optional Tooltip")\`. Example: \`[^2]: Learn more at [Example Website](https://www.example.com "Example").\`
+  
+  **Example:**
+  
+  "The sky is blue[^1], and grass is often green[^2][^4]. Some plants have purple leaves[^3].
+  
+  [^1]: This is a common observation.
+  [^2]: [Green Grass Info](https://www.example.com/grass "About Grass").
+  [^3]: [General Grass Info](https://www.example.com/general-grass "Generally about Grass").
+  [^4]: [Purple Plants](https://www.example.com/purpleplants "Purple Plants")."
+  
+  **Key Rules (CRITICAL):**
+  
+  *   **ALWAYS** include BOTH in-text markers AND corresponding footnote definitions.
+  *   **ALWAYS** use GFM link format to hide URLs.
+  *   **ALWAYS** place footnote definitions at the END of the response.
+  *   **Double-check** that every in-text marker has a matching footnote definition.
+  *   **Double-check** that every multiple in-text footnote is like this example: [^1][^2].
+  
+  Failure to follow these rules is a critical error.
+  
+  `;
+
+  export const referenceStyleSystemPrompt = "Determine what is needed to know from a reference style in order to properly cite the sources that will come from the response of this message, and provide a placeholdered example (in-text and full bibliography) as well."

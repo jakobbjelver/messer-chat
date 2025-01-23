@@ -1,6 +1,7 @@
 export enum ModelProvider {
   GOOGLE = 'google',
-  OPEN_AI = 'openai'
+  OPEN_AI = 'openai',
+  X_AI = 'xai'
 }
 
 export interface Model {
@@ -60,6 +61,22 @@ export const models: Array<Model> = [
     provider: ModelProvider.GOOGLE,
     description: 'Experimental preview, fast and high-quality.',
     context_window_tokens: 1048576
+  },
+  {
+    id: 'grok-2-latest',
+    label: 'Grok 2',
+    apiIdentifier: 'grok-2-latest',
+    provider: ModelProvider.X_AI,
+    description: 'Flagship, professional and high-quality.',
+    context_window_tokens: 131072
+  },
+  {
+    id: 'grok-beta',
+    label: 'Grok Beta',
+    apiIdentifier: 'grok-beta',
+    provider: ModelProvider.X_AI,
+    description: 'Beta version, most recent model.',
+    context_window_tokens: 131072
   },
 ] as const;
 

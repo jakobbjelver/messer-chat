@@ -12,10 +12,14 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { customAlphabet } from "nanoid";
 
-import type { Chat, Message as DBMessage } from '@/lib/db/schema';
+import type { Chat, Message as DBMessage, DBSettings } from '@/lib/db/schema';
 import { SearchResult } from '@/components/app-sidebar';
 import absoluteUrl from 'next-absolute-url';
 import { useIsClient } from 'usehooks-ts';
+import { CustomReferenceStyleFile, SettingsAcademia, SettingsAdvanced, SettingsInstructions, UISettings } from '@/types';
+import { deleteKnowledgeBase, saveKnowledgeBase } from '../db/queries';
+import { getCurrentDataUser } from '@/app/(auth)/actions';
+import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -386,5 +390,98 @@ export function getChatUrl(chatId: string) {
     // Do nothing. If window is undefined
   }
   return `${origin}/chat/${chatId}`
+}
+
+export function convertToUISettings(dbSettings: DBSettings): UISettings {
+
+  return {
+    ...dbSettings,
+    instructions: dbSettings.instructions as SettingsInstructions,
+    academia: dbSettings.academia as SettingsAcademia,
+    advanced: dbSettings.advanced as SettingsAdvanced,
+  } as UISettings;
+
+}
+
+export function convertToDBSettings(uiSettings: Partial<UISettings>): DBSettings {
+
+  return {
+    userId: uiSettings.userId,
+    instructions: uiSettings.instructions as JSONValue[],
+    academia: uiSettings.academia as JSONValue[],
+    advanced: uiSettings.advanced as JSONValue[],
+  } as DBSettings;
+}
+
+// Must be client for fetch to work
+export async function uploadCustomReferenceStyleFile(file: File, knowledgeBaseId?: string) {
+
+
+  // First upload
+  if (!knowledgeBaseId) {
+    knowledgeBaseId = (await createKnowledgeBase({ name: 'READ_ONLY' }))?.id
+  }
+
+  if (!knowledgeBaseId) {
+    throw new Error("KnowledgeBaseId is null")
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const apiUrl = `/api/knowledge-bases/files/upload?knowledgeBaseId=${knowledgeBaseId}`
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      const { url, pathname, contentType } = data;
+
+      return {
+        url: url as string,
+        name: file.name,
+        pathname: pathname as string,
+        contentType: contentType as string,
+        size: file.size,
+        lastModifiedAt: file.lastModified,
+        knowledgeBaseId 
+      } as CustomReferenceStyleFile;
+    }
+
+    const { error } = await response.json();
+    throw new Error(error)
+
+  } catch (error) {
+    console.error('Failed to upload file', error);
+    throw error
+  }
+}
+
+// Must be client for fetch to work
+export async function deleteCustomReferenceStyleFile(knowledgeBaseId: string, fileUrl: string, deleteKnowledgeBase: boolean = true) {
+
+  const apiUrl = `/api/knowledge-bases/files/delete?fileUrls=${encodeURIComponent(JSON.stringify([fileUrl]))}`;
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'DELETE',
+    });
+
+    if (response.ok) {
+
+      deleteKnowledgeBase && await removeKnowledgeBase(knowledgeBaseId)
+
+    } else {
+      const { error } = await response.json();
+      throw new Error(error)
+    }
+  } catch (error) {
+    console.error(error)
+    throw error
+  }
 }
 

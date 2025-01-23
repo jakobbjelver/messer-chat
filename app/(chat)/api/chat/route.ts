@@ -16,6 +16,7 @@ import {
   adminProtect,
   deleteChatById,
   getChatById,
+  getChunksByFilePaths,
   saveChat,
   saveMessages,
   updateChatById,
@@ -28,7 +29,7 @@ import {
   sanitizeResponseMessages,
 } from '@/lib/utils';
 
-import { generateTitleFromUserMessage } from '../../actions';
+import { generateTitleFromUserMessage, getReferenceStyleContentFromUserMessage, getSettings } from '../../actions';
 import { createAISDKTools } from '@agentic/ai-sdk'
 import { BingClient } from '@agentic/bing'
 import { WikipediaClient } from '@agentic/wikipedia'
@@ -38,6 +39,7 @@ import TurndownService from 'turndown';
 import _ from 'lodash'
 import { Chat } from '@/lib/db/schema';
 import { formatDuration, interval, intervalToDuration } from 'date-fns';
+import { SettingsReferenceStyles } from '@/types';
 
 export const maxDuration = 60;
 
@@ -173,7 +175,7 @@ export async function POST(request: Request) {
     const coreMessages = convertToCoreMessages(messages);
     const userMessage = getMostRecentUserMessage(coreMessages);
 
-    const latestFileAttachments  = messages.at(-1)?.experimental_attachments?.map(attachment => {
+    const latestFileAttachments = messages.at(-1)?.experimental_attachments?.map(attachment => {
       return {
         ...attachment,
         url: '' // No need to have all data, will make it slow
@@ -188,7 +190,10 @@ export async function POST(request: Request) {
 
     console.time("Database operations");
 
-    const chat = await getChatById({ id }); // Needed for checking if first message/new chat below?
+    const settingsPromise = getSettings()
+    const chatPromise = getChatById({ id }); // Needed for checking if first message/new chat below?
+
+    const [settings, chat] = await Promise.all([settingsPromise, chatPromise])
 
     // First time or every 3 system messages
     if (!chat || (messages.length + 1) % 6 === 0) {
@@ -201,15 +206,16 @@ export async function POST(request: Request) {
     // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
     !retryMessageId && await saveMessages({
       messages: [
-        { ...userMessage, 
-          id: generateUUID(), 
-          createdAt: new Date(), 
-          chatId: id, 
+        {
+          ...userMessage,
+          id: generateUUID(),
+          createdAt: new Date(),
+          chatId: id,
           data: {
             fileAttachments: {
               value: latestFileAttachments || ''
             }
-          } 
+          }
         },
       ],
     });
@@ -218,13 +224,31 @@ export async function POST(request: Request) {
 
     console.time("Stream processing");
 
+    const parameters = settings?.advanced?.parameters
+
+    const customReferenceStyleGuide =
+      await getReferenceStyleContentFromUserMessage(
+        settings?.academia?.referenceStyle, userMessage.content.toString()
+      );
+
+    const systemPrompt = getSystemPrompt(
+      model.provider,
+      settings?.instructions,
+      settings?.advanced?.specialModes,
+      settings?.academia?.referenceStyle,
+      customReferenceStyleGuide
+    )
+
+    console.log("SYSTEM PROMPT: \n\n", systemPrompt)
+
     // immediately start streaming (solves RAG issues with status, etc.)
     const streamResponse = createDataStreamResponse({
       execute: async dataStream => {
 
         const result = streamText({
+          ...parameters,
           model: customModel(model.apiIdentifier, model.provider),
-          system: getSystemPrompt(model.provider),
+          system: systemPrompt,
           messages: coreMessages,
           experimental_providerMetadata: {
             files: {
@@ -238,7 +262,7 @@ export async function POST(request: Request) {
             ...createAISDKTools(bing, wikipedia)
           },
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
-            
+
 
             if (session.user?.id) {
               try {
@@ -278,6 +302,9 @@ export async function POST(request: Request) {
                       },
                       timeToRespond: {
                         value: formatDuration(duration)
+                      },
+                      settings: {
+                        value: JSON.stringify(settings)
                       }
                     }
 
