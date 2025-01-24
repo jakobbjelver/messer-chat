@@ -122,8 +122,9 @@ function HeatmapCalendar({
                 ),
                 Day: (props) => {
                     const count = getCountByDay(props.date)
+                    const label = count + `${Number(count) !== 1 ? ' messages' : ' message'}`
                     return (
-                        <BetterTooltip content={count + ' messages'} sideOffset={5}>
+                        <BetterTooltip content={label} sideOffset={5}>
                             <div>
                                 <Day {...props} />
                             </div>

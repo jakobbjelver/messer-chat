@@ -136,7 +136,7 @@ export const Settings = () => {
                     </Button>
                 </DialogTrigger>
             </BetterTooltip>
-            <DialogContent className="md:max-w-2xl w-full max-w-screen-md h-[500px] flex flex-col pr-0">
+            <DialogContent className="md:max-w-2xl w-full max-w-screen-md md:h-[500px] h-[750px] flex flex-col pr-0">
                 <DialogHeader className="w-fit relative font-bold text-lg">
                     <DialogTitle>Settings</DialogTitle>
                     {false &&
@@ -144,22 +144,22 @@ export const Settings = () => {
                             <LoaderIcon size={18} />
                         </span>}
                 </DialogHeader>
-                <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-hidden flex flex-row gap-8 -my-8" orientation="vertical">
-                    <TabsList className="flex flex-col h-fit gap-2 bg-background px-0 my-6">
+                <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-y-hidden flex md:flex-row flex-col md:gap-8 -my-8" >
+                    <TabsList className="flex md:flex-col flex-row flex-wrap h-fit gap-2 bg-background md:px-0 md:my-6 mt-6 pr-6">
                         {sections.map(({ value, name, icon, }) => (
-                            <TabsTrigger key={value} className="w-full text-md px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
+                            <TabsTrigger key={value} className="md:w-full md:text-[0.95rem]/[1.50rem]  px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
                                 {icon}
                                 {name}
                             </TabsTrigger>
                         ))}
                     </TabsList>
                     {sections.map(({ value, content }) => (
-                        <TabsContent key={value} value={value} className="w-full relative">
-                            <div className='absolute h-6 bg-gradient-to-b top-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
-                            <div className="overflow-y-scroll h-full pr-8 py-6">
+                        <TabsContent key={value} value={value} className="w-full h-full relative overflow-y-scroll">
+                            <div className='fixed md:absolute h-6 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
+                            <div className="h-full md:pr-8 pr-5 py-6 md:overflow-y-scroll">
                                 {content}
                             </div>
-                            <div className='absolute h-8 bg-gradient-to-t bottom-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
+                            <div className='fixed md:absolute h-8 bg-gradient-to-t bottom-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
 
                         </TabsContent>
                     ))}

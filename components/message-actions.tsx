@@ -180,7 +180,7 @@ export function MessageActions({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              className='size-8 text-muted-foreground !pointer-events-auto'
+              className='size-8 text-muted-foreground'
               variant="outline"
               size={'icon'}
               onClick={async () => {
@@ -203,3 +203,19 @@ export function MessageActions({
     </TooltipProvider>
   );
 }
+// Knowledge bases
+  // Philosophy, RP
+// Settings
+  // Special
+    // Emoji mode
+    // Pirate mode
+  // Instructions
+    // Custom background
+    // Custom base
+  // Academia
+    // APA/Custom/Default etc style
+  // Advanced
+    // Temperature: 0.5
+    // Max tokens: 3500
+  
+

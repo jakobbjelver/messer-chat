@@ -61,8 +61,8 @@ export const GeneralSettings = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex md:flex-row flex-col gap-1 md:gap-0 w-full justify-between items-center">
-                <p className="w-full md:w-fit text-left text-lg">Theme</p>
+            <div className="flex flex-row gap-0 w-full justify-between items-center">
+                <p className="w-fit text-left text-lg">Theme</p>
                 <div className="w-fit gap-2 flex items-center">
                     <Sun size={18} />
                     <Switch
@@ -74,15 +74,15 @@ export const GeneralSettings = () => {
                 </div>
             </div>
             <Separator/>
-            {!isInitializing ? <div className="flex md:flex-row gap-1 md:gap-0 flex-col w-full justify-between items-center">
-                <p className="w-full md:w-fit text-left text-lg">Name</p>
+            {!isInitializing ? <div className="flex flex-row w-full justify-between items-center">
+                <p className="w-fit text-left text-lg">Name</p>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-3 relative">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center justify-end gap-3 relative">
                         <FormField
                             control={form.control}
                             name="name"
                             render={({ field }) => (
-                                <FormItem className="relative">
+                                <FormItem className="relative w-fit">
                                     <FormControl>
                                         <Input
                                             className="pr-8"

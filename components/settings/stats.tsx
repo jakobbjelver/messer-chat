@@ -9,6 +9,7 @@ import { formatDistanceToNow } from "date-fns";
 import { Button } from "../ui/button";
 import Link from "next/link";
 import { getChatUrl } from "@/lib/utils";
+import { useWindowSize } from "usehooks-ts";
 
 export const StatsSettings = () => {
 
@@ -19,6 +20,10 @@ export const StatsSettings = () => {
     } = useSWR<SettingsStats | null>(`/stats`, getStats, {
         revalidateOnFocus: false,
     });
+
+    const { width: windowWidth } = useWindowSize();
+
+    const isMobile = windowWidth < 768
 
     if (isLoading) return (
         <div className="w-full h-full relative">
@@ -38,21 +43,22 @@ export const StatsSettings = () => {
     console.log("Error loading stats: ", error)
 
     return (
-        <div className="flex flex-col gap-5">
-            <div className="flex flex-row items-start justify-between">
-                <div className="flex flex-col">
-                    <p className="text-lg mb-5">Total</p>
-                    <span>
-                        <p className="font-mono text-4xl">{stats?.summaryData.totalChats}</p>
-                        <p className="font-extralight text-xl">Chats</p>
+        <div className="flex flex-col gap-5 pb-8 md:pb-0">
+            <div className="flex md:flex-row flex-col md:items-start items-center justify-between">
+                <p className="text-lg mb-5 md:hidden">Total</p>
+                <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
+                    <p className="text-lg mb-5 hidden md:block">Total</p>
+                    <span className="col-span-2">
+                        <p className="font-mono text-4xl text-right md:text-left">{stats?.summaryData.totalChats}</p>
+                        <p className="font-extralight text-xl text-right md:text-left">Chats</p>
                     </span>
-                    <Separator className="my-7" />
-                    <span>
+                    <Separator className="md:my-7" orientation={isMobile ? 'vertical' : 'horizontal'} />
+                    <span className="col-span-2">
                         <p className="font-mono text-4xl">{stats?.summaryData.totalMessages}</p>
                         <p className="font-extralight text-xl">Messages</p>
                     </span>
                 </div>
-                <div className="-mt-3.5 -mr-4">
+                <div className="-mt-3.5 md:-mr-2.5">
                     {stats?.activityHeatmap &&
                         <HeatmapCalendar
                             activityHeatmap={stats.activityHeatmap}
@@ -66,12 +72,12 @@ export const StatsSettings = () => {
                         <p className="font-mono text-2xl w-10 text-center">
                             {index + 1}
                         </p>
-                        <span key={chat.id} className="w-5/6 bg-sidebar rounded-md border border-muted py-3 px-5 inline-flex items-center gap-4 justify-between">
+                        <span key={chat.id} className="md:w-5/6 w-11/12 bg-sidebar rounded-md border border-muted md:py-3 py-2 md:px-5 px-3 inline-flex items-center gap-4 justify-between">
                             <span>
                                 <MessageSquare size={18} />
                             </span>
                             <span className="space-y-0.5 w-full">
-                                <p className="text-md truncate max-w-56">
+                                <p className="text-md truncate md:max-w-56 max-w-48">
                                     {chat.title}
                                 </p>
                                 <span className="flex w-full flex-row items-center justify-between">
@@ -93,7 +99,7 @@ export const StatsSettings = () => {
                     </span>
                 ))
                 : <div className="w-full flex items-center justify-center gap-2">
-                    <InfoIcon size={16}/>
+                    <InfoIcon size={16} />
                     <p className="text-sm">No chats exist yet</p>
                 </div>}
         </div>

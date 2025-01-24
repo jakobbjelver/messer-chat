@@ -324,7 +324,7 @@ export function MultimodalInput({
         value={input}
         onChange={handleInput}
         className={cx(
-          'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(80dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
+          'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
           `rounded-xl ring-1 ring-zinc-600 ${isDragActive ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
           className,
         )}

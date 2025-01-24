@@ -181,7 +181,7 @@ export const PreviewMessage = ({
           />
 
           {message.role === 'assistant' && (
-            <span className='flex flex-row gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-xs'>
+            <span className='flex flex-row flex-wrap gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-xs'>
               {messageDetails.map((detail, index) => (
                 <React.Fragment key={index}>
                   {index > 0 && detail.text && '•'}
@@ -238,14 +238,14 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
 
   return (
     <motion.div
-      className="w-full mx-auto max-w-3xl group/message"
+      className="w-full mx-auto md:max-w-3xl max-w-full group/message"
       initial={{ y: 5, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       data-role={role}
     >
       <div
         className={cx(
-          'flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl max-w-xl group-data-[role=user]/message:py-2 rounded-3xl',
+          'group-data-[role=user]/message:bg-primary group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-4 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-s-3xl rounded-tr-3xl rounded-br-sm',
           {
             'group-data-[role=user]/message:bg-muted': true,
           },
@@ -257,13 +257,13 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
         </div>}
 
 
-        <Card className='min-w-72'>
+        <Card className='md:min-w-72 max-w-xs md:max-w-xl w-full md:w-fit'>
           <CardHeader className='pb-3 font-bold flex flex-row gap-3 items-center'>
             <AlertCircle className='text-destructive' />
             {error?.name || 'Something went wrong'}
           </CardHeader>
-          <CardDescription className='px-6 py-2 text-base min-w-72 max-w-fit flex flex-row items-center justify-between'>
-            {error?.message || 'An unknown error occured'}
+          <CardDescription className='px-6 py-2 w-full text-base flex md:flex-row flex-col md:items-center items-end justify-between gap-4 md:gap-0'>
+           <p className='text-left w-full'>{error?.message || 'An unknown error occured'}</p> 
             <Button className='ml-5'
               onClick={() => retry({ headers: { 'retryMessageId': 'null' } })}
               variant={'secondary'}

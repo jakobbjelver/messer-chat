@@ -215,12 +215,16 @@ export const AcademiaSettings = ({
                         </div>
                         : (
                             <span className="flex flex-col items-center justify-center h-40">
-                                <UploadIcon size={32} className="mb-4" />
-                                <span className="inline-flex items-center gap-2">
+                                <UploadIcon size={32} className="mb-4 md:block hidden" />
+                                <span className="md:inline-flex hidden items-center gap-2">
                                     <p>Drag and Drop</p>
                                     <p className="text-sm text-muted-foreground">or</p>
                                     <p className="underline underline-offset-2">Browse</p>
                                 </span>
+                                <Button variant={'secondary'} className="md:hidden" size={'lg'}>
+                                <UploadIcon size={16}/>
+                                    Upload
+                                </Button>
                                 <p className="text-xs text-muted-foreground mt-4">Supported file types: PDF</p>
                             </span>
                         )}
