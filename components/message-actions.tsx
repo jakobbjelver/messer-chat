@@ -4,7 +4,7 @@ import { useSWRConfig } from 'swr';
 import { useCopyToClipboard } from 'usehooks-ts';
 
 import type { Vote } from '@/lib/db/schema';
-import { getMessageIdFromAnnotations, getValueFromMessageData } from '@/lib/utils';
+import { getMessageIdFromAnnotations, getValueFromMessageData, parseSettings } from '@/lib/utils';
 
 import { ThumbDownIcon, ThumbUpIcon } from './icons';
 import { Button } from './ui/button';
@@ -14,10 +14,17 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from './ui/tooltip';
-import { Copy, CopyCheck, Info, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { Info, RotateCcw } from 'lucide-react';
 import { CopyButton } from './copy-button';
-import { formatRelative } from 'date-fns';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { ParsedSettings, UISettings } from '@/types';
+import { isEmpty } from 'lodash';
+import { useRef } from 'react';
+
 
 export function MessageActions({
   chatId,
@@ -34,6 +41,7 @@ export function MessageActions({
 }) {
   const { mutate } = useSWRConfig();
   const [_, copyToClipboard] = useCopyToClipboard();
+  const ref = useRef(null)
 
   if (isLoading) return null;
   if (message.role === 'user') return null;
@@ -41,10 +49,20 @@ export function MessageActions({
     return null;
 
   const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
+  const settingsString = getValueFromMessageData(message.data, 'settings') as string | undefined
+  let parsedSettings: ParsedSettings = {};
+
+  try {
+    const settings = settingsString && JSON.parse(settingsString) as UISettings
+    parsedSettings = settings ? parseSettings(settings) : {}
+  } catch (error) {
+    console.error("Failed to JSON parse settings message details")
+  }
+
 
   return (
     <TooltipProvider delayDuration={0}>
-      <div className="flex flex-row gap-1">
+      <div className="flex flex-row gap-1" ref={ref}>
         <Tooltip>
           <TooltipTrigger asChild>
             <CopyButton content={message.content} />
@@ -177,45 +195,55 @@ export function MessageActions({
           <TooltipContent>Downvote Response</TooltipContent>
         </Tooltip>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
+        {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) ? <Popover>
+          <PopoverTrigger asChild>
             <Button
               className='size-8 text-muted-foreground'
               variant="outline"
               size={'icon'}
-              onClick={async () => {
-                await copyToClipboard(message.content as string);
-                toast.success('Copied to clipboard!');
-              }}
             >
               <Info />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>{knowledgeBases && knowledgeBases.length ?
-          <div>
-            <p className='font-bold'>Knowledge base{knowledgeBases.length > 1 ? 's' : ''}</p>
-            <p className='font-extralight'>{knowledgeBases.join(', ')}</p>
-          </div>
-             : 'No additional info'}</TooltipContent>
-        </Tooltip>
-
+          </PopoverTrigger>
+          <PopoverContent className='w-fit max-w-sm z-[10] text-sm' side='top'>
+            <>
+              {(knowledgeBases && knowledgeBases.length) ? <div className='mb-2'>
+                <p className='font-bold text-sm'>Knowledge base{(knowledgeBases.length) !== 1 ? 's' : ''}</p>
+                <p className='font-extralight text-sm'>{knowledgeBases.join(', ')}</p>
+              </div> : null}
+              {!isEmpty(parsedSettings) && <div className='space-y-2'>
+                {Object.entries(parsedSettings).map(([category, items]) => (
+                  !isEmpty(items) && <div key={category}>
+                    <h2 className='font-bold text-sm'>{category}</h2>
+                    {Object.entries(items).map(([key, value]) => (
+                      <p key={key} className='text-sm'>
+                        <span className='font-normal'>{key}:</span><span className='font-extralight'> {typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value}</span>
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>}
+            </>
+          </PopoverContent>
+        </Popover> 
+        : null}
       </div>
     </TooltipProvider>
   );
 }
 // Knowledge bases
-  // Philosophy, RP
+// Philosophy, RP
 // Settings
-  // Special
-    // Emoji mode
-    // Pirate mode
-  // Instructions
-    // Custom background
-    // Custom base
-  // Academia
-    // APA/Custom/Default etc style
-  // Advanced
-    // Temperature: 0.5
-    // Max tokens: 3500
-  
+// Special
+// Emoji mode
+// Pirate mode
+// Instructions
+// Custom background
+// Custom base
+// Academia
+// APA/Custom/Default etc style
+// Advanced
+// Temperature: 0.5
+// Max tokens: 3500
+
 

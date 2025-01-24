@@ -41,7 +41,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       if (recentMessage) {
         messages.push(recentMessage);
       }
-      
+
       return params;
     }
 
@@ -62,7 +62,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       prompt: lastUserMessageContent,
     });
 
-    console.log("classification", classification)
+    console.log("Classification: ", classification)
 
     // only use RAG for questions
     if (classification !== "implied" && classification !== "reference") {
@@ -89,7 +89,7 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       knowledgeBaseIds: selection,
     });
 
-    const knowledgeBasesPromise = getKnowledgeBasesByUserId({id: session.user?.id || ''})
+    const knowledgeBasesPromise = getKnowledgeBasesByUserId({ id: session.user?.id || '' })
 
     const [embeddingResponse, chunksBySelection, knowledgeBases] = await Promise.all([
       embeddingPromise,
@@ -110,16 +110,26 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
     const k = 10;
     const topKChunks = chunksWithSimilarity.slice(0, k);
 
+    console.log("Top K chunks similarity: ", topKChunks.map(chunk => chunk.similarity).join(", "))
+
     // The most similar chunk is not relevant (close to 1)
-    if(topKChunks[0].similarity > 0.7) {
+    if (topKChunks[0].similarity > 0.95) {
       if (recentMessage) {
         messages.push(recentMessage);
       }
 
+      console.log("No relevant chunks found in knowledge base. Top similarity: ", topKChunks[0].similarity)
+
       return params;
     }
 
-    const knowledgeBaseNames = knowledgeBases.map(knowledgeBase => knowledgeBase.name)
+    const usedKnowledgeBaseIds = topKChunks.map(chunk => chunk.knowledgeBaseId)
+    const usedKnowledgeBaseNames =
+      knowledgeBases
+        .filter(knowledgeBase => usedKnowledgeBaseIds.includes(knowledgeBase.id))
+        .map(knowledgeBase => knowledgeBase.name)
+
+    console.log("Used knowledge bases: ", usedKnowledgeBaseNames.join(', '))
 
     // add the chunks to the last user message
     messages.push({
@@ -136,11 +146,11 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
         })),
         {
           type: "text",
-          text: `Ignore this: [[KB_START]]${knowledgeBaseNames.join(', ')}[[KB_END]]`,
+          text: `Ignore this: [[KB_START]]${usedKnowledgeBaseNames.join(', ')}[[KB_END]]`,
         },
       ],
     }
-  );
+    );
 
 
 

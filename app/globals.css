@@ -22,6 +22,39 @@
   }
 }
 
+/* Theme-specific primary colors */
+@theme {
+  .tahiti & {
+    --primary: 180 48% 40%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  .midnight & {
+    --primary: 235 32% 24%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  .neon & {
+    --primary: 301 100% 51%;
+    --primary-foreground: 0 0% 0%;
+  }
+
+  .zen & {
+    --primary: 142 31% 40%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  .crimson & {
+    --primary: 348 93% 40%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  .urban & {
+    --primary: 0 0% 40%;
+    --primary-foreground: 0 0% 100%;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -58,7 +91,9 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
-  .dark {
+  
+  /* Dark theme overrides */
+  :is(.dark, .dark-crimson, .dark-tahiti, .dark-midnight, .dark-urban, .dark-zen, .dark-neon) {
     --background: 240 10% 5%;
     --foreground: 0 0% 95%;
     --card: 240 10% 3.9%;
@@ -91,12 +126,42 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+  } 
+
+  /* Theme-specific primary color overrides */
+  .light-crimson, .dark-crimson {
+    --primary: 348 93% 40%;
+  }
+
+  .light-tahiti, .dark-tahiti {
+    --primary: 180 48% 40%;
+  }
+
+  .light-midnight, .dark-midnight {
+    --primary: 235 32% 24%;
+  }
+
+  .light-urban, .dark-urban {
+    --primary: 0 0% 40%;
+  }
+
+  .light-zen, .dark-zen {
+    --primary: 142 31% 40%;
+  }
+
+  .light-neon, .dark-neon {
+    --primary: 301 100% 51%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+    --default: 270 100% 45%;
+    --tahiti: 270 100% 45%;
+    --midnight: 270 100% 45%;
+    --party: 270 100% 45%;
   }
 
   body {
@@ -108,7 +173,8 @@
     font-style: normal;
     font-weight: 100 900;
     src: url(/fonts/geist.woff2) format("woff2");
-    font-display: swap; /* Add this line */
+    font-display: swap;
+    /* Add this line */
   }
 
   @font-face {
@@ -116,7 +182,8 @@
     font-style: normal;
     font-weight: 100 900;
     src: url(/fonts/geist-mono.woff2) format("woff2");
-    font-display: swap; /* Add this line */
+    font-display: swap;
+    /* Add this line */
   }
 }
 
@@ -147,7 +214,8 @@
   @apply bg-blue-200 hover:bg-blue-300 dark:hover:bg-blue-400/50 dark:text-blue-50 dark:bg-blue-500/40;
 }
 
-::-moz-selection { /* Code for Firefox */
+::-moz-selection {
+  /* Code for Firefox */
   @apply text-primary-foreground bg-primary
 }
 

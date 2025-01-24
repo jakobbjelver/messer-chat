@@ -47,7 +47,10 @@ export const KnowledgeBase = ({
                         className="relative md:size-8 size-10"
                     >
                         <LibraryBig />
-                        <Badge variant={'foreground'} className="absolute -top-2 -right-2 px-2 scale-75 font-mono">{selectedKnowledgeBaseIds?.length || 0}</Badge>
+                        {selectedKnowledgeBaseIds?.length ?
+                            <Badge variant={'secondary'} className="absolute -top-2 -right-2 px-2 scale-75 font-mono">
+                                {selectedKnowledgeBaseIds.length}
+                            </Badge> : null}
                     </Button>
                 </DialogTrigger>
             </BetterTooltip>

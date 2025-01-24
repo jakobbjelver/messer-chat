@@ -6,56 +6,61 @@ export function useScrollToBottom<T extends HTMLElement>(
   const containerRef = useRef<T>(null);
   const endRef = useRef<T>(null);
   const [isUserScrolledUp, setIsUserScrolledUp] = useState(false);
-
+  const [hasRendered, setHasRendered] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
     const end = endRef.current;
 
-
-    if (container && end && isLoading && !isUserScrolledUp) {
+    if (container && end) {
       const scrollToBottom = () => {
         end.scrollIntoView({ behavior: 'instant', block: 'end' });
       };
 
-      const observer = new MutationObserver(scrollToBottom);
+      if (!hasRendered) {
+        scrollToBottom();
+        setHasRendered(true);
+      }
 
-      observer.observe(container, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        characterData: true,
-      });
+      if (isLoading && !isUserScrolledUp) {
+        const observer = new MutationObserver(scrollToBottom);
 
-      scrollToBottom() // Initial scroll to bottom when loading starts
+        observer.observe(container, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          characterData: true,
+        });
 
-      const handleScroll = () => {
-        if (container.scrollHeight - container.scrollTop !== container.clientHeight) {
-          setIsUserScrolledUp(true);
-        }
-      };
+        scrollToBottom() // Initial scroll to bottom when loading starts
 
-      container.addEventListener('scroll', handleScroll);
+        const handleScroll = () => {
+          if (container.scrollHeight - container.scrollTop !== container.clientHeight) {
+            setIsUserScrolledUp(true);
+          }
+        };
 
+        container.addEventListener('scroll', handleScroll);
 
-      return () => {
-        observer.disconnect();
-        container.removeEventListener('scroll', handleScroll);
-      };
+        return () => {
+          observer.disconnect();
+          container.removeEventListener('scroll', handleScroll);
+        };
+      }
+      else {
+          const handleScroll = () => {
+              if (container.scrollHeight - container.scrollTop === container.clientHeight) {
+                setIsUserScrolledUp(false);
+              }
+            };
+    
+            container.addEventListener('scroll', handleScroll);
+            return () => {
+                container.removeEventListener('scroll', handleScroll);
+            };
+      }
     }
-    else if (container) {
-      const handleScroll = () => {
-        if (container.scrollHeight - container.scrollTop === container.clientHeight) {
-          setIsUserScrolledUp(false);
-        }
-      };
-
-      container.addEventListener('scroll', handleScroll);
-      return () => {
-        container.removeEventListener('scroll', handleScroll);
-      };
-    }
-  }, [isLoading, isUserScrolledUp]);
+  }, [isLoading, isUserScrolledUp, hasRendered]);
 
   return [containerRef, endRef];
 }

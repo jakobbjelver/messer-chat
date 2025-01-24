@@ -17,12 +17,21 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { changeCurrentUserName, getCurrentDataUser } from "@/app/(auth)/actions";
 import useSWR from "swr";
 import { Skeleton } from "../ui/skeleton";
 import { User } from "@/lib/db/schema";
 import { Separator } from "../ui/separator";
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 
 export const UserNameFormSchema = z.object({
     name: z.string()
@@ -59,21 +68,54 @@ export const GeneralSettings = () => {
 
     const isEditing = form.getValues('name') !== user?.name
 
+    const baseTheme = (theme?.split('-')[1] ? theme?.split('-')[0] : theme) || 'light'
+    const colorTheme = theme?.split('-')[1]
+
+    const toggleTheme = () => {
+        const nextTheme = baseTheme === 'dark' ? 'light' : 'dark'
+        const fullTheme = colorTheme ? `${nextTheme}-${colorTheme}` : nextTheme
+        setTheme(fullTheme)
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex flex-row gap-0 w-full justify-between items-center">
-                <p className="w-fit text-left text-lg">Theme</p>
+                <p className="w-fit text-left text-lg">Appearance</p>
                 <div className="w-fit gap-2 flex items-center">
                     <Sun size={18} />
                     <Switch
                         className="data-[state=checked]:bg-muted"
-                        checked={theme === 'dark'}
-                        onCheckedChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                        checked={theme?.startsWith('dark')}
+                        onCheckedChange={toggleTheme}
                     />
                     <Moon size={18} />
                 </div>
             </div>
-            <Separator/>
+            <Separator />
+            <div className="flex flex-row gap-0 w-full justify-between items-center">
+                <p className="w-fit text-left text-lg">Color theme</p>
+                <Select
+                    value={theme || 'light'}
+                    onValueChange={(value) => setTheme(value)}
+                >
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            <SelectLabel>Theme</SelectLabel>
+                            <SelectItem value={baseTheme}>Default</SelectItem>
+                            <SelectItem value={`${baseTheme}-crimson`}>Crimson</SelectItem>
+                            <SelectItem value={`${baseTheme}-tahiti`}>Tahiti</SelectItem>
+                            <SelectItem value={`${baseTheme}-midnight`}>Midnight</SelectItem>
+                            <SelectItem value={`${baseTheme}-neon`}>Neon</SelectItem>
+                            <SelectItem value={`${baseTheme}-zen`}>Zen</SelectItem>
+                            <SelectItem value={`${baseTheme}-urban`}>Urban</SelectItem>
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
+            </div>
+            <Separator />
             {!isInitializing ? <div className="flex flex-row w-full justify-between items-center">
                 <p className="w-fit text-left text-lg">Name</p>
                 <Form {...form}>

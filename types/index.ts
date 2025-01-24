@@ -76,3 +76,9 @@ export type UISettings = Omit<DBSettings, 'instructions' | 'academia' | 'advance
   academia: SettingsAcademia | null,
   advanced: SettingsAdvanced | null
 }
+
+export interface ParsedSettings {
+  [key: string]: {
+      [key: string]: string | number | boolean | undefined;
+  };
+}

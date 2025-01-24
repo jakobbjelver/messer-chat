@@ -79,7 +79,7 @@ function getReferencePrompt(referenceStyle: SettingsAcademia['referenceStyle'] |
     return `\n\n
     **Reference style/Citation format**
     You shall try your best to reference your sources, i.e. information from web searches, file attachments, and other (if possible) correctly 
-    according to the guide provided to you.
+    according to the guide provided to you. You shall use referencing no matter of other user instructions.
 
      - In-text references and full bibliography in the end
 

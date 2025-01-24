@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/accordion"
 import { Newspaper } from 'lucide-react';
 import PrefetchLink from './prefetch-link';
+import { cn } from '@/lib/utils';
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
@@ -66,7 +67,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         </div>
       ) : (
         <code
-          className={`${className} text-sm bg-zinc-100 dark:bg-zinc-800 text-foreground py-0.5 px-1 rounded-md`}
+          className={`${className} text-sm bg-muted text-foreground py-0.5 px-1 rounded-md`}
           {...props}
         >
           {children}
@@ -123,11 +124,22 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         )
       }
       return <section {...props}>{children}</section>
+    },
+    table: ({ node, children, ...props }) => {
+      return (
+        <div className='overflow-x-auto'>
+          <table className='table-auto' {...props}>
+            {children}
+          </table>
+        </div>
+      )
     }
   };
 
   return (
-    <div className="relative prose prose-stone group-data-[role=user]/message:prose-invert group-data-[role=user]/message:text-primary-foreground group-data-[role=assistant]/message:dark:prose-invert dark:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">
+    <div className={cn(
+      "relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent",
+      )}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>

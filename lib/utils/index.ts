@@ -16,10 +16,11 @@ import type { Chat, Message as DBMessage, DBSettings } from '@/lib/db/schema';
 import { SearchResult } from '@/components/app-sidebar';
 import absoluteUrl from 'next-absolute-url';
 import { useIsClient } from 'usehooks-ts';
-import { CustomReferenceStyleFile, SettingsAcademia, SettingsAdvanced, SettingsInstructions, UISettings } from '@/types';
+import { CustomReferenceStyleFile, ParsedSettings, SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsReferenceStyles, UISettings } from '@/types';
 import { deleteKnowledgeBase, saveKnowledgeBase } from '../db/queries';
 import { getCurrentDataUser } from '@/app/(auth)/actions';
 import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
+import { defaultParameterValues } from '@/components/settings/advanced';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -330,11 +331,11 @@ export function mapStreamingDataToMessages(streamingData: JSONValue[] | undefine
   // Create a new array to hold the updated messages
   const updatedAssistantMessages = reversedAssistantMessages.map((message, index) => {
     // If the message is from the assistant, map the last streaming data
-      if (reversedStreamingData.length > 0 && !message.data) {
-        // Assign the last streaming data to message.data
-        message.data = reversedStreamingData[index]; // Get the last element and remove it from the array
-      }
-    
+    if (reversedStreamingData.length > 0 && !message.data) {
+      // Assign the last streaming data to message.data
+      message.data = reversedStreamingData[index]; // Get the last element and remove it from the array
+    }
+
     // If the message is from the user, do not modify message.data
     return message;
   });
@@ -342,7 +343,7 @@ export function mapStreamingDataToMessages(streamingData: JSONValue[] | undefine
   const updatedMessages = messages.map((message) => (
     updatedAssistantMessages.find(am => am.id == message.id)
   ))
-  .filter(message => !!message)
+    .filter(message => !!message)
 
   return updatedMessages;
 }
@@ -448,7 +449,7 @@ export async function uploadCustomReferenceStyleFile(file: File, knowledgeBaseId
         contentType: contentType as string,
         size: file.size,
         lastModifiedAt: file.lastModified,
-        knowledgeBaseId 
+        knowledgeBaseId
       } as CustomReferenceStyleFile;
     }
 
@@ -483,5 +484,54 @@ export async function deleteCustomReferenceStyleFile(knowledgeBaseId: string, fi
     console.error(error)
     throw error
   }
+}
+
+export function parseSettings(settings: UISettings | undefined): ParsedSettings {
+  const parsed: ParsedSettings = {};
+
+  if(!settings) return parsed
+
+  if (settings.instructions) {
+    parsed["Custom Instructions"] = {};
+    if (settings.instructions.background?.active) {
+      parsed["Custom Instructions"]["Background info"] = 'Active';
+    }
+    if (settings.instructions.base?.active) {
+      parsed[" Custom Instructions"]["Base prompt"] = 'Active';
+    }
+  }
+
+  if (settings.academia?.referenceStyle && settings.academia.referenceStyle.value !== SettingsReferenceStyles.DEFAULT) {
+    parsed["Academia"] = {};
+    parsed["Academia"]["Reference Style"] = settings.academia.referenceStyle.value;
+  }
+
+  if (settings.advanced?.specialModes) {
+    parsed["Special Modes"] = {};
+    for (const key in settings.advanced?.specialModes) {
+      if (settings.advanced?.specialModes.hasOwnProperty(key)) {
+        const modeName = key.replace("is", "").replace(/([A-Z])/g, ' $1').trim();
+        const isEnabled = settings.advanced.specialModes[key as keyof typeof settings.advanced.specialModes]
+        if(!isEnabled) continue
+        parsed["Special Modes"][modeName] = 'Enabled';
+      }
+    }
+  }
+
+  if (settings.advanced?.parameters) {
+    parsed["Advanced"] = {};
+    for (const key in settings.advanced.parameters) {
+        if (settings.advanced.parameters.hasOwnProperty(key)) {
+          const value = settings.advanced.parameters[key as keyof typeof settings.advanced.parameters];
+            const isDefault = value === defaultParameterValues[key as keyof typeof defaultParameterValues];
+            if(isDefault) continue
+            let paramName = key.replace(/([A-Z])/g, ' $1').trim();
+            paramName = paramName.charAt(0).toUpperCase() + paramName.slice(1);
+            parsed["Advanced"][paramName] = value;
+        }
+    }
+}
+
+  return parsed;
 }
 

@@ -14,7 +14,7 @@
     import { Switch } from "../ui/switch";
     import { BetterTooltip } from "../ui/tooltip";
 
-    const defaultValue = {
+    export const defaultParameterValues = {
         temperature: 1,
         maxTokens: 8192,
         frequencyPenalty: 0,
@@ -29,20 +29,20 @@
         onSave: (updatedSettings: Partial<UISettings>) => Promise<void>
     }) => {
 
-        const [temperature, setTemperature] = useState<number>(advancedSettings?.parameters?.temperature || defaultValue.temperature)
-        const [maxTokens, setMaxTokens] = useState<number>(advancedSettings?.parameters?.maxTokens || defaultValue.maxTokens)
-        const [frequencyPenalty, setFrequencyPenalty] = useState<number>(advancedSettings?.parameters?.frequencyPenalty || defaultValue.frequencyPenalty)
-        const [presencePenalty, setPresencePenalty] = useState<number>(advancedSettings?.parameters?.presencePenalty || defaultValue.presencePenalty)
+        const [temperature, setTemperature] = useState<number>(advancedSettings?.parameters?.temperature || defaultParameterValues.temperature)
+        const [maxTokens, setMaxTokens] = useState<number>(advancedSettings?.parameters?.maxTokens || defaultParameterValues.maxTokens)
+        const [frequencyPenalty, setFrequencyPenalty] = useState<number>(advancedSettings?.parameters?.frequencyPenalty || defaultParameterValues.frequencyPenalty)
+        const [presencePenalty, setPresencePenalty] = useState<number>(advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty)
 
 
         useUnmount(() => {
 
             const oldAdvanced = {
                 parameters: {
-                    temperature: advancedSettings?.parameters?.temperature || defaultValue.temperature,
-                    maxTokens: advancedSettings?.parameters?.maxTokens || defaultValue.maxTokens,
-                    frequencyPenalty: advancedSettings?.parameters?.frequencyPenalty || defaultValue.frequencyPenalty,
-                    presencePenalty: advancedSettings?.parameters?.presencePenalty || defaultValue.presencePenalty,
+                    temperature: advancedSettings?.parameters?.temperature || defaultParameterValues.temperature,
+                    maxTokens: advancedSettings?.parameters?.maxTokens || defaultParameterValues.maxTokens,
+                    frequencyPenalty: advancedSettings?.parameters?.frequencyPenalty || defaultParameterValues.frequencyPenalty,
+                    presencePenalty: advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty,
                 },
                 specialModes: {
                 }
@@ -81,7 +81,7 @@
                     </div>
                     <div className="inline-flex items-center gap-2">
                         <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
-                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setTemperature(defaultValue.temperature)}>
+                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setTemperature(defaultParameterValues.temperature)}>
                                 <RotateCcw />
                             </Button>
                         </BetterTooltip>
@@ -97,7 +97,7 @@
                     </div>
                     <div className="inline-flex items-center gap-2">
                         <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
-                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setMaxTokens(defaultValue.maxTokens)}>
+                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setMaxTokens(defaultParameterValues.maxTokens)}>
                                 <RotateCcw />
                             </Button>
                         </BetterTooltip>
@@ -113,7 +113,7 @@
                     </div>
                     <div className="inline-flex items-center gap-2">
                         <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
-                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setFrequencyPenalty(defaultValue.frequencyPenalty)}>
+                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setFrequencyPenalty(defaultParameterValues.frequencyPenalty)}>
                                 <RotateCcw />
                             </Button>
                         </BetterTooltip>
@@ -129,7 +129,7 @@
                     </div>
                     <div className="inline-flex items-center gap-2">
                         <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
-                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setPresencePenalty(defaultValue.presencePenalty)}>
+                            <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setPresencePenalty(defaultParameterValues.presencePenalty)}>
                                 <RotateCcw />
                             </Button>
                         </BetterTooltip>

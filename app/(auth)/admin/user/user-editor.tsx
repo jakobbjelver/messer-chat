@@ -44,7 +44,7 @@ export default function UserEditor({ user }: { user: User }) {
     return (
             <div>
                 <div className="flex flex-col items-center justify-center gap-2 text-center sm:px-16">
-                    <h3 className="text-3xl font-bold dark:text-zinc-50">{actionName} user</h3>
+                    <h3 className="text-3xl font-bold ">{actionName} user</h3>
                 </div>
                 <UserForm action={handleSubmit} existingUser={user}>
                     <SubmitButton isSuccessful={isSuccessful}>{actionName}</SubmitButton>
