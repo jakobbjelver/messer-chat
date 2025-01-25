@@ -28,7 +28,6 @@ import { CallStackFormatter } from './callstack-formater';
 import { formatRelative } from 'date-fns';
 import { getValueFromMessageData } from '@/lib/utils';
 import { Encyclopedia } from './tools/encyclopedia';
-import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 import React from 'react';
 import { MessageDetails } from './message-details';
 
@@ -61,7 +60,7 @@ export const PreviewMessage = ({
     >
       <div
         className={cx(
-          'group-data-[role=user]/message:bg-primary group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-4 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-s-3xl rounded-tr-3xl rounded-br-sm',
+          'group-data-[role=user]/message:bg-gradient-to-t from-primary-variant to-primary-alternative group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-4 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-s-3xl rounded-tr-3xl rounded-br-sm',
         )}
       >
         {message.role === 'assistant' && (

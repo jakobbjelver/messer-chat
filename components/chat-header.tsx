@@ -56,8 +56,9 @@ export function ChatHeader(
           <div className='order-2'>
             <ShareDialog chatId={chatId} />
           </div>
-          <div className='order-2'>
-          <Settings />          </div>
+          <div className='order-2 ml-auto'>
+            <Settings />
+          </div>
 
         </>
       ) :
@@ -67,11 +68,12 @@ export function ChatHeader(
               <ShareDialog chatId={chatId} />
             </div>
             <div className='order-2'>
-            <Settings />            </div>
+              <Settings />
+            </div>
 
           </>
         )}
-     <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
+      <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
       <UsageCard
         selectedModelId={selectedModelId}
         usage={usage}

@@ -136,7 +136,7 @@ export const Settings = () => {
                     </Button>
                 </DialogTrigger>
             </BetterTooltip>
-            <DialogContent className="md:max-w-2xl w-full max-w-screen-md md:h-[500px] h-[750px] flex flex-col pr-0">
+            <DialogContent className="md:max-w-2xl w-full max-w-screen-md md:h-[500px] h-[750px] max-h-screen flex flex-col pr-0">
                 <DialogHeader className="w-fit relative font-bold text-lg">
                     <DialogTitle>Settings</DialogTitle>
                     {false &&
