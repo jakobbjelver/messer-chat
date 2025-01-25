@@ -18,7 +18,7 @@ export function Browse({
 
     if(!content) {
         return (
-            <ThinkingMessage>
+            <ThinkingMessage time={null}>
                 <Compass size={18} />
                 Browsing
             </ThinkingMessage>

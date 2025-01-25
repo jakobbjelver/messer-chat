@@ -15,7 +15,7 @@ export function Calculate({
 
     if(!content) {
         return (
-            <ThinkingMessage>
+            <ThinkingMessage time={null}>
                 <Calculator size={18} />
                 Calculating
             </ThinkingMessage>

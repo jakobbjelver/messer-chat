@@ -19,7 +19,7 @@ export function Encyclopedia({
 
     if(!content) {
         return (
-            <ThinkingMessage>
+            <ThinkingMessage time={null}>
                 <Compass size={18} />
                 Looking for...
             </ThinkingMessage>

@@ -17,7 +17,7 @@ export function Search({
 
     if(!content) {
         return (
-            <ThinkingMessage>
+            <ThinkingMessage time={null}>
                 <SearchIcon size={18} />
                 Searching
             </ThinkingMessage>
