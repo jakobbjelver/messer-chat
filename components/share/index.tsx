@@ -64,6 +64,7 @@ export function Share({
                         isLoading={false}
                         vote={undefined} // No vote (should disable)
                         retry={null} // No retry
+                        time={null}
                     />
                 ))}
 
