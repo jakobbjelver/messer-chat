@@ -56,9 +56,8 @@ export function MessageActions({
     const settings = settingsString && JSON.parse(settingsString) as UISettings
     parsedSettings = settings ? parseSettings(settings) : {}
   } catch (error) {
-    console.error("Failed to JSON parse settings message details")
+    console.error("Failed to JSON parse settings message details: ", error)
   }
-
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -231,19 +230,5 @@ export function MessageActions({
     </TooltipProvider>
   );
 }
-// Knowledge bases
-// Philosophy, RP
-// Settings
-// Special
-// Emoji mode
-// Pirate mode
-// Instructions
-// Custom background
-// Custom base
-// Academia
-// APA/Custom/Default etc style
-// Advanced
-// Temperature: 0.5
-// Max tokens: 3500
 
 

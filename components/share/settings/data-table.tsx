@@ -132,7 +132,7 @@ export function DataTable<TData extends ShareChat, TValue>({
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
-                                            className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive dark:text-red-500"
+                                            className="cursor-pointer text-destructive focus:bg-destructive/15 focus:text-destructive"
                                             onSelect={() => onDelete([row.original.share.id])}
                                         >
                                             <TrashIcon />

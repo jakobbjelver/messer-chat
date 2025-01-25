@@ -56,6 +56,7 @@
     "axios": "^1.7.8",
     "bcrypt-ts": "^5.0.2",
     "cheerio": "^1.0.0",
+    "chroma-js": "^3.1.2",
     "class-variance-authority": "^0.7.0",
     "classnames": "^2.5.1",
     "clsx": "^2.1.1",
@@ -110,6 +111,7 @@
     "react-scroll-to-bottom": "^4.2.0",
     "react-syntax-highlighter": "^15.6.1",
     "react-syntax-highlighter-virtualized-renderer": "^1.1.0",
+    "react-timer-hook": "^3.0.8",
     "react-virtualized": "^9.22.5",
     "react-window": "^1.8.10",
     "remark-gfm": "^4.0.0",
@@ -131,6 +133,7 @@
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
     "@tailwindcss/typography": "^0.5.15",
+    "@types/chroma-js": "^3.1.0",
     "@types/d3-scale": "^4.0.8",
     "@types/jsdom": "^21.1.7",
     "@types/lodash": "^4.17.13",

@@ -21,6 +21,7 @@ import { deleteKnowledgeBase, saveKnowledgeBase } from '../db/queries';
 import { getCurrentDataUser } from '@/app/(auth)/actions';
 import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
 import { defaultParameterValues } from '@/components/settings/advanced';
+import { isEmpty } from 'lodash';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -489,7 +490,7 @@ export async function deleteCustomReferenceStyleFile(knowledgeBaseId: string, fi
 export function parseSettings(settings: UISettings | undefined): ParsedSettings {
   const parsed: ParsedSettings = {};
 
-  if(!settings) return parsed
+  if (!settings) return parsed
 
   if (settings.instructions) {
     parsed["Custom Instructions"] = {};
@@ -498,6 +499,10 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
     }
     if (settings.instructions.base?.active) {
       parsed[" Custom Instructions"]["Base prompt"] = 'Active';
+    }
+
+    if (parsed["Custom Instructions"] && Object.keys(parsed["Custom Instructions"]).length === 0) {
+      delete parsed["Custom Instructions"]
     }
   }
 
@@ -512,25 +517,33 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
       if (settings.advanced?.specialModes.hasOwnProperty(key)) {
         const modeName = key.replace("is", "").replace(/([A-Z])/g, ' $1').trim();
         const isEnabled = settings.advanced.specialModes[key as keyof typeof settings.advanced.specialModes]
-        if(!isEnabled) continue
+        if (!isEnabled) continue
         parsed["Special Modes"][modeName] = 'Enabled';
       }
+    }
+
+    if (parsed["Special Modes"] && Object.keys(parsed["Special Modes"]).length === 0) {
+      delete parsed["Special Modes"]
     }
   }
 
   if (settings.advanced?.parameters) {
     parsed["Advanced"] = {};
     for (const key in settings.advanced.parameters) {
-        if (settings.advanced.parameters.hasOwnProperty(key)) {
-          const value = settings.advanced.parameters[key as keyof typeof settings.advanced.parameters];
-            const isDefault = value === defaultParameterValues[key as keyof typeof defaultParameterValues];
-            if(isDefault) continue
-            let paramName = key.replace(/([A-Z])/g, ' $1').trim();
-            paramName = paramName.charAt(0).toUpperCase() + paramName.slice(1);
-            parsed["Advanced"][paramName] = value;
-        }
+      if (settings.advanced.parameters.hasOwnProperty(key)) {
+        const value = settings.advanced.parameters[key as keyof typeof settings.advanced.parameters];
+        const isDefault = value === defaultParameterValues[key as keyof typeof defaultParameterValues];
+        if (isDefault) continue
+        let paramName = key.replace(/([A-Z])/g, ' $1').trim();
+        paramName = paramName.charAt(0).toUpperCase() + paramName.slice(1);
+        parsed["Advanced"][paramName] = value;
+      }
     }
-}
+
+    if (parsed["Advanced"] && Object.keys(parsed["Advanced"]).length === 0) {
+      delete parsed["Advanced"]
+    }
+  }
 
   return parsed;
 }

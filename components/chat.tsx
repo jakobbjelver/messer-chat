@@ -14,6 +14,7 @@ import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
 import { useRouter } from 'next/navigation';
 import { unstable_serialize } from 'swr/infinite';
+import useStopwatch from '@/hooks/use-stopwatch';
 
 export function Chat({
   id,
@@ -66,6 +67,8 @@ export function Chat({
     }
   );
 
+  const { time: stopwatchTime } = useStopwatch(isLoading);
+
   const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(isLoading);
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
@@ -74,7 +77,6 @@ export function Chat({
   const usage = getValueFromMessageData(messages[messages.length - 1]?.data || streamingData && streamingData[0], 'usage') as LanguageModelUsage
 
   setMessages(mapStreamingDataToMessages(streamingData, messages))
-
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background">
@@ -88,27 +90,34 @@ export function Chat({
         ref={messagesContainerRef}
         className={cn("flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 -mt-4 -mb-4", attachments.length > 0 ? 'pb-12' : 'pb-0')} // Add some padding to absolute attachments
       >
+
+        
         {messages.length === 0 && <Overview />}
 
-        {messages.map((message, index) => (
-          <PreviewMessage
-            key={message.id}
-            chatId={id}
-            message={message}
-            isLoading={isLoading && messages.length - 1 === index}
-            vote={
-              votes
-                ? votes.find((vote) => vote.messageId === message.id)
-                : undefined
-            }
-            retry={messages.length - 1 === index ? reload : null}
-          />
-        ))}
+        {messages.map((message, index) => {
+          const isLastMessage = messages.length - 1 === index;
+          const isUserMessage = message.role === 'user';
+          return (
+            <PreviewMessage
+              key={message.id}
+              chatId={id}
+              message={message}
+              isLoading={isLoading && isLastMessage}
+              vote={
+                votes
+                  ? votes.find((vote) => vote.messageId === message.id)
+                  : undefined
+              }
+              retry={isLastMessage && !isUserMessage ? reload : null}
+              time={isLastMessage && !isUserMessage ? stopwatchTime : null}
+            />
+          )
+        })}
 
         {isLoading &&
           messages.length > 0 &&
           messages[messages.length - 1].role === 'user' && (
-            <ThinkingMessage />
+            <ThinkingMessage time={stopwatchTime} />
           )}
 
         {error && (

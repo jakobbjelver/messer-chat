@@ -94,6 +94,8 @@ export const GeneralSettings = () => {
             <Separator />
             <div className="flex flex-row gap-0 w-full justify-between items-center">
                 <p className="w-fit text-left text-lg">Color theme</p>
+                <div className="flex flex-row items-center gap-3">
+                    <span className="rounded-full size-3 bg-primary"/>
                 <Select
                     value={theme || 'light'}
                     onValueChange={(value) => setTheme(value)}
@@ -114,6 +116,8 @@ export const GeneralSettings = () => {
                         </SelectGroup>
                     </SelectContent>
                 </Select>
+
+                </div>
             </div>
             <Separator />
             {!isInitializing ? <div className="flex flex-row w-full justify-between items-center">

@@ -51,7 +51,7 @@ export const columns: ColumnDef<ShareChat>[] = [
             return (
                 <span className="flex flex-row gap-3 items-center hover:underline underline-offset-2">
                     <LinkIcon size={16} />
-                    <Link href={shareUrl} target="_blank">
+                    <Link href={shareUrl} target="_blank" className="md:max-w-sm max-w-32">
                         <p className="truncate">{title}</p>
                     </Link>
                 </span>

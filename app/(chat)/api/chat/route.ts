@@ -2,6 +2,7 @@ import {
   type Message,
   convertToCoreMessages,
   createDataStreamResponse,
+  smoothStream,
   streamText,
   tool,
 } from 'ai';
@@ -41,7 +42,7 @@ import { Chat } from '@/lib/db/schema';
 import { formatDuration, interval, intervalToDuration } from 'date-fns';
 import { SettingsReferenceStyles } from '@/types';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 type AllowedTools =
   | 'browse'
@@ -242,7 +243,7 @@ export async function POST(request: Request) {
     console.log("SYSTEM PROMPT: \n\n", systemPrompt)
 
     // immediately start streaming (solves RAG issues with status, etc.)
-    const streamResponse = createDataStreamResponse({
+    return createDataStreamResponse({
       execute: async dataStream => {
 
         const result = streamText({
@@ -255,6 +256,7 @@ export async function POST(request: Request) {
               selection: selectedKnowledgeBaseIds,
             },
           },
+          experimental_transform: smoothStream({ chunking: 'word' }),
           maxSteps: 4,
           tools: {
             calculate: calculate,
@@ -263,6 +265,7 @@ export async function POST(request: Request) {
           },
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
 
+            console.timeEnd("Stream processing");
 
             if (session.user?.id) {
               try {
@@ -332,6 +335,7 @@ export async function POST(request: Request) {
           }
         });
 
+        /** 
         for await (const part of result.fullStream)
           switch (part.type) {
             case 'error': {
@@ -340,6 +344,7 @@ export async function POST(request: Request) {
               break;
             }
           }
+*/
 
         result.mergeIntoDataStream(dataStream);
 
@@ -351,10 +356,6 @@ export async function POST(request: Request) {
         return error instanceof Error ? error.message : String(error);
       },
     });
-
-    console.timeEnd("Stream processing");
-
-    return streamResponse
 
   } catch (error) {
 

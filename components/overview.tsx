@@ -14,9 +14,9 @@ export const Overview = () => {
       transition={{ delay: 0.5 }}
     >
       <div className="rounded-xl p-6 flex flex-col gap-4 leading-relaxed text-center items-center max-w-xl">
-        <p className="flex flex-row justify-center gap-4 items-center mb-4">
-          <MesserChatIcon size={32}/>
-          <span>+</span>
+        <p className="flex flex-row justify-center gap-3 items-center mb-4">
+          <MesserChatIcon size={28}/>
+          <span className='ml-1'>+</span>
           <MessageIcon size={32} />
         </p>
         <p>

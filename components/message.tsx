@@ -15,7 +15,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, Brain, BrainCircuit, BrainCircuitIcon, Clock, ClockIcon, LibraryBig, LibraryBigIcon, RotateCcw, SearchIcon, TimerIcon } from 'lucide-react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import _ from 'lodash';
 
 import {
@@ -30,8 +30,7 @@ import { getValueFromMessageData } from '@/lib/utils';
 import { Encyclopedia } from './tools/encyclopedia';
 import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 import React from 'react';
-
-type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
+import { MessageDetails } from './message-details';
 
 export const PreviewMessage = ({
   chatId,
@@ -39,50 +38,19 @@ export const PreviewMessage = ({
   vote,
   isLoading,
   retry,
+  time
 }: {
   chatId: string;
   message: Message;
   vote: Vote | undefined;
   isLoading: boolean;
-  retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null
+  retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null,
+  time: string | null
 }) => {
 
-  const relativeFormat = formatRelative(message.createdAt || new Date(), new Date())
-  const date = message.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
-  const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
-  const searchGrounding = getValueFromMessageData(message.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
-  const timeToRespond = getValueFromMessageData(message.data, 'timeToRespond') as string | undefined
-  const model = getValueFromMessageData(message.data, 'model') as string
-
-  const initialAttachments = getValueFromMessageData(message.data, 'fileAttachments') as Array<Attachment> || [] 
+  const initialAttachments = getValueFromMessageData(message.data, 'fileAttachments') as Array<Attachment> || []
 
   const attachments = message.experimental_attachments || initialAttachments
-
-  const knowledgeBasesText =
-    knowledgeBases && knowledgeBases.length !== 0 &&
-    `${knowledgeBases[0].substring(0, 10)}${knowledgeBases[0].length > 10 ? '...' : ''}
-      ${knowledgeBases.length > 1 ? ` and ${knowledgeBases.length - 1} more` : ''}
-    `
-  const messageDetails = [
-    {
-      text: date
-    },
-    {
-      text: model
-    },
-    {
-      icon: TimerIcon,
-      text: timeToRespond
-    },
-    {
-      icon: SearchIcon,
-      text: !_.isEmpty(searchGrounding) ? 'Searched' : ''
-    },
-    {
-      icon: LibraryBigIcon,
-      text: knowledgeBasesText || ''
-    }
-  ]
 
   return (
     <motion.div
@@ -181,29 +149,23 @@ export const PreviewMessage = ({
           />
 
           {message.role === 'assistant' && (
-            <span className='flex flex-row flex-wrap gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-xs'>
-              {messageDetails.map((detail, index) => (
-                <React.Fragment key={index}>
-                  {index > 0 && detail.text && '•'}
-                  {detail.text && <span className='flex flex-row items-center gap-0.5'>
-                    {detail.icon && <detail.icon size={11} />}
-                    <p>{detail.text}</p>
-                  </span>}
-                </React.Fragment>
-              ))}
-            </span>)}
+            <MessageDetails
+              message={message}
+              time={time}
+            />
+          )}
         </div>
       </div>
     </motion.div>
   );
 };
 
-export const ThinkingMessage = ({ children }: { children?: React.ReactNode }) => {
+export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode, time: string | null }) => {
   const role = 'assistant';
 
   return (
     <motion.div
-      className="w-full mx-auto max-w-3xl group/message"
+      className="w-full mx-auto max-w-3xl group/message group"
       initial={{ y: 5, opacity: 0 }}
       animate={{ y: 0, opacity: 1, transition: { delay: 0.33 } }}
       data-role={role}
@@ -219,13 +181,19 @@ export const ThinkingMessage = ({ children }: { children?: React.ReactNode }) =>
         {!children && <div className="ml-4 size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
           <SparklesIcon size={14} />
         </div>}
-
-        <div className="flex flex-row items-center gap-1.5 text-muted-foreground relative pr-6">
-          {children || 'Thinking'}
-          <div className="animate-spin absolute text-zinc-500 top-1.5 right-0">
-            <LoaderIcon />
+        <div className='space-y-2.5'>
+          <div className="flex flex-row items-center gap-1.5 text-muted-foreground relative pr-6">
+            {children || 'Thinking'}
+            <div className="animate-spin absolute text-zinc-500 right-0">
+              <LoaderIcon />
+            </div>
           </div>
+          <MessageDetails
+            message={undefined}
+            time={time}
+          />
         </div>
+
       </div>
     </motion.div>
   );
@@ -263,7 +231,7 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
             {error?.name || 'Something went wrong'}
           </CardHeader>
           <CardDescription className='px-6 py-2 w-full text-base flex md:flex-row flex-col md:items-center items-end justify-between gap-4 md:gap-0'>
-           <p className='text-left w-full'>{error?.message || 'An unknown error occured'}</p> 
+            <span className='text-left w-full'>{error?.message || 'An unknown error occured'}</span>
             <Button className='ml-5'
               onClick={() => retry({ headers: { 'retryMessageId': 'null' } })}
               variant={'secondary'}

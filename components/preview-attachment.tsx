@@ -36,9 +36,9 @@ export const PreviewAttachment = ({
               alt={name ?? 'An image attachment'}
               className="rounded-md size-full object-cover"
             />
-            ) : <ImageIcon className='dark:text-blue-500 text-blue-600'/>
+            ) : <ImageIcon className='text-blue-500 '/>
           ) : contentType.startsWith('application') ? (
-            <FileText className='dark:text-red-500 text-red-600'/>
+            <FileText className='text-red-500 '/>
           )
           : (
             <File/>
@@ -53,7 +53,7 @@ export const PreviewAttachment = ({
           </div>
         )}
       </div>
-      <div className={cn("text-xs max-w-20 truncate", inMessage ? 'dark:text-foreground text-background' : 'dark:text-muted-foreground text-foreground')}>{name}</div>
+      <div className={cn("text-xs max-w-20 truncate", inMessage ? 'text-foreground' : 'text-muted-foreground')}>{name}</div>
     </div>
   );
 };

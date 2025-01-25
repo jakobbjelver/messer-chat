@@ -22,39 +22,6 @@
   }
 }
 
-/* Theme-specific primary colors */
-@theme {
-  .tahiti & {
-    --primary: 180 48% 40%;
-    --primary-foreground: 0 0% 100%;
-  }
-
-  .midnight & {
-    --primary: 235 32% 24%;
-    --primary-foreground: 0 0% 100%;
-  }
-
-  .neon & {
-    --primary: 301 100% 51%;
-    --primary-foreground: 0 0% 0%;
-  }
-
-  .zen & {
-    --primary: 142 31% 40%;
-    --primary-foreground: 0 0% 100%;
-  }
-
-  .crimson & {
-    --primary: 348 93% 40%;
-    --primary-foreground: 0 0% 100%;
-  }
-
-  .urban & {
-    --primary: 0 0% 40%;
-    --primary-foreground: 0 0% 100%;
-  }
-}
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -64,6 +31,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
     --primary: 270 100% 45%;
+    --primary: 270 100% 35%;
+    --primary-alternative: 280 100% 35%; /* Slightly shifted to the right */
+    --primary-variant: 260 100% 35%; /* Slightly shifted to the left */
     --primary-foreground: 0 0% 94%;
     --secondary: 213 100% 96%;
     --secondary-foreground: 240 5.9% 10%;
@@ -126,32 +96,43 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
-
   } 
 
   /* Theme-specific primary color overrides */
   .light-crimson, .dark-crimson {
     --primary: 348 93% 40%;
+    --primary-alternative: 358 93% 40%; /* Slightly shifted to the right */
+    --primary-variant: 338 93% 40%; /* Slightly shifted to the left */
   }
 
   .light-tahiti, .dark-tahiti {
     --primary: 180 48% 40%;
+    --primary-alternative: 190 48% 40%; /* Slightly shifted to the right */
+    --primary-variant: 170 48% 40%; /* Slightly shifted to the left */
   }
 
   .light-midnight, .dark-midnight {
     --primary: 235 32% 24%;
+    --primary-alternative: 245 32% 24%; /* Slightly shifted to the right */
+    --primary-variant: 225 32% 24%; /* Slightly shifted to the left */
   }
 
   .light-urban, .dark-urban {
     --primary: 0 0% 40%;
+    --primary-alternative: 10 0% 40%; /* Slightly shifted to the right */
+    --primary-variant: -10 0% 40%; /* Slightly shifted to the left (may wrap around) */
   }
 
   .light-zen, .dark-zen {
     --primary: 142 31% 40%;
+    --primary-alternative: 152 31% 40%; /* Slightly shifted to the right */
+    --primary-variant: 132 31% 40%; /* Slightly shifted to the left */
   }
 
   .light-neon, .dark-neon {
     --primary: 301 100% 51%;
+    --primary-alternative: 311 100% 51%; /* Slightly shifted to the right */
+    --primary-variant: 291 100% 51%; /* Slightly shifted to the left */
   }
 }
 
@@ -159,9 +140,6 @@
   * {
     @apply border-border;
     --default: 270 100% 45%;
-    --tahiti: 270 100% 45%;
-    --midnight: 270 100% 45%;
-    --party: 270 100% 45%;
   }
 
   body {
@@ -208,10 +186,6 @@
 
 .ProseMirror {
   outline: none;
-}
-
-.suggestion-highlight {
-  @apply bg-blue-200 hover:bg-blue-300 dark:hover:bg-blue-400/50 dark:text-blue-50 dark:bg-blue-500/40;
 }
 
 ::-moz-selection {

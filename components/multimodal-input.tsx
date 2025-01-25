@@ -346,7 +346,7 @@ export function MultimodalInput({
 
       {isLoading ? (
         <Button
-          className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border dark:border-zinc-600"
+          className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
           variant="secondary"
           onClick={(event) => {
             event.preventDefault();
@@ -358,7 +358,7 @@ export function MultimodalInput({
         </Button>
       ) : (
         <Button
-          className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border dark:border-zinc-600"
+          className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
           variant="secondary"
           onClick={(event) => {
             event.preventDefault();
@@ -366,12 +366,12 @@ export function MultimodalInput({
           }}
           disabled={input.length === 0 || uploadQueue.length > 0}
         >
-          <ArrowUp className='scale-125' />
+          <ArrowUp size={14} className='scale-125' />
         </Button>
       )}
 
       <Button
-        className="rounded-full p-2 bg-background/50 h-fit absolute bottom-2 right-12 m-0.5 dark:border-zinc-700"
+        className="rounded-full p-2 bg-background/50 h-fit absolute bottom-2 right-12 m-0.5 hover:bg-background/25 border border-zinc-700"
         onClick={(event) => {
           event.preventDefault();
           fileInputRef.current?.click();

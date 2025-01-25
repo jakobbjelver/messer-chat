@@ -31,6 +31,8 @@ const config: Config = {
 				},
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
+					variant: 'hsl(var(--primary-variant))',
+					alternative: 'hsl(var(--primary-alternative))',
 					foreground: 'hsl(var(--primary-foreground))'
 				},
 				secondary: {

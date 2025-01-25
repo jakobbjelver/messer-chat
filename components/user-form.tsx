@@ -41,7 +41,7 @@ export function UserForm({
             <div className="flex flex-col gap-2">
                 <Label
                     htmlFor="email"
-                    className="text-zinc-600 font-normal dark:text-zinc-400"
+                    className="text-foreground/80 font-normal"
                 >
                     Name
                 </Label>
@@ -62,7 +62,7 @@ export function UserForm({
             <div className="flex flex-col gap-2">
                 <Label
                     htmlFor="email"
-                    className="text-zinc-600 font-normal dark:text-zinc-400"
+                    className="text-foreground/80 font-normal"
                 >
                     Email Address
                 </Label>
@@ -83,7 +83,7 @@ export function UserForm({
             <div className="flex flex-col gap-2 relative">
                 <Label
                     htmlFor="password"
-                    className="text-zinc-600 font-normal dark:text-zinc-400"
+                    className="text-foreground/80 font-normal"
                 >
                     Password
                 </Label>
@@ -104,7 +104,7 @@ export function UserForm({
             <div className="flex flex-col gap-2">
                 <Label
                     htmlFor="role"
-                    className="text-zinc-600 font-normal dark:text-zinc-400"
+                    className="text-foreground/80 font-normal"
                 >
                     Role
                 </Label>
