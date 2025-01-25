@@ -42,7 +42,7 @@ import { Chat } from '@/lib/db/schema';
 import { formatDuration, interval, intervalToDuration } from 'date-fns';
 import { SettingsReferenceStyles } from '@/types';
 
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 type AllowedTools =
   | 'browse'
