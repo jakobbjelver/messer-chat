@@ -32,8 +32,10 @@
     --popover-foreground: 240 10% 3.9%;
     --primary: 270 100% 45%;
     --primary: 270 100% 35%;
-    --primary-alternative: 280 100% 35%; /* Slightly shifted to the right */
-    --primary-variant: 260 100% 35%; /* Slightly shifted to the left */
+    --primary-alternative: 280 100% 35%;
+    /* Slightly shifted to the right */
+    --primary-variant: 260 100% 35%;
+    /* Slightly shifted to the left */
     --primary-foreground: 0 0% 94%;
     --secondary: 213 100% 96%;
     --secondary-foreground: 240 5.9% 10%;
@@ -61,9 +63,9 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
-  
+
   /* Dark theme overrides */
-  :is(.dark, .dark-crimson, .dark-tahiti, .dark-midnight, .dark-urban, .dark-zen, .dark-neon) {
+  :is(.dark, .dark-clarity, .dark-velocity, .dark-depth, .dark-ascend, .dark-evolve, .dark-luminous, .dark-nexus, .dark-solace, .dark-precision) {
     --background: 240 10% 5%;
     --foreground: 0 0% 95%;
     --card: 240 10% 3.9%;
@@ -96,43 +98,71 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
-  } 
+  }
 
   /* Theme-specific primary color overrides */
-  .light-crimson, .dark-crimson {
-    --primary: 348 93% 40%;
-    --primary-alternative: 358 93% 40%; /* Slightly shifted to the right */
-    --primary-variant: 338 93% 40%; /* Slightly shifted to the left */
+  .light-clarity,
+  .dark-clarity {
+    --primary: 200 100% 50%;
+    --primary-alternative: 210 100% 50%;
+    --primary-variant: 190 100% 50%;
   }
 
-  .light-tahiti, .dark-tahiti {
-    --primary: 180 48% 40%;
-    --primary-alternative: 190 48% 40%; /* Slightly shifted to the right */
-    --primary-variant: 170 48% 40%; /* Slightly shifted to the left */
+  .light-velocity,
+  .dark-velocity {
+    --primary: 30 100% 50%;
+    --primary-alternative: 40 100% 50%;
+    --primary-variant: 20 100% 50%;
   }
 
-  .light-midnight, .dark-midnight {
-    --primary: 235 32% 24%;
-    --primary-alternative: 245 32% 24%; /* Slightly shifted to the right */
-    --primary-variant: 225 32% 24%; /* Slightly shifted to the left */
+  .light-depth,
+  .dark-depth {
+    --primary: 220 100% 30%;
+    --primary-alternative: 230 100% 30%;
+    --primary-variant: 210 100% 30%;
   }
 
-  .light-urban, .dark-urban {
-    --primary: 0 0% 40%;
-    --primary-alternative: 10 0% 40%; /* Slightly shifted to the right */
-    --primary-variant: -10 0% 40%; /* Slightly shifted to the left (may wrap around) */
+  .light-ascend,
+  .dark-ascend {
+    --primary: 280 100% 70%;
+    --primary-alternative: 290 100% 70%;
+    --primary-variant: 270 100% 70%;
   }
 
-  .light-zen, .dark-zen {
-    --primary: 142 31% 40%;
-    --primary-alternative: 152 31% 40%; /* Slightly shifted to the right */
-    --primary-variant: 132 31% 40%; /* Slightly shifted to the left */
+  .light-evolve,
+  .dark-evolve {
+    --primary: 180 100% 35%;
+    --primary-alternative: 190 100% 35%;
+    --primary-variant: 170 100% 35%;
   }
 
-  .light-neon, .dark-neon {
-    --primary: 301 100% 51%;
-    --primary-alternative: 311 100% 51%; /* Slightly shifted to the right */
-    --primary-variant: 291 100% 51%; /* Slightly shifted to the left */
+  .light-luminous,
+  .dark-luminous {
+    --primary: 50 100% 70%;
+    --primary-alternative: 60 100% 70%;
+    --primary-variant: 40 100% 70%;
+  }
+
+
+  .light-nexus,
+  .dark-nexus {
+    --primary: 0 100% 50%;
+    --primary-alternative: 10 100% 50%;
+    --primary-variant: 350 100% 50%;
+  }
+
+  .light-solace,
+  .dark-solace {
+    --primary: 120 20% 70%;
+    --primary-alternative: 130 20% 70%;
+    --primary-variant: 110 20% 70%;
+  }
+
+  .light-precision,
+  .dark-precision {
+    --primary: 0 0% 50%;
+    --primary-alternative: 10 0% 50%;
+    --primary-variant: 350 0% 50%;
   }
 }
 

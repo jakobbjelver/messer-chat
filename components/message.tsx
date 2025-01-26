@@ -183,7 +183,7 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
         <div className='space-y-2.5'>
           <div className="flex flex-row items-center gap-1.5 text-muted-foreground relative pr-6">
             {children || 'Thinking'}
-            <div className="animate-spin absolute text-zinc-500 right-0">
+            <div className="animate-spin absolute text-zinc-500 left-[70px] top-1">
               <LoaderIcon />
             </div>
           </div>

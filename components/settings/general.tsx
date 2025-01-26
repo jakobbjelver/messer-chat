@@ -32,6 +32,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { themes } from "../theme-provider";
 
 export const UserNameFormSchema = z.object({
     name: z.string()
@@ -95,27 +96,40 @@ export const GeneralSettings = () => {
             <div className="flex flex-row gap-0 w-full justify-between items-center">
                 <p className="w-fit text-left text-lg">Color theme</p>
                 <div className="flex flex-row items-center gap-3">
-                    <span className="rounded-full size-3 bg-primary"/>
-                <Select
-                    value={theme || 'light'}
-                    onValueChange={(value) => setTheme(value)}
-                >
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            <SelectLabel>Theme</SelectLabel>
-                            <SelectItem value={baseTheme}>Default</SelectItem>
-                            <SelectItem value={`${baseTheme}-crimson`}>Crimson</SelectItem>
-                            <SelectItem value={`${baseTheme}-tahiti`}>Tahiti</SelectItem>
-                            <SelectItem value={`${baseTheme}-midnight`}>Midnight</SelectItem>
-                            <SelectItem value={`${baseTheme}-neon`}>Neon</SelectItem>
-                            <SelectItem value={`${baseTheme}-zen`}>Zen</SelectItem>
-                            <SelectItem value={`${baseTheme}-urban`}>Urban</SelectItem>
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
+                    <span className="rounded-full size-3 bg-primary" />
+                    <Select
+                        value={theme || 'light'}
+                        onValueChange={(value) => setTheme(value)}
+                    >
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Theme</SelectLabel>
+                                <SelectItem value={baseTheme}>Default</SelectItem>
+                                {themes.map(theme => {
+
+                                    if (theme.startsWith('light')) return null// filter half of the themes (doubles)
+
+                                    const colorTheme = theme.split('-')[1]
+
+                                    if (!colorTheme) return null // 'dark' or 'light'
+
+                                    const value = `${baseTheme}-${colorTheme}`
+                                    const label = colorTheme[0].toUpperCase() + colorTheme.substring(1)
+                                    return (
+                                        <SelectItem key={value} value={value} >
+                                            <span className="relative">
+                                            {label}
+                                            <span className={`${theme} absolute left-28 -translate-y-1/2 top-1/2 rounded-full size-3 bg-primary`} />
+                                            </span>
+                                        </SelectItem>
+                                    )
+                                })}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
 
                 </div>
             </div>

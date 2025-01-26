@@ -15,6 +15,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { useServerAction } from '@/hooks/use-server-action';
 import { toast } from 'sonner';
 import { importChatAction } from '@/app/(share)/actions';
+import { models } from '@/lib/ai/models';
 
 export function Share({
     share,
@@ -32,6 +33,8 @@ export function Share({
 
     // Chat is always loaded from db, no need for StreamingData
     const usage = getValueFromMessageData(messages[messages.length - 1]?.data, 'usage') as LanguageModelUsage
+    const modelLabel = getValueFromMessageData(messages[messages.length - 1]?.data, 'model') as string
+    const modelId = models.find(model => model.label = modelLabel)?.id
 
     const { execute: importChat, pending: isImporting } = useServerAction(importChatAction);
 
@@ -49,6 +52,7 @@ export function Share({
         <div className="relative flex flex-col min-w-0 h-dvh bg-background">
             <ShareChatHeader
                 chatTitle={chat.title}
+                modelId={modelId}
                 usage={usage} />
             <div className='h-4 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
             <div
