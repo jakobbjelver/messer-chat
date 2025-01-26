@@ -22,7 +22,7 @@ export const defaultParameterValues = {
 }
 
 const parameterInfos = {
-    temperature: "Controls the creativity of the AI's responses. Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.",
+    temperature: "Controls the creativity of the AI's responses. \n Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.",
     maxTokens: "Sets the maximum length of the AI's response, measured in tokens (pieces of words). Higher values mean longer responses.",
     frequencyPenalty: "Discourages the AI from repeating words or phrases within the same response. Higher values promote more varied language.",
     presencePenalty: "Influences the AI's tendency to introduce new topics. Higher values encourage more deviation from the current topic."
@@ -84,7 +84,7 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Temperature</p>
-                    <BetterTooltip side="top" content={parameterInfos.temperature} sideOffset={4}>
+                    <BetterTooltip side="top" content={parameterInfos.temperature} sideOffset={4} className="max-w-md cursor-help">
                         <InfoIcon size={16} />
                     </BetterTooltip>                </div>
                 <div className="inline-flex items-center gap-2">
@@ -101,7 +101,7 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Max tokens</p>
-                    <BetterTooltip side="top" content={parameterInfos.maxTokens} sideOffset={4}>
+                    <BetterTooltip side="top" content={parameterInfos.maxTokens} sideOffset={4} className="max-w-md cursor-help">
                         <InfoIcon size={16} />
                     </BetterTooltip>                </div>
                 <div className="inline-flex items-center gap-2">
@@ -118,7 +118,7 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Frequency penalty</p>
-                    <BetterTooltip side="top" content={parameterInfos.frequencyPenalty} sideOffset={4}>
+                    <BetterTooltip side="top" content={parameterInfos.frequencyPenalty} sideOffset={4} className="max-w-md cursor-help">
                         <InfoIcon size={16} />
                     </BetterTooltip>
                 </div>
@@ -136,7 +136,7 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Presence penalty</p>
-                    <BetterTooltip side="top" content={parameterInfos.presencePenalty} sideOffset={4}>
+                    <BetterTooltip side="top" content={parameterInfos.presencePenalty} sideOffset={4} className="max-w-md cursor-help">
                         <InfoIcon size={16} />
                     </BetterTooltip>                </div>
                 <div className="inline-flex items-center gap-2">
