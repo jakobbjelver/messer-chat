@@ -84,9 +84,10 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Temperature</p>
-                    <BetterTooltip side="top" content={parameterInfos.temperature} sideOffset={4} className="max-w-md cursor-help">
-                        <InfoIcon size={16} />
-                    </BetterTooltip>                </div>
+                    <BetterTooltip side="top" content={parameterInfos.temperature} sideOffset={4} className="max-w-md">
+                        <InfoIcon size={16} className="cursor-help" />
+                    </BetterTooltip>
+                </div>
                 <div className="inline-flex items-center gap-2">
                     <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
                         <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setTemperature(defaultParameterValues.temperature)}>
@@ -101,9 +102,10 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Max tokens</p>
-                    <BetterTooltip side="top" content={parameterInfos.maxTokens} sideOffset={4} className="max-w-md cursor-help">
-                        <InfoIcon size={16} />
-                    </BetterTooltip>                </div>
+                    <BetterTooltip side="top" content={parameterInfos.maxTokens} sideOffset={4} className="max-w-md">
+                        <InfoIcon size={16} className="cursor-help" />
+                    </BetterTooltip>
+                </div>
                 <div className="inline-flex items-center gap-2">
                     <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
                         <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setMaxTokens(defaultParameterValues.maxTokens)}>
@@ -118,8 +120,8 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Frequency penalty</p>
-                    <BetterTooltip side="top" content={parameterInfos.frequencyPenalty} sideOffset={4} className="max-w-md cursor-help">
-                        <InfoIcon size={16} />
+                    <BetterTooltip side="top" content={parameterInfos.frequencyPenalty} sideOffset={4} className="max-w-md md:block hidden">
+                        <InfoIcon size={16} className="cursor-help" />
                     </BetterTooltip>
                 </div>
                 <div className="inline-flex items-center gap-2">
@@ -136,9 +138,10 @@ export const AdvancedSettings = ({
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
                     <p>Presence penalty</p>
-                    <BetterTooltip side="top" content={parameterInfos.presencePenalty} sideOffset={4} className="max-w-md cursor-help">
-                        <InfoIcon size={16} />
-                    </BetterTooltip>                </div>
+                    <BetterTooltip side="top" content={parameterInfos.presencePenalty} sideOffset={4} className="max-w-md">
+                        <InfoIcon size={16} className="cursor-help" />
+                    </BetterTooltip>
+                </div>
                 <div className="inline-flex items-center gap-2">
                     <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
                         <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setPresencePenalty(defaultParameterValues.presencePenalty)}>

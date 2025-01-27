@@ -77,14 +77,14 @@ export const StatsSettings = () => {
                                 <MessageSquare size={18} />
                             </span>
                             <span className="space-y-0.5 w-full">
-                                <p className="text-md truncate md:max-w-56 max-w-48">
+                                <p className="text-md truncate md:max-w-56 max-w-44">
                                     {chat.title}
                                 </p>
                                 <span className="flex w-full flex-row items-center justify-between">
-                                    <p className="text-xs">
+                                    <p className="md:text-xs text-[0.65rem]">
                                         {count} messages
                                     </p>
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="md:text-xs text-[0.65rem] text-muted-foreground">
                                         {formatDistanceToNow(chat.createdAt)[0].toUpperCase() + formatDistanceToNow(chat.createdAt).substring(1) + ' ago'}
                                     </p>
                                 </span>
@@ -94,7 +94,6 @@ export const StatsSettings = () => {
                                     <ExternalLinkIcon />
                                 </Button>
                             </Link>
-
                         </span>
                     </span>
                 ))

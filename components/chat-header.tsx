@@ -38,7 +38,7 @@ export function ChatHeader(
   console.log("chatId", chatId)
 
   return (
-    <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2">
+    <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2 w-full">
       <SidebarToggle />
       {(!open || windowWidth < 768) ? (
         <>
@@ -59,20 +59,20 @@ export function ChatHeader(
           <div className='order-2 ml-auto'>
             <Settings />
           </div>
-
         </>
       ) :
-        (
-          <>
-            <div className='order-2 ml-auto'>
-              <ShareDialog chatId={chatId} />
-            </div>
-            <div className='order-2'>
-              <Settings />
-            </div>
+  (
+    <>
+      <div className='order-2 ml-auto'>
+        <ShareDialog chatId={chatId} />
+      </div>
+      <div className='order-2'>
+        <Settings />
+      </div>
 
-          </>
-        )}
+    </>
+  )
+}
       <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
       <UsageCard
         selectedModelId={selectedModelId}
@@ -82,6 +82,6 @@ export function ChatHeader(
         selectedModelId={selectedModelId}
         className="order-1"
       />
-    </header>
+    </header >
   );
 }

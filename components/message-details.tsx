@@ -45,7 +45,10 @@ export const MessageDetails = ({
         },
         {
             icon: TimerIcon,
-            text: <p className='font-mono tracking-tighter ml-[1px]'>{time || timeToRespond}</p>
+            text: <span className='font-mono tracking-tighter ml-[1px] inline-flex items-center gap-1'>
+                <p>{(time || timeToRespond)?.split(' ')[0]}</p>
+                <p>{(time || timeToRespond)?.split(' ')[1]}</p> {/* Just an annoying design fix */}
+                </span>
         },
         {
             icon: SearchIcon,

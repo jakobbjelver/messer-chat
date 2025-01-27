@@ -96,18 +96,23 @@ export const GeneralSettings = () => {
             <div className="flex flex-row gap-0 w-full justify-between items-center">
                 <p className="w-fit text-left text-lg">Color theme</p>
                 <div className="flex flex-row items-center gap-3">
-                    <span className="rounded-full size-3 bg-primary" />
                     <Select
                         value={theme || 'light'}
                         onValueChange={(value) => setTheme(value)}
                     >
-                        <SelectTrigger className="w-[180px]">
+                        <SelectTrigger className="w-[150px] relative">
                             <SelectValue />
+                            <span className='absolute left-24 -translate-y-1/2 top-1/2 rounded-full size-3 bg-gradient-to-t from-primary-variant to bg-primary-alternative' />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
                                 <SelectLabel>Theme</SelectLabel>
-                                <SelectItem value={baseTheme}>Default</SelectItem>
+                                <SelectItem value={baseTheme} >
+                                    <span className="relative">
+                                        Default
+                                        <span className='absolute left-20 -translate-y-1/2 top-1/2 rounded-full size-3 bg-purple-700' />
+                                    </span>
+                                </SelectItem>
                                 {themes.map(theme => {
 
                                     if (theme.startsWith('light')) return null// filter half of the themes (doubles)
@@ -121,8 +126,8 @@ export const GeneralSettings = () => {
                                     return (
                                         <SelectItem key={value} value={value} >
                                             <span className="relative">
-                                            {label}
-                                            <span className={`${theme} absolute left-28 -translate-y-1/2 top-1/2 rounded-full size-3 bg-primary`} />
+                                                {label}
+                                                <span className={`${theme} absolute left-20 -translate-y-1/2 top-1/2 rounded-full size-3 bg-gradient-to-t from-primary-variant to bg-primary-alternative`} />
                                             </span>
                                         </SelectItem>
                                     )
@@ -134,7 +139,7 @@ export const GeneralSettings = () => {
                 </div>
             </div>
             <Separator />
-            {!isInitializing ? <div className="flex flex-row w-full justify-between items-center">
+            {!isInitializing ? <div className="flex flex-row w-full justify-between items-center gap-12">
                 <p className="w-fit text-left text-lg">Name</p>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center justify-end gap-3 relative">

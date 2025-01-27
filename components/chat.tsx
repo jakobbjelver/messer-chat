@@ -79,7 +79,7 @@ export function Chat({
   setMessages(mapStreamingDataToMessages(streamingData, messages))
 
   return (
-    <div className="relative flex flex-col min-w-0 h-dvh bg-background">
+    <div className="relative flex flex-col min-w-0 h-dvh bg-background max-w-full">
       <ChatHeader
         chatId={messages.length ? id : undefined} // ID will always exist (pre-generated)
         selectedModelId={selectedModelId}
