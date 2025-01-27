@@ -57,7 +57,7 @@ export const PAGINATION = 20
 export const getKey = (pageIndex: number, previousPageData: Chat[] | null) => {
   // If there is no previous page data or the previous page is empty, return null to stop fetching
   if (previousPageData && !previousPageData.length) return null;
-  return `/api/history?page=${pageIndex}&limit=${PAGINATION}`; // Adjust the API endpoint as needed
+  return `/api/history?page=${pageIndex + 1}&limit=${PAGINATION}`; // Adjust the API endpoint as needed
 };
 
 export function getLocalStorage(key: string) {

@@ -254,7 +254,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
     if (!isValidating && !searchChats?.length && (scrollHeight - scrollTop <= clientHeight + 25)) {
-      setSize(size + 1); // Load more chats
+      setSize(prevSize => prevSize + 1); // Load more chats
     }
   };
 
