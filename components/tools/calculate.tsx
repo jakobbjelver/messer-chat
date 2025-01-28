@@ -10,12 +10,15 @@ import {
 import { ThinkingMessage } from "../message";
 
 export function Calculate({
-    content
-}: { content?: string }) {
+    content,
+    time
+}: { content?: string,
+    time: string | null
+ }) {
 
     if(!content) {
         return (
-            <ThinkingMessage time={null}>
+            <ThinkingMessage time={time}>
                 <Calculator size={18} />
                 Calculating
             </ThinkingMessage>

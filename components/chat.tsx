@@ -56,7 +56,7 @@ export function Chat({
         unstable_serialize(getKey)
       );
       router.replace(`/chat/${id}`);
-    }
+    },
   });
 
   const { data: votes } = useSWR<Array<Vote>>(
@@ -97,6 +97,9 @@ export function Chat({
         {messages.map((message, index) => {
           const isLastMessage = messages.length - 1 === index;
           const isUserMessage = message.role === 'user';
+
+          if(isLastMessage && error) return null
+
           return (
             <PreviewMessage
               key={message.id}

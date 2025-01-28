@@ -14,12 +14,15 @@ import { ThinkingMessage } from "../message";
 import { wikipedia } from "@agentic/wikipedia";
 
 export function Encyclopedia({
-    content
-}: { content?: string }) {
+    content,
+    time
+}: { content?: string,
+    time: string | null
+ }) {
 
     if(!content) {
         return (
-            <ThinkingMessage time={null}>
+            <ThinkingMessage time={time}>
                 <Compass size={18} />
                 Looking for...
             </ThinkingMessage>

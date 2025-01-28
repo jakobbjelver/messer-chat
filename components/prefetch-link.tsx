@@ -29,6 +29,7 @@ interface PrefetchLinkProps {
 const PrefetchLink: React.FC<PrefetchLinkProps> = ({ href, children, className }) => {
     const { data: metadata, error, isLoading } = useSWR(href, getLinkMetadata);
 
+    console.log("metadata", metadata)
 
     return (
         <HoverCard openDelay={100} open={_.isEmpty(metadata) ? false : undefined}>
@@ -37,8 +38,8 @@ const PrefetchLink: React.FC<PrefetchLinkProps> = ({ href, children, className }
             </HoverCardTrigger>
             <HoverCardContent className="max-w-80 w-fit" side="right" sideOffset={12}>
                 <div className="flex space-x-4">
-                    <Avatar>
-                        <AvatarImage src={metadata?.favicon} />
+                    <Avatar> 
+                        <AvatarImage src={metadata?.favicon} className="object-cover"/>
                         <AvatarFallback>{metadata?.siteName && metadata?.siteName[0] ? metadata?.siteName[0].toUpperCase() : '?'}</AvatarFallback>
                     </Avatar>
                     <span className="space-y-1">

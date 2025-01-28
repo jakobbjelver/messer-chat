@@ -12,12 +12,15 @@ import { Badge } from "../ui/badge";
 import { ThinkingMessage } from "../message";
 
 export function Search({
-    content
-}: { content?: string }) {
+    content,
+    time
+}: { content?: string,
+    time: string | null
+ }) {
 
     if(!content) {
         return (
-            <ThinkingMessage time={null}>
+            <ThinkingMessage time={time}>
                 <SearchIcon size={18} />
                 Searching
             </ThinkingMessage>

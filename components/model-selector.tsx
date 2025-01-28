@@ -13,7 +13,7 @@ import {
 import { ModelProvider, models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
-import { CheckCircleFillIcon, ChevronDownIcon, LogoGoogle, LogoOpenAI, LogoXAI } from './icons';
+import { CheckCircleFillIcon, ChevronDownIcon, LogoDeepseek, LogoGoogle, LogoGroq, LogoOpenAI, LogoXAI } from './icons';
 import { useWindowSize } from 'usehooks-ts';
 import { BrainCircuit } from 'lucide-react';
 
@@ -73,6 +73,11 @@ export function ModelSelector({
                   :
                   model.provider === ModelProvider.X_AI ?
                     <LogoXAI /> :
+                    model.provider === ModelProvider.DEEP_SEEK ?
+                    <LogoDeepseek />
+                    : model.provider === ModelProvider.GROQ ?
+                    <LogoGroq />
+                    : 
                     null}
               <div className="flex flex-col gap-1 items-start">
                 {model.label}

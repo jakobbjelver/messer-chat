@@ -48,6 +48,8 @@ export function AppSidebar({ user }: { user: User | undefined }) {
     fetcher
   );
 
+  const router = useRouter()
+
   const searchResults = data || (searchQuery ? [] : undefined)
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               onClick={() => {
                 setOpenMobile(false);
               }}
-              className="flex flex-row gap-3 items-center ml-2"
+              className="flex flex-row gap-3 items-center"
             >
               <MesserChatIcon size={20} />
             </Link>
@@ -83,7 +85,6 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                   type="button"
                   size={'icon'}
                   className='md:size-8 size-10'
-                  onClick={() => setOpenMobile(false)}
                 >
                   <PenBox />
                 </Button>

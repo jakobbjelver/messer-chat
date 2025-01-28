@@ -35,6 +35,8 @@ export function ChatHeader(
 
   const { width: windowWidth } = useWindowSize();
 
+  const router = useRouter()
+
   console.log("chatId", chatId)
 
   return (
@@ -51,12 +53,12 @@ export function ChatHeader(
               >
                 <PenBox />
               </Button>
-            </Link>
+              </Link>
           </BetterTooltip>
           <div className='order-2'>
             <ShareDialog chatId={chatId} />
           </div>
-          <div className='order-2 ml-auto'>
+          <div className='order-2'>
             <Settings />
           </div>
         </>

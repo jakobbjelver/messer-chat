@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 
 import type { Vote } from '@/lib/db/schema';
 
-import { LoaderIcon, SparklesIcon } from './icons';
+import { SparklesIcon } from './icons';
 import { Markdown } from './markdown';
 import { MessageActions } from './message-actions';
 import { PreviewAttachment } from './preview-attachment';
@@ -15,7 +15,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, LoaderIcon, RotateCcw } from 'lucide-react';
 import _ from 'lodash';
 
 import {
@@ -88,15 +88,15 @@ export const PreviewMessage = ({
                   return (
                     <div key={toolCallId}>
                       {toolName === 'calculate' ? (
-                        <Calculate content={result} />
+                        <Calculate content={result} time={time} />
                       ) : toolName === 'bing_web_search' ? (
-                        <Search content={result} />
+                        <Search content={result} time={time} />
                       ) :
                         toolName === 'browse' ? (
-                          <Browse content={result} />
+                          <Browse content={result} time={time} />
                         ) :
                           toolName === 'wikipedia' ? (
-                            <Encyclopedia content={result} />
+                            <Encyclopedia content={result} time={time} />
                           )
                             : (
                               <pre>{JSON.stringify(result, null, 2)}</pre>
@@ -109,15 +109,15 @@ export const PreviewMessage = ({
                     key={toolCallId}
                   >
                     {toolName === 'calculate' ? (
-                      <Calculate />
+                      <Calculate time={time} />
                     ) : toolName === 'bing_web_search' ? (
-                      <Search />
+                      <Search time={time} />
                     ) :
                       toolName === 'browse' ? (
-                        <Browse />
+                        <Browse time={time} />
                       ) :
                         toolName === 'wikipedia' ? (
-                          <Encyclopedia />
+                          <Encyclopedia time={time} />
                         )
                           : null}
                   </div>
@@ -126,7 +126,7 @@ export const PreviewMessage = ({
             </div>
           )}
 
-          {attachments && attachments.length > 0 && (
+          {attachments && attachments.length > 0 && !(message.toolInvocations && message.toolInvocations.length > 0) && (
             <div className="flex flex-row gap-1 pb-2">
               {attachments.map((attachment, index) => (
                 <PreviewAttachment
@@ -147,7 +147,7 @@ export const PreviewMessage = ({
             retry={retry}
           />
 
-          {message.role === 'assistant' && (
+          {message.role === 'assistant' && !(message.toolInvocations && message.toolInvocations.length > 0) && (
             <MessageDetails
               message={message}
               time={time}
@@ -181,11 +181,11 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
           <SparklesIcon size={14} />
         </div>}
         <div className='space-y-2.5'>
-          <div className="flex flex-row items-center gap-1.5 text-muted-foreground relative pr-6">
+          <div className="inline-flex w-full items-center gap-1.5 text-muted-foreground pr-6">
             {children || 'Thinking'}
-            <div className="animate-spin absolute text-zinc-500 left-[70px] top-1">
-              <LoaderIcon />
-            </div>
+            <span className='relative size-4'>
+              <LoaderIcon size={16} className="animate-spin absolute text-zinc-500" />
+            </span>
           </div>
           <MessageDetails
             message={undefined}
@@ -224,13 +224,13 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
         </div>}
 
 
-        <Card className='md:min-w-72 max-w-xs md:max-w-xl w-full md:w-fit'>
+        <Card className='md:min-w-72 max-w-64 md:max-w-xl w-full md:w-fit'>
           <CardHeader className='pb-3 font-bold flex flex-row gap-3 items-center'>
             <AlertCircle className='text-destructive' />
             {error?.name || 'Something went wrong'}
           </CardHeader>
           <CardDescription className='px-6 py-2 w-full text-base flex md:flex-row flex-col md:items-center items-end justify-between gap-4 md:gap-0'>
-            <span className='text-left w-full'>{error?.message || 'An unknown error occured'}</span>
+            <span className='text-left w-full overflow-hidden'>{error?.message || 'An unknown error occured'}</span>
             <Button className='ml-5'
               onClick={() => retry({ headers: { 'retryMessageId': 'null' } })}
               variant={'secondary'}

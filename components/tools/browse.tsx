@@ -13,12 +13,15 @@ import { BrowseResponse } from "@/app/(chat)/api/chat/route";
 import { ThinkingMessage } from "../message";
 
 export function Browse({
-    content
-}: { content?: string }) {
+    content, 
+    time
+}: { content?: string,
+    time: string | null
+ }) {
 
     if(!content) {
         return (
-            <ThinkingMessage time={null}>
+            <ThinkingMessage time={time}>
                 <Compass size={18} />
                 Browsing
             </ThinkingMessage>

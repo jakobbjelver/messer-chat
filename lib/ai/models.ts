@@ -1,7 +1,9 @@
 export enum ModelProvider {
   GOOGLE = 'google',
   OPEN_AI = 'openai',
-  X_AI = 'xai'
+  X_AI = 'xai',
+  DEEP_SEEK = 'deepseek',
+  GROQ = 'groq'
 }
 
 export interface Model {
@@ -64,7 +66,7 @@ export const models: Array<Model> = [
   },
   {
     id: 'grok-2-latest',
-    label: 'Grok 2',
+    label: 'xAI Grok 2',
     apiIdentifier: 'grok-2-latest',
     provider: ModelProvider.X_AI,
     description: 'Flagship, professional and high-quality.',
@@ -72,11 +74,35 @@ export const models: Array<Model> = [
   },
   {
     id: 'grok-beta',
-    label: 'Grok Beta',
+    label: 'xAI Grok Beta',
     apiIdentifier: 'grok-beta',
     provider: ModelProvider.X_AI,
     description: 'Beta version, most recent model.',
     context_window_tokens: 131072
+  },
+  {
+    id: 'deepseek-reasoner',
+    label: 'Deepseek Reasoner',
+    apiIdentifier: 'deepseek-reasoner',
+    provider: ModelProvider.DEEP_SEEK,
+    description: 'Strong reasoning, with chain of thought.',
+    context_window_tokens: 64000
+  },
+  {
+    id: 'deepseek-chat',
+    label: 'Deepseek Chat',
+    apiIdentifier: 'deepseek-chat',
+    provider: ModelProvider.DEEP_SEEK,
+    description: 'Fast and intelligent model for chatting.',
+    context_window_tokens: 64000
+  },
+  {
+    id: 'deepseek-r1-distill-llama-70b',
+    label: 'Groq Reasoner',
+    apiIdentifier: 'deepseek-r1-distill-llama-70b',
+    provider: ModelProvider.GROQ,
+    description: 'Faster reasoning in a distilled model.',
+    context_window_tokens: 128000
   },
 ] as const;
 
