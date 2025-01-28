@@ -1,3 +1,5 @@
+import { ModelProvider } from "@/lib/ai/models";
+
 export const BotIcon = () => {
   return (
     <svg
@@ -201,6 +203,21 @@ export const LogoOpenAI = ({ size = 16 }: { size?: number }) => {
     </svg>
   );
 };
+
+export const ProviderLogo = ({ provider, size }: { provider: ModelProvider, size?: number }) => {
+  switch (provider) {
+    case ModelProvider.OPEN_AI:
+      return <LogoOpenAI size={size}/>
+    case ModelProvider.GOOGLE:
+      return <LogoGoogle size={size}/>
+    case ModelProvider.X_AI:
+      return <LogoXAI size={size}/>
+    case ModelProvider.DEEP_SEEK:
+      return <LogoDeepseek size={size}/>
+    case ModelProvider.GROQ:
+      return <LogoGroq size={size}/>
+  }
+}
 
 export const LogoXAI = ({ size = 16 }: { size?: number }) => {
   return (

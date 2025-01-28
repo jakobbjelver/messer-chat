@@ -11,8 +11,34 @@ export interface Model {
   label: string;
   apiIdentifier: string;
   provider: ModelProvider;
-  description: string;
-  context_window_tokens: number;
+  shortDescription: string;
+  isAvailable: boolean;
+  stats: ModelStats;
+  capabilities: ModelCapabilities;
+}
+
+export interface ModelCapabilities {
+  imageInput: boolean;
+  objectGeneration: boolean;
+  toolUsage: boolean;
+  toolStreaming: boolean;
+  other: string[];
+}
+
+export interface ModelStats {
+  context_window_tokens: number; // thousand tokens
+  size: number | null; // billion parameters
+  pricing: number | null; // USD per 1M tokens
+  longDescription: string | null;
+  isOpenSource: boolean | null;
+  throughput: number | null; // tokens per second
+  latency: number | null; // seconds to first chunk
+  benchmarks: {
+    knowledge: number[] | null; // MMLU
+    code: number[] | null; // HumanEval
+    math: number[] | null; // MATH-500
+    science: number[] | null; // GPQA Diamond
+  },
 }
 
 export const models: Array<Model> = [
@@ -21,88 +47,300 @@ export const models: Array<Model> = [
     label: 'GPT-4o mini',
     apiIdentifier: 'gpt-4o-mini',
     provider: ModelProvider.OPEN_AI,
-    description: 'Compact GPT-4o for efficient text generation.',
-    context_window_tokens: 128000
+    shortDescription: 'Fast, versatile, and cost effective.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 128000,
+      size: null,
+      pricing: 0.26,
+      longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
+      isOpenSource: false,
+      throughput: 167,
+      latency: 0.38,
+      benchmarks: {
+        knowledge: [85],
+        code: [88],
+        math: [79],
+        science: [43]
+      }
+    },
+    capabilities: {
+      imageInput: true,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
     id: 'gpt-4o',
     label: 'GPT-4o',
     apiIdentifier: 'gpt-4o',
     provider: ModelProvider.OPEN_AI,
-    description: 'Advanced model for high-quality language tasks.',
-    context_window_tokens: 128000
+    shortDescription: 'Top-tier multimodal model for diverse tasks.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 128000,
+      size: null,
+      pricing: 4.38,
+      longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
+      isOpenSource: false,
+      throughput: 118,
+      latency: 0.37,
+      benchmarks: {
+        knowledge: [86],
+        code: [93],
+        math: [79],
+        science: [39]
+      }
+    },
+    capabilities: {
+      imageInput: true,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
     id: 'o1-mini',
     label: 'OpenAI o1 mini',
     apiIdentifier: 'o1-mini',
     provider: ModelProvider.OPEN_AI,
-    description: 'Lightweight model for fast responses.',
-    context_window_tokens: 128000
+    shortDescription: 'Optimized for speed and efficiency.',
+    isAvailable: false,
+    stats: {
+      context_window_tokens: 200000,
+      size: null,
+      pricing: 26.25, // Azure
+      throughput: 33, // Azure
+      latency: 30.99, // Azure
+      longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
+      isOpenSource: false,
+      benchmarks: {
+        knowledge: [85],
+        code: [97],
+        math: [95],
+        science: [58]
+      }
+    },
+    capabilities: {
+      imageInput: true,
+      objectGeneration: false,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
     id: 'gemini-1.5-pro-latest',
     label: 'Gemini 1.5 Pro',
     apiIdentifier: 'gemini-1.5-pro-latest',
     provider: ModelProvider.GOOGLE,
-    description: 'Powerful model for professional use.',
-    context_window_tokens: 2097152
-  },
-  {
-    id: 'gemini-1.5-flash-latest',
-    label: 'Gemini 1.5 Flash',
-    apiIdentifier: 'gemini-1.5-flash-latest',
-    provider: ModelProvider.GOOGLE,
-    description: 'Speed-optimized for real-time applications.',
-    context_window_tokens: 1048576
+    shortDescription: 'Large context, strong general performance.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 2097152,
+      size: null,
+      pricing: 0,
+      throughput: 63,
+      latency: 0.76,
+      longDescription: "Gemini 1.5 Pro is designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects. With 1 million context window, it’s great for processing long documents.",
+      isOpenSource: false,
+      benchmarks: {
+        knowledge: [86],
+        code: [88],
+        math: [88],
+        science: [59]
+      }
+    },
+    capabilities: {
+      imageInput: true,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: ["Search grounding"],
+    }
   },
   {
     id: 'gemini-2.0-flash-exp',
     label: 'Gemini 2.0 Flash',
     apiIdentifier: 'gemini-2.0-flash-exp',
     provider: ModelProvider.GOOGLE,
-    description: 'Experimental preview, fast and high-quality.',
-    context_window_tokens: 1048576
+    shortDescription: 'Experimental, cutting-edge, fast and efficient.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 1048576,
+      size: null,
+      pricing: 0,
+      throughput: 168.7,
+      latency: 0.46,
+      longDescription: "Gemini 2.0 Flash is an experimental model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
+      isOpenSource: false,
+      benchmarks: {
+        knowledge: [87],
+        code: [91],
+        math: [90],
+        science: [59]
+      }
+    },
+    capabilities: {
+      imageInput: true,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: ["Search grounding"],
+    }
   },
   {
     id: 'grok-2-latest',
     label: 'xAI Grok 2',
     apiIdentifier: 'grok-2-latest',
     provider: ModelProvider.X_AI,
-    description: 'Flagship, professional and high-quality.',
-    context_window_tokens: 131072
+    shortDescription: 'Strong reasoning with large knowledge.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 131072,
+      size: null,
+      pricing: 6,
+      throughput: null,
+      latency: null,
+      longDescription: "Grok-2 is designed with a focus on reasoning and access to up-to-date information, making it ideal for applications that require deep understanding and current data.",
+      isOpenSource: false,
+      benchmarks: {
+        knowledge: [87],
+        code: [88],
+        math: [73],
+        science: [56]
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
     id: 'grok-beta',
     label: 'xAI Grok Beta',
     apiIdentifier: 'grok-beta',
     provider: ModelProvider.X_AI,
-    description: 'Beta version, most recent model.',
-    context_window_tokens: 131072
+    shortDescription: 'Early access, good for general use.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 131072,
+      size: null,
+      pricing: 7.50,
+      throughput: 66.9,
+      latency: 0.35,
+      longDescription: "Grok beta is an early version of the Grok model, providing a balance of capabilities suitable for a wide array of tasks and user feedback.",
+      isOpenSource: false,
+      benchmarks: {
+        knowledge: [85],
+        code: [87],
+        math: [72],
+        science: [43]
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
-    id: 'deepseek-reasoner',
+    id: 'deepseek-reasoner', // R1
     label: 'Deepseek Reasoner',
     apiIdentifier: 'deepseek-reasoner',
     provider: ModelProvider.DEEP_SEEK,
-    description: 'Strong reasoning, with chain of thought.',
-    context_window_tokens: 64000
+    shortDescription: 'Specialized for complex reasoning tasks.',
+    isAvailable: false,
+    stats: {
+      context_window_tokens: 128000,
+      size: 70,
+      pricing: 0.96,
+      throughput: 63,
+      latency: 25.03,
+      longDescription: "Deepseek Reasoner is tailored for complex reasoning and problem-solving, it is well-suited for tasks requiring deep analysis and logical inference.",
+      isOpenSource: true,
+      benchmarks: {
+        knowledge: [91],
+        code: [98],
+        math: [97],
+        science: [70]
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
-    id: 'deepseek-chat',
+    id: 'deepseek-chat', // V3
     label: 'Deepseek Chat',
     apiIdentifier: 'deepseek-chat',
     provider: ModelProvider.DEEP_SEEK,
-    description: 'Fast and intelligent model for chatting.',
-    context_window_tokens: 64000
+    shortDescription: 'Great for conversations and coding.',
+    isAvailable: false,
+    stats: {
+      context_window_tokens: 128000,
+      size: 70,
+      pricing: 0.48,
+      throughput: 50,
+      latency: 1.08,
+      longDescription: "Deepseek Chat is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
+      isOpenSource: true,
+      benchmarks: {
+        knowledge: [87],
+        code: [92],
+        math: [85],
+        science: [53]
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: [],
+    }
   },
   {
     id: 'deepseek-r1-distill-llama-70b',
     label: 'Groq Reasoner',
     apiIdentifier: 'deepseek-r1-distill-llama-70b',
     provider: ModelProvider.GROQ,
-    description: 'Faster reasoning in a distilled model.',
-    context_window_tokens: 128000
+    shortDescription: 'Fast inference and distilled model.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 131072,
+      size: 70.6,
+      pricing: 0.79, // Self-calculated, 70/30
+      throughput: 275,
+      latency: null,
+      longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds, and is best for applications needing fast performance with complex reasoning",
+      isOpenSource: true,
+      benchmarks: {
+        knowledge: null,
+        code: null,
+        math: [94],
+        science: [65]
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: [],
+    }
   },
 ] as const;
 

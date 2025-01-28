@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { ChartNoAxesCombinedIcon, Database, DatabaseIcon, GlassesIcon, GraduationCapIcon, LoaderIcon, Settings2Icon, SettingsIcon, ShareIcon, TerminalIcon } from "lucide-react";
+import { BrainCircuitIcon, ChartNoAxesCombinedIcon, Database, DatabaseIcon, GlassesIcon, GraduationCapIcon, LoaderIcon, Settings2Icon, SettingsIcon, ShareIcon, TerminalIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { useDialog } from "@/hooks/use-dialog";
 import { BetterTooltip } from "../ui/tooltip";
@@ -27,6 +27,7 @@ import useSWR from "swr";
 import { UISettings } from "@/types";
 import { getSettings, saveSettings } from "@/app/(chat)/actions";
 import { toast } from "sonner";
+import { ModelsSettings } from "./models";
 
 export const Settings = () => {
 
@@ -120,6 +121,12 @@ export const Settings = () => {
                     onSave={handleSave}
                     advancedSettings={settings?.advanced} />
                     : renderLoading()
+        },
+        {
+            value: "models",
+            name: "Models",
+            icon: <BrainCircuitIcon size={16} />,
+            content: <ModelsSettings />
         },
     ]
 

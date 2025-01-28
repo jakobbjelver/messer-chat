@@ -13,7 +13,7 @@ import {
 import { ModelProvider, models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
-import { CheckCircleFillIcon, ChevronDownIcon, LogoDeepseek, LogoGoogle, LogoGroq, LogoOpenAI, LogoXAI } from './icons';
+import { CheckCircleFillIcon, ChevronDownIcon, LogoDeepseek, LogoGoogle, LogoGroq, LogoOpenAI, LogoXAI, ProviderLogo } from './icons';
 import { useWindowSize } from 'usehooks-ts';
 import { BrainCircuit } from 'lucide-react';
 
@@ -54,6 +54,7 @@ export function ModelSelector({
         {models.map((model) => (
           <DropdownMenuItem
             key={model.id}
+            disabled={!model.isAvailable}
             onSelect={() => {
               setOpen(false);
 
@@ -66,24 +67,12 @@ export function ModelSelector({
             data-active={model.id === optimisticModelId}
           >
             <div className='grid grid-flow-col gap-3 items-center'>
-              {model.provider === ModelProvider.GOOGLE ?
-                <LogoGoogle />
-                : model.provider === ModelProvider.OPEN_AI ?
-                  <LogoOpenAI />
-                  :
-                  model.provider === ModelProvider.X_AI ?
-                    <LogoXAI /> :
-                    model.provider === ModelProvider.DEEP_SEEK ?
-                    <LogoDeepseek />
-                    : model.provider === ModelProvider.GROQ ?
-                    <LogoGroq />
-                    : 
-                    null}
+             <ProviderLogo provider={model.provider}/>
               <div className="flex flex-col gap-1 items-start">
                 {model.label}
-                {model.description && (
+                {model.shortDescription && (
                   <div className="text-xs text-muted-foreground">
-                    {model.description}
+                    {model.shortDescription}
                   </div>
                 )}
               </div>
