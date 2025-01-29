@@ -261,7 +261,7 @@ const ModelItem = ({ model, isInUse, onUseModel }: { model: Model, isInUse: bool
                 <Button
                     onClick={() => onUseModel(model.id)}
                     variant={'secondary'}
-                    disabled={isInUse}
+                    disabled={isInUse || !model.isAvailable}
                     className="w-full mt-4"
                 >
                     {isInUse ? <CheckIcon/> : <SquareMousePointerIcon/>}

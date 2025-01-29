@@ -328,7 +328,7 @@ export const models: Array<Model> = [
       longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds, and is best for applications needing fast performance with complex reasoning",
       isOpenSource: true,
       benchmarks: {
-        knowledge: null,
+        knowledge: [88],
         code: null,
         math: [94],
         science: [65]
@@ -339,7 +339,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [],
+      other: ['Chain of thought'],
     }
   },
 ] as const;
