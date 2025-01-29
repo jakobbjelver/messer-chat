@@ -29,7 +29,7 @@ import { getSettings, saveSettings } from "@/app/(chat)/actions";
 import { toast } from "sonner";
 import { ModelsSettings } from "./models";
 
-export const Settings = () => {
+export const Settings = ({ selectedModelId }: { selectedModelId: string }) => {
 
     const {
         data: settings,
@@ -126,7 +126,7 @@ export const Settings = () => {
             value: "models",
             name: "Models",
             icon: <BrainCircuitIcon size={16} />,
-            content: <ModelsSettings />
+            content: <ModelsSettings selectedModelId={selectedModelId} />
         },
     ]
 
@@ -152,7 +152,7 @@ export const Settings = () => {
                         </span>}
                 </DialogHeader>
                 <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-y-hidden flex md:flex-row flex-col md:gap-8 -my-8" >
-                    <TabsList className="flex md:flex-col flex-row flex-wrap h-fit gap-2 bg-background md:px-0 md:my-6 mt-6 pr-6">
+                    <TabsList className="flex md:flex-col flex-row justify-start md:justify-center overflow-x-scroll overflow-y-hidden md:overflow-visible h-fit gap-2 bg-background px-0 md:my-6 mt-6 pb-2">
                         {sections.map(({ value, name, icon, }) => (
                             <TabsTrigger key={value} className="md:w-full md:text-[0.95rem]/[1.50rem]  px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
                                 {icon}

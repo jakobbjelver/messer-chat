@@ -18,6 +18,7 @@ import { Share } from './share';
 import { ShareDialog } from './share/dialog';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
+import { cn } from '@/lib/utils';
 
 export function ChatHeader(
   {
@@ -31,50 +32,37 @@ export function ChatHeader(
     selectedKnowledgeBaseIds: string[] | [],
     usage: LanguageModelUsage | null
   }) {
-  const { open } = useSidebar();
+  const { open, setOpenMobile } = useSidebar();
 
   const { width: windowWidth } = useWindowSize();
 
   const router = useRouter()
 
-  console.log("chatId", chatId)
-
   return (
     <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2 w-full">
       <SidebarToggle />
-      {(!open || windowWidth < 768) ? (
+      {(!open || windowWidth < 768) && (
         <>
           <BetterTooltip content="New chat">
-            <Link href={'/'}>
+            <Link href={'/'} onClick={() => { setOpenMobile(false); router.refresh() }}>
               <Button
                 variant="outline"
                 size={'icon'}
-                className="order-2 ml-auto md:size-8 size-10"
+                className=" md:size-8 size-10"
               >
                 <PenBox />
               </Button>
-              </Link>
+            </Link>
           </BetterTooltip>
-          <div className='order-2'>
-            <ShareDialog chatId={chatId} />
-          </div>
-          <div className='order-2'>
-            <Settings />
-          </div>
         </>
-      ) :
-  (
-    <>
-      <div className='order-2 ml-auto'>
+      )
+      }
+      <div className={cn('order-2', chatId && 'ml-auto')}>
         <ShareDialog chatId={chatId} />
       </div>
-      <div className='order-2'>
-        <Settings />
+      <div className={cn('order-2', !chatId && 'ml-auto')}>
+        <Settings selectedModelId={selectedModelId} />
       </div>
-
-    </>
-  )
-}
       <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
       <UsageCard
         selectedModelId={selectedModelId}
