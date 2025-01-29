@@ -13,6 +13,7 @@ import { Slider } from "../ui/slider";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { BetterTooltip } from "../ui/tooltip";
+import { Separator } from "../ui/separator";
 
 export const defaultParameterValues = {
     temperature: 1,
@@ -42,16 +43,20 @@ export const AdvancedSettings = ({
     const [presencePenalty, setPresencePenalty] = useState<number>(advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty)
 
 
+    // Also sets temperature to 0
+    const [isCoding, setCoding] = useState<boolean>(!!advancedSettings?.specialModes?.isCoding)
+
     useUnmount(() => {
 
         const oldAdvanced = {
             parameters: {
-                temperature: advancedSettings?.parameters?.temperature || defaultParameterValues.temperature,
+                temperature: isCoding ? 0 : advancedSettings?.parameters?.temperature || defaultParameterValues.temperature,
                 maxTokens: advancedSettings?.parameters?.maxTokens || defaultParameterValues.maxTokens,
                 frequencyPenalty: advancedSettings?.parameters?.frequencyPenalty || defaultParameterValues.frequencyPenalty,
                 presencePenalty: advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty,
             },
             specialModes: {
+                isCoding: !!advancedSettings?.specialModes?.isCoding
             }
         } as SettingsAdvanced
 
@@ -63,6 +68,7 @@ export const AdvancedSettings = ({
                 presencePenalty,
             },
             specialModes: {
+                isCoding
             }
         } as SettingsAdvanced
 
@@ -97,7 +103,7 @@ export const AdvancedSettings = ({
                     <p className="font-mono w-10 text-right">{temperature.toFixed(2)}</p>
                 </div>
             </div>
-            <Slider value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01} />
+            <Slider disabled={isCoding} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01} />
 
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
@@ -157,6 +163,14 @@ export const AdvancedSettings = ({
                 <p className="w-full text-lg">Special features</p>
                 <p className="w-full text-muted-foreground text-pretty">Enjoy these unique modes</p>
             </span>
+            <div className="flex flex-row justify-between w-full items-center">
+                <span className="flex flex-col gap-2">
+                    <p className="w-full text-md">Coding</p>
+                    <p className="w-full text-muted-foreground text-pretty text-sm">Only return relevant code, low temperature</p>
+                </span>
+                <Switch checked={isCoding} onCheckedChange={setCoding} />
+            </div>
+            <Separator/>
         </div>
     );
 };

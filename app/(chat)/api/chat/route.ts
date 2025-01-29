@@ -240,7 +240,14 @@ export async function POST(request: Request) {
       customReferenceStyleGuide
     )
 
-    console.log("SYSTEM PROMPT: \n\n", systemPrompt)
+    console.log("*** SYSTEM PROMPT START *** \n")
+    console.log(systemPrompt)
+    console.log("\n *** SYSTEM PROMPT END ***")
+    const tools = model.capabilities.toolUsage ? {
+      calculate: calculate,
+      browse: browse,
+      ...createAISDKTools(bing, wikipedia)
+    } : undefined
 
     // immediately start streaming (solves RAG issues with status, etc.)
     return createDataStreamResponse({
@@ -258,11 +265,7 @@ export async function POST(request: Request) {
           },
           experimental_transform: smoothStream({ chunking: 'word' }),
           maxSteps: 4,
-          tools: {
-            calculate: calculate,
-            browse: browse,
-            ...createAISDKTools(bing, wikipedia)
-          },
+          tools,
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
 
             console.timeEnd("Stream processing");

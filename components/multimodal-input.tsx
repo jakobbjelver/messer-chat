@@ -17,6 +17,7 @@ import {
   type Dispatch,
   type SetStateAction,
   type ChangeEvent,
+  useMemo,
 } from 'react';
 import { toast } from 'sonner';
 import { useLocalStorage, useWindowSize } from 'usehooks-ts';
@@ -29,6 +30,8 @@ import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { ArrowUp, Paperclip } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
+import { models } from '@/lib/ai/models';
+import { BetterTooltip } from './ui/tooltip';
 
 const suggestedActions = [
   {
@@ -56,6 +59,7 @@ export function MultimodalInput({
   append,
   handleSubmit,
   className,
+  selectedModelId
 }: {
   chatId: string;
   input: string;
@@ -77,6 +81,7 @@ export function MultimodalInput({
     chatRequestOptions?: ChatRequestOptions,
   ) => void;
   className?: string;
+  selectedModelId: string;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
@@ -123,6 +128,36 @@ export function MultimodalInput({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
+
+  const fileTypeConfig: { [key: string]: string[] } = {
+    image: ['image/png', 'image/jpeg', 'image/jpg'],
+    pdf: ['application/pdf'],
+  };
+
+  const allowedFileTypes = useMemo(() => {
+
+    const selectedModel = models.find(model => model.id === selectedModelId)
+    console.log("selected model: ", selectedModel)
+
+    let config: string[] = []
+    let types = []
+
+    if (selectedModel?.capabilities.imageInput) {
+      const key = 'image'
+      config = config.concat(fileTypeConfig[key])
+      types.push(key + 's')
+    }
+
+    if (selectedModel?.capabilities.other.includes('PDF upload')) {
+      const key = 'pdf'
+      config = config.concat(fileTypeConfig[key])
+      types.push(key.toUpperCase() + ':s')
+    }
+
+    const description = types.join(' and ')
+
+    return { config, description }
+  }, [selectedModelId])
 
   const submitForm = useCallback(() => {
 
@@ -199,6 +234,12 @@ export function MultimodalInput({
     async (event: ChangeEvent<HTMLInputElement>) => {
       const files = Array.from(event.target.files || []);
 
+      const validFiles: File[] = files.filter(file => allowedFileTypes.config.includes(file.type));
+
+      if (validFiles.length !== files.length) {
+        toast.error('Some files were not uploaded due to unsupported file types.');
+      }
+
       setUploadQueue(files.map((file) => file.name));
 
       try {
@@ -246,6 +287,10 @@ export function MultimodalInput({
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     multiple: true,
+    accept: allowedFileTypes.config.reduce((acc: { [key: string]: string[] }, type: string) => {
+      acc[type] = []; // You might need to adjust this based on your file extensions
+      return acc;
+    }, {}),
   });
 
   return (
@@ -288,6 +333,7 @@ export function MultimodalInput({
         type="file"
         className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
         ref={fileInputRef}
+        accept={allowedFileTypes.config.join(', ')}
         multiple
         onChange={handleFileChange}
         tabIndex={-1} />
@@ -319,7 +365,7 @@ export function MultimodalInput({
       <Textarea
         {...getRootProps()}
         ref={textareaRef}
-        placeholder={!isDragActive ? "Send a message..." : "Drop files here"}
+        placeholder={!isDragActive ? "Send a message..." : `Drop ${allowedFileTypes.description} here`}
         value={input}
         onChange={handleInput}
         className={cx(
@@ -341,7 +387,7 @@ export function MultimodalInput({
           }
         }}
       />
-      <input {...getInputProps()} type='hidden' />
+      <input {...getInputProps()} accept={allowedFileTypes.config.join(', ')} type='hidden' />
 
       {isLoading ? (
         <Button
@@ -369,6 +415,8 @@ export function MultimodalInput({
         </Button>
       )}
 
+      {allowedFileTypes.config.length !== 0 && 
+      <BetterTooltip content={`Attach ${allowedFileTypes.description}`}>
       <Button
         className="rounded-full p-2 bg-background/50 h-fit absolute bottom-2 right-12 m-0.5 hover:bg-background/25 border border-zinc-700"
         onClick={(event) => {
@@ -380,6 +428,7 @@ export function MultimodalInput({
       >
         <PaperclipIcon size={10} />
       </Button>
+      </BetterTooltip>}
     </div>
   );
 }

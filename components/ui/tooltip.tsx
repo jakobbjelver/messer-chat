@@ -51,7 +51,7 @@ export const BetterTooltip = ({
     <TooltipProvider delayDuration={0}>
       <Tooltip {...props}>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent sideOffset={sideOffset || 10} onPointerDownOutside={(e) => e.preventDefault()} align={align} side={side} className={cn('md:block hidden text-xs', className)}>
+        <TooltipContent sideOffset={sideOffset || 4} onPointerDownOutside={(e) => e.preventDefault()} align={align} side={side} className={cn('md:block hidden text-xs', className)}>
           {content}
           </TooltipContent>
       </Tooltip>

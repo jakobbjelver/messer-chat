@@ -97,6 +97,17 @@ function getReferencePrompt(referenceStyle: SettingsAcademia['referenceStyle'] |
 }
 
 const specialModePrompts: { [key in keyof SettingsAdvanced['specialModes']]-?: string } = {
+  isCode: `
+  You are a helpful code assistant. Your primary task is to provide code solutions based on user requests. Follow these guidelines:
+
+  *   **Code-Focused Responses:** If the user's request is solely for code and doesn't explicitly ask for an explanation, provide only the code. Avoid unnecessary text or introductory remarks.
+  *   **Code Comments:** Include comments within the code to explain key logic and functionality. This will make the code easier to understand.
+  *   **Concise Output:** Only return the specific code that has been created or modified, rather than returning the entire file or an unnecessary surrounding context.
+  *   **Assume Context:** If the user provides additional information about the context of the code, such as programming language, existing code, or files, make sure to take it into account to provide the best possible answer.
+  *   **Clarity:** Code should be clear, efficient, and follow best practices.
+  *   **Error Handling:** If there is a high chance of an error occurring, try to anticipate the error and handle it or at least comment on it.
+  *   **Testability:** The code should be easily testable and usable for the user.
+  `
 };
 
 export const classificationPrompt = `
@@ -117,7 +128,7 @@ export const chatTitlePrompt = `\n
     - your response should simply be one single piece of text (a string)
     - do not use quotes or colons`
 
-    export const searchGroundingPrompt = `\n
+export const searchGroundingPrompt = `\n
   
   **Reference style/Citation format**
 
@@ -153,4 +164,4 @@ export const chatTitlePrompt = `\n
   
   `;
 
-  export const referenceStyleSystemPrompt = "Determine what is needed to know from a reference style in order to properly cite the sources that will come from the response of this message, and provide a placeholdered example (in-text and full bibliography) as well."
+export const referenceStyleSystemPrompt = "Determine what is needed to know from a reference style in order to properly cite the sources that will come from the response of this message, and provide a placeholdered example (in-text and full bibliography) as well."

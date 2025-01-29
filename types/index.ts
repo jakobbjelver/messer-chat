@@ -57,6 +57,7 @@ export interface SettingsAdvanced {
     presencePenalty?: number;
   },
   specialModes?: {
+    isCoding?: boolean
   }
 }
 
