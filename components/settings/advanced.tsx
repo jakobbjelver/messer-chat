@@ -76,7 +76,7 @@ export const AdvancedSettings = ({
     })
 
     return (
-        <div className="flex flex-col gap-6 w-full justify-center items-center text-left pb-8">
+        <div className="flex flex-col gap-6 w-full justify-center items-center text-left pb-8 px-1">
             <span className="space-y-2">
                 <p className="w-full text-lg">Parameters</p>
                 <p className="w-full text-muted-foreground text-pretty">Tweak and tune the models&apos; parameters to optimize responses</p>
@@ -85,7 +85,7 @@ export const AdvancedSettings = ({
                 <div className="inline-flex items-center gap-2">
                     <p>Temperature</p>
                     <BetterTooltip side="top" content={parameterInfos.temperature} sideOffset={4} className="max-w-md">
-                        <InfoIcon size={16} className="cursor-help" />
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
                     </BetterTooltip>
                 </div>
                 <div className="inline-flex items-center gap-2">
@@ -103,7 +103,7 @@ export const AdvancedSettings = ({
                 <div className="inline-flex items-center gap-2">
                     <p>Max tokens</p>
                     <BetterTooltip side="top" content={parameterInfos.maxTokens} sideOffset={4} className="max-w-md">
-                        <InfoIcon size={16} className="cursor-help" />
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
                     </BetterTooltip>
                 </div>
                 <div className="inline-flex items-center gap-2">
@@ -121,7 +121,7 @@ export const AdvancedSettings = ({
                 <div className="inline-flex items-center gap-2">
                     <p>Frequency penalty</p>
                     <BetterTooltip side="top" content={parameterInfos.frequencyPenalty} sideOffset={4} className="max-w-md md:block hidden">
-                        <InfoIcon size={16} className="cursor-help" />
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
                     </BetterTooltip>
                 </div>
                 <div className="inline-flex items-center gap-2">
@@ -139,7 +139,7 @@ export const AdvancedSettings = ({
                 <div className="inline-flex items-center gap-2">
                     <p>Presence penalty</p>
                     <BetterTooltip side="top" content={parameterInfos.presencePenalty} sideOffset={4} className="max-w-md">
-                        <InfoIcon size={16} className="cursor-help" />
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
                     </BetterTooltip>
                 </div>
                 <div className="inline-flex items-center gap-2">

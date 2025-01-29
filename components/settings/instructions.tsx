@@ -86,7 +86,7 @@ export const InstructionsSettings = ({
     )
 
     return (
-        <div className="space-y-4 overflow-y-auto">
+        <div className="space-y-4 overflow-y-auto px-1">
             <div className="flex flex-col gap-6 w-full justify-center items-center text-left">
                 <span className="space-y-2">
                     <p className="w-full text-lg">Custom prompts</p>

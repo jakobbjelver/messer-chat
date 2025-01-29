@@ -61,7 +61,7 @@ export function ChatHeader(
         <ShareDialog chatId={chatId} />
       </div>
       <div className={cn('order-2', !chatId && 'ml-auto')}>
-        <Settings selectedModelId={selectedModelId} />
+        <Settings />
       </div>
       <KnowledgeBase selectedKnowledgeBaseIds={selectedKnowledgeBaseIds} />
       <UsageCard

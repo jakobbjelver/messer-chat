@@ -27,9 +27,8 @@ import useSWR from "swr";
 import { UISettings } from "@/types";
 import { getSettings, saveSettings } from "@/app/(chat)/actions";
 import { toast } from "sonner";
-import { ModelsSettings } from "./models";
 
-export const Settings = ({ selectedModelId }: { selectedModelId: string }) => {
+export const Settings = () => {
 
     const {
         data: settings,
@@ -122,12 +121,6 @@ export const Settings = ({ selectedModelId }: { selectedModelId: string }) => {
                     advancedSettings={settings?.advanced} />
                     : renderLoading()
         },
-        {
-            value: "models",
-            name: "Models",
-            icon: <BrainCircuitIcon size={16} />,
-            content: <ModelsSettings selectedModelId={selectedModelId} />
-        },
     ]
 
     return (
@@ -143,7 +136,7 @@ export const Settings = ({ selectedModelId }: { selectedModelId: string }) => {
                     </Button>
                 </DialogTrigger>
             </BetterTooltip>
-            <DialogContent className="md:max-w-2xl w-full max-w-screen-md md:h-[500px] h-[750px] max-h-screen flex flex-col pr-0">
+            <DialogContent className="md:max-w-2xl w-full max-w-screen-md md:h-[500px] h-[750px] max-h-screen flex flex-col pr-0 pl-4">
                 <DialogHeader className="w-fit relative font-bold text-lg">
                     <DialogTitle>Settings</DialogTitle>
                     {false &&
@@ -151,10 +144,10 @@ export const Settings = ({ selectedModelId }: { selectedModelId: string }) => {
                             <LoaderIcon size={18} />
                         </span>}
                 </DialogHeader>
-                <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-y-hidden flex md:flex-row flex-col md:gap-8 -my-8" >
-                    <TabsList className="flex md:flex-col flex-row justify-start md:justify-center overflow-x-scroll overflow-y-hidden md:overflow-visible h-fit gap-2 bg-background px-0 md:my-6 mt-6 pb-2">
+                <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-y-hidden flex md:flex-row flex-col md:gap-6 -my-8" >
+                    <TabsList className="flex md:flex-col flex-row justify-start md:justify-center overflow-x-scroll overflow-y-hidden md:overflow-visible h-fit gap-2 bg-background md:px-1 md:my-6 mt-6 pb-2">
                         {sections.map(({ value, name, icon, }) => (
-                            <TabsTrigger key={value} className="md:w-full md:text-[0.95rem]/[1.50rem]  px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
+                            <TabsTrigger key={value} className="md:w-full md:text-[0.95rem]/[1.50rem] px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
                                 {icon}
                                 {name}
                             </TabsTrigger>
@@ -163,7 +156,7 @@ export const Settings = ({ selectedModelId }: { selectedModelId: string }) => {
                     {sections.map(({ value, content }) => (
                         <TabsContent key={value} value={value} className="w-full h-full relative overflow-y-scroll">
                             <div className='fixed md:absolute h-6 bg-gradient-to-b from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
-                            <div className="h-full md:pr-8 pr-5 py-6 md:overflow-y-scroll">
+                            <div className="h-full md:pr-7 pr-4 py-6 md:overflow-y-scroll">
                                 {content}
                             </div>
                             <div className='fixed md:absolute h-8 bg-gradient-to-t bottom-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />

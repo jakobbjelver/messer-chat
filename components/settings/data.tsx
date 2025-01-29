@@ -6,7 +6,7 @@ import { Trash } from "lucide-react";
 export const DataSettings = () => {
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 px-1">
             <div className="flex flex-col gap-1 md:gap-0 w-full justify-center items-center">
                 <p className="w-full text-left text-lg">Shared chats</p>
                 <SharedChatsSettings />

@@ -30,6 +30,7 @@ export async function getDialogState() {
 
 export async function saveModelId(model: string) {
   const cookieStore = await cookies();
+  console.log("setting model cookie: ", model)
   cookieStore.set('model-id', model);
 }
 
@@ -40,6 +41,8 @@ export async function getModelId() {
   const selectedModelId =
     models.find((model) => model.id === modelIdFromCookie)?.id ||
     DEFAULT_MODEL_NAME;
+  
+    console.log("getting model cookie: ", selectedModelId)
 
   return selectedModelId
 }

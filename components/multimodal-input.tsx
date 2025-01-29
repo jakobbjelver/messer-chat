@@ -250,7 +250,6 @@ export function MultimodalInput({
 
   return (
     <div className="relative w-full flex flex-col">
-      
       {messages.length === 0 &&
         attachments.length === 0 &&
         uploadQueue.length === 0 && (

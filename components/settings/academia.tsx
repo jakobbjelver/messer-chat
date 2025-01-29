@@ -146,7 +146,7 @@ export const AcademiaSettings = ({
     });
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 px-1">
             <div className="flex flex-col w-full justify-center items-end gap-2">
                 <p className="w-full text-left text-lg">Reference style</p>
                 <div className="w-full justify-between items-end text-start flex-col flex text-muted-foreground text-pretty">

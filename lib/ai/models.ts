@@ -159,7 +159,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: ["Search grounding"],
+      other: ["Search grounding", "PDF upload"],
     }
   },
   {
@@ -189,7 +189,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: ["Search grounding"],
+      other: ["Search grounding", "PDF upload"],
     }
   },
   {

@@ -1,100 +1,21 @@
 "use client";
-import { Button } from "../ui/button";
-import { Separator } from "../ui/separator";
-import { SharedChatsSettings } from "../share/settings";
-import { CheckIcon, CircleGaugeIcon, InfoIcon, ScalingIcon, SearchIcon, SquareMousePointerIcon, TerminalIcon, Trash, XIcon, ZapIcon } from "lucide-react";
-import { Model, models, ModelStats } from "@/lib/ai/models";
-import { Badge } from "../ui/badge";
-import { ProviderLogo } from "../icons";
+import { CheckIcon, CircleGaugeIcon, ScalingIcon, XIcon, ZapIcon } from "lucide-react";
+import { Model, models as originalModels, ModelStats } from "@/lib/ai/models";
+import { Badge } from "./ui/badge";
+import { ProviderLogo } from "./icons";
 import { cn } from "@/lib/utils";
-import React, { startTransition, useEffect, useMemo, useOptimistic, useState } from "react";
+import React, { MutableRefObject, useEffect, useMemo, useRef } from "react";
 import { quantile } from 'd3-array';
-import { Input } from "../ui/input";
-import { saveModelId } from "@/app/(chat)/actions";
+import {
+    HoverCard,
+    HoverCardContent,
+    HoverCardTrigger,
+} from "@/components/ui/hover-card"
 
-export const ModelsSettings = ({ selectedModelId }: { selectedModelId: string }) => {
-
-    const [searchQuery, setSearchQuery] = useState('')
-    const [filteredModels, setFilteredModels] = useState<Model[]>(models);
-    const [optimisticModelId, setOptimisticModelId] = useOptimistic(selectedModelId);
-
-    const usedModel = useMemo(
-        () => models.find((model) => model.id === optimisticModelId),
-        [optimisticModelId],
-    );
-
-    useEffect(() => {
-
-        const filterModels = () => {
-            if (!searchQuery) {
-                setFilteredModels(models);
-                return;
-            }
-
-            const lowerCaseQuery = searchQuery.toLowerCase();
-
-            const filtered = models.filter((model) => {
-                return (
-                    model.label.toLowerCase().includes(lowerCaseQuery) ||
-                    model.provider.toLowerCase().includes(lowerCaseQuery)
-                );
-            });
-
-            setFilteredModels(filtered);
-        }
-
-        filterModels();
-    }, [searchQuery]);
-
-    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchQuery(e.target.value);
-    };
-
-    const handleUseModel = (modelId: string) => {
-        console.log("Selecting model ID: ", modelId)
-
-        startTransition(() => {
-            setOptimisticModelId(modelId);
-            saveModelId(modelId);
-        });
-    }
-
-    console.log("Selected model: ", usedModel?.label)
-
-
-    return (
-        <div className="space-y-4 mb-3 overflow-x-hidden">
-            <span className="space-y-2">
-                <p className="w-full text-lg">Models</p>
-                <p className="w-full text-muted-foreground text-pretty-">Learn more about the models&apos; strengths and weaknesses and choose which one fits your case the best.</p>
-            </span>
-            <div className='p-3 flex items-center relative'>
-                <SearchIcon size={18} className="absolute text-muted-foreground ml-2" />
-                <Input
-                    placeholder="Search"
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                    className="flex-grow pl-8 bg-muted"
-                />
-                {searchQuery && <Button onClick={() => setSearchQuery('')} variant={'ghost'} size={'icon'} className="absolute right-3 scale-75"><XIcon /></Button>}
-            </div>
-            {filteredModels.map(model => (
-                <ModelItem
-                    key={model.id}
-                    onUseModel={handleUseModel}
-                    model={model}
-                    isInUse={model.id === usedModel?.id}
-                />
-            )
-            )}
-            {filteredModels.length === 0 && <span className="flex flex-row justify-center items-center gap-2"><InfoIcon size={18} />No models found</span>}
-        </div>
-    );
-};
-
-const ModelItem = ({ model, isInUse, onUseModel }: { model: Model, isInUse: boolean, onUseModel: (modelId: string) => void }) => {
+export const ModelHoverCard = ({ children, model, contentRef }: { children: React.ReactNode, model: Model, contentRef: MutableRefObject<null> }) => {
 
     const badgeStats = ['throughput', 'latency', 'context_window_tokens']
+    const models = [...new Set(originalModels)];
 
     const thresholds = useMemo(() => {
 
@@ -177,9 +98,11 @@ const ModelItem = ({ model, isInUse, onUseModel }: { model: Model, isInUse: bool
     };
 
     return (
-        <React.Fragment key={model.id}>
-            <Separator />
-            <div>
+        <HoverCard openDelay={0} closeDelay={0}>
+            <HoverCardTrigger asChild>
+                {children}
+            </HoverCardTrigger>
+            <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={10}>
                 <span className="inline-flex items-center gap-3 max-w-full">
                     <ProviderLogo provider={model.provider} />
                     <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
@@ -254,20 +177,10 @@ const ModelItem = ({ model, isInUse, onUseModel }: { model: Model, isInUse: bool
                         <React.Fragment key={index}>
                             {Object.entries(model.capabilities).filter(([key, value]) => typeof value === 'boolean' && value).length > 0 && '•'}
                             <span className='flex flex-row items-center gap-0.5'>{item}</span>
-                            {index !== arr.length - 1 && '•'}
                         </React.Fragment>
                     ))}
                 </span>
-                <Button
-                    onClick={() => onUseModel(model.id)}
-                    variant={'secondary'}
-                    disabled={isInUse || !model.isAvailable}
-                    className="w-full mt-4"
-                >
-                    {isInUse ? <CheckIcon/> : <SquareMousePointerIcon/>}
-                    {isInUse ? 'Using' : 'Use'}
-                </Button>
-            </div>
-        </React.Fragment>
+            </HoverCardContent>
+        </HoverCard>
     )
 }
