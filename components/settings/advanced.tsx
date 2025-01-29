@@ -103,7 +103,7 @@ export const AdvancedSettings = ({
                     <p className="font-mono w-10 text-right">{temperature.toFixed(2)}</p>
                 </div>
             </div>
-            <Slider disabled={isCoding} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01} />
+            <Slider disabled={isCoding} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01}/>
 
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
@@ -118,10 +118,10 @@ export const AdvancedSettings = ({
                             <RotateCcw />
                         </Button>
                     </BetterTooltip>
-                    <p className="font-mono w-10 text-right">{maxTokens}</p>
+                    <p className="font-mono w-10 text-right">{maxTokens == defaultParameterValues.maxTokens ? 'Max' : maxTokens}</p>
                 </div>
             </div>
-            <Slider value={[maxTokens]} onValueChange={(value) => setMaxTokens(value[0])} max={8192} step={1} />
+            <Slider value={[maxTokens]} onValueChange={(value) => setMaxTokens(value[0])} max={defaultParameterValues.maxTokens} step={1} />
 
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
