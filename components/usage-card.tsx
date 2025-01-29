@@ -49,9 +49,9 @@ export function UsageCard(
                     <p>Total</p>
                     <p className='text-right font-mono'>{formatter.format(usage?.totalTokens || 0)}</p>
                     <p>Available</p>
-                    <p className='text-right font-mono'>{formatter.format(selectedModel?.context_window_tokens || 0)}</p>
+                    <p className='text-right font-mono'>{formatter.format(selectedModel?.stats.context_window_tokens || 0)}</p>
                 </div>
-                <Progress className='h-1 w-full' value={(usage?.totalTokens || 0) / (selectedModel?.context_window_tokens || 0) * 100} />
+                <Progress className='h-1 w-full' value={(usage?.totalTokens || 0) / (selectedModel?.stats.context_window_tokens || 0) * 100} />
             </PopoverContent>
         </Popover>
     );
