@@ -78,7 +78,7 @@ export const KnowledgeBaseContent = ({
           setInUseIds(validInUseIds)
         }
     
-      }, [knowledgeBases, inUseIds, saveSelectedKnowledgeBaseIds]);
+      }, [knowledgeBases, inUseIds, saveSelectedKnowledgeBaseIds, setInUseIds]);
 
     useEffect(() => {
         if (state.status === 'failed') {

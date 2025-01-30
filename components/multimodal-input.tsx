@@ -32,6 +32,8 @@ import { ArrowUp, Paperclip } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { models } from '@/lib/ai/models';
 import { BetterTooltip } from './ui/tooltip';
+import { Hotkeys } from '@/lib/config/hotkeys-config';
+import useHotkeys from '@/hooks/use-hotkeys';
 
 const suggestedActions = [
   {
@@ -129,12 +131,12 @@ export function MultimodalInput({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
 
-  const fileTypeConfig: { [key: string]: string[] } = {
-    image: ['image/png', 'image/jpeg', 'image/jpg'],
-    pdf: ['application/pdf'],
-  };
-
   const allowedFileTypes = useMemo(() => {
+
+    const fileTypeConfig: { [key: string]: string[] } = {
+      image: ['image/png', 'image/jpeg', 'image/jpg'],
+      pdf: ['application/pdf'],
+    };
 
     const selectedModel = models.find(model => model.id === selectedModelId)
     console.log("selected model: ", selectedModel)
@@ -259,7 +261,7 @@ export function MultimodalInput({
         setUploadQueue([]);
       }
     },
-    [setAttachments],
+    [setAttachments, allowedFileTypes.config],
   );
 
 
@@ -292,6 +294,16 @@ export function MultimodalInput({
       return acc;
     }, {}),
   });
+
+  const hotkeys = {
+    [Hotkeys.ATTACH_FILES]: () => {
+      if(allowedFileTypes.config.length === 0) return
+      fileInputRef.current?.click()
+      toast.info(`Attach ${allowedFileTypes.description} to the chat`)
+    },
+  };
+
+  useHotkeys(hotkeys);
 
   return (
     <div className="relative w-full flex flex-col">
@@ -415,20 +427,20 @@ export function MultimodalInput({
         </Button>
       )}
 
-      {allowedFileTypes.config.length !== 0 && 
-      <BetterTooltip content={`Attach ${allowedFileTypes.description}`}>
-      <Button
-        className="rounded-full p-2 bg-background/50 h-fit absolute bottom-2 right-12 m-0.5 hover:bg-background/25 border border-zinc-700"
-        onClick={(event) => {
-          event.preventDefault();
-          fileInputRef.current?.click();
-        }}
-        variant="outline"
-        disabled={isLoading}
-      >
-        <PaperclipIcon size={10} />
-      </Button>
-      </BetterTooltip>}
+      {allowedFileTypes.config.length !== 0 &&
+        <BetterTooltip content={`Attach ${allowedFileTypes.description}`}>
+          <Button
+            className="rounded-full p-2 bg-background/50 h-fit absolute bottom-2 right-12 m-0.5 hover:bg-background/25 border border-zinc-700"
+            onClick={(event) => {
+              event.preventDefault();
+              fileInputRef.current?.click();
+            }}
+            variant="outline"
+            disabled={isLoading}
+          >
+            <PaperclipIcon size={10} />
+          </Button>
+        </BetterTooltip>}
     </div>
   );
 }

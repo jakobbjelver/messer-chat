@@ -9,6 +9,7 @@ import { getMessageIdFromAnnotations, getValueFromMessageData, parseSettings } f
 import { ThumbDownIcon, ThumbUpIcon } from './icons';
 import { Button } from './ui/button';
 import {
+  BetterTooltip,
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -24,6 +25,8 @@ import {
 import { ParsedSettings, UISettings } from '@/types';
 import { isEmpty } from 'lodash';
 import { useRef } from 'react';
+import useHotkeys from '@/hooks/use-hotkeys';
+import { Hotkeys } from '@/lib/config/hotkeys-config';
 
 
 export function MessageActions({
@@ -43,6 +46,16 @@ export function MessageActions({
   const [_, copyToClipboard] = useCopyToClipboard();
   const ref = useRef(null)
 
+  const handleRetry = () => {
+    retry && retry({ headers: { 'retryMessageId': message.id } })
+  }
+
+  const hotkeys = {
+    [Hotkeys.RETRY_MESSAGE]: handleRetry,
+  };
+
+  useHotkeys(hotkeys);
+
   if (isLoading) return null;
   if (message.role === 'user') return null;
   if (message.toolInvocations && message.toolInvocations.length > 0)
@@ -60,32 +73,23 @@ export function MessageActions({
   }
 
   return (
-    <TooltipProvider delayDuration={0}>
       <div className="flex flex-row gap-1" ref={ref}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CopyButton content={message.content} />
-          </TooltipTrigger>
-          <TooltipContent>Copy</TooltipContent>
-        </Tooltip>
+        <CopyButton content={message.content} />
 
-        {retry && <Tooltip>
-          <TooltipTrigger asChild>
+        {retry &&
+          <BetterTooltip content="Retry">
             <Button
               disabled={isLoading}
               className='size-8 text-muted-foreground !pointer-events-auto'
               variant="outline"
               size={'icon'}
-              onClick={() => retry({ headers: { 'retryMessageId': message.id } })}
+              onClick={handleRetry}
             >
               <RotateCcw />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>Retry</TooltipContent>
-        </Tooltip>}
+          </BetterTooltip>}
 
-        <Tooltip>
-          <TooltipTrigger asChild>
+          <BetterTooltip content={'Upvote response'}>
             <Button
               disabled={vote?.isUpvoted}
               className='size-8 text-muted-foreground !pointer-events-auto'
@@ -104,7 +108,7 @@ export function MessageActions({
                 });
 
                 toast.promise(upvote, {
-                  loading: 'Upvoting Response...',
+                  loading: 'Upvoting response...',
                   success: () => {
                     mutate<Array<Vote>>(
                       `/api/vote?chatId=${chatId}`,
@@ -127,7 +131,7 @@ export function MessageActions({
                       { revalidate: false },
                     );
 
-                    return 'Upvoted Response!';
+                    return 'Upvoted response';
                   },
                   error: 'Failed to upvote response.',
                 });
@@ -135,12 +139,9 @@ export function MessageActions({
             >
               <ThumbUpIcon />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>Upvote Response</TooltipContent>
-        </Tooltip>
+          </BetterTooltip>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
+        <BetterTooltip content="Downvote response">
             <Button
               className='size-8 text-muted-foreground !pointer-events-auto'
               variant="outline"
@@ -159,7 +160,7 @@ export function MessageActions({
                 });
 
                 toast.promise(downvote, {
-                  loading: 'Downvoting Response...',
+                  loading: 'Downvoting response...',
                   success: () => {
                     mutate<Array<Vote>>(
                       `/api/vote?chatId=${chatId}`,
@@ -182,7 +183,7 @@ export function MessageActions({
                       { revalidate: false },
                     );
 
-                    return 'Downvoted Response!';
+                    return 'Downvoted response';
                   },
                   error: 'Failed to downvote response.',
                 });
@@ -190,9 +191,7 @@ export function MessageActions({
             >
               <ThumbDownIcon />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>Downvote Response</TooltipContent>
-        </Tooltip>
+          </BetterTooltip>
 
         {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) ? <Popover>
           <PopoverTrigger asChild>
@@ -224,10 +223,9 @@ export function MessageActions({
               </div>}
             </>
           </PopoverContent>
-        </Popover> 
-        : null}
+        </Popover>
+          : null}
       </div>
-    </TooltipProvider>
   );
 }
 

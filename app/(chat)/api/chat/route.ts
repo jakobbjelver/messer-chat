@@ -225,7 +225,11 @@ export async function POST(request: Request) {
 
     console.time("Stream processing");
 
-    const parameters = settings?.advanced?.parameters
+    const parameters = settings?.advanced?.parameters;
+    const isCoderMode = settings?.advanced?.specialModes?.isCoder;
+    
+    // Coding mode forces temperature to 0
+    isCoderMode && parameters && (parameters.temperature = 0);
 
     const customReferenceStyleGuide =
       await getReferenceStyleContentFromUserMessage(

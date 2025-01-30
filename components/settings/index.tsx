@@ -24,9 +24,11 @@ import { AcademiaSettings } from "./academia";
 import { StatsSettings } from "./stats";
 import { AdvancedSettings } from "./advanced";
 import useSWR from "swr";
-import { UISettings } from "@/types";
+import { SettingsAdvanced, UISettings } from "@/types";
 import { getSettings, saveSettings } from "@/app/(chat)/actions";
 import { toast } from "sonner";
+import useHotkeys from "@/hooks/use-hotkeys";
+import { Hotkeys } from "@/lib/config/hotkeys-config";
 
 export const Settings = () => {
 
@@ -40,6 +42,70 @@ export const Settings = () => {
     });
 
     const { open, toggleDialog } = useDialog('settings')
+
+    const toggleCodeMode = async () => {
+
+        const advanced = settings?.advanced || {}
+        const newState = !advanced.specialModes?.isCoder
+
+        const newAdvanced = {
+            ...advanced,
+            specialModes: {
+                ...advanced.specialModes,
+                isCoder: newState
+            }
+        };
+
+        const saveSettingsPromise = saveSettings({ advanced: newAdvanced })
+
+        toast.promise(saveSettingsPromise, {
+            loading: `${!!newState ? 'Activating' : 'Deactivating'} coder mode...`,
+            success: () => {
+                const newSettings = settings && { ...settings, ...{ advanced: newAdvanced } } || { advanced: newAdvanced } as UISettings
+
+                mutate(newSettings, { optimisticData: newSettings, revalidate: true });
+
+                return `Coder mode ${!!newState ? 'turned on' : 'turned off'}`;
+            },
+            error: 'Failed to toggle code mode.',
+        });
+    }
+
+    const toggleEditorMode = async () => {
+
+        const advanced = settings?.advanced || {}
+        const newState = !advanced.specialModes?.isEditor
+
+        const newAdvanced = {
+            ...advanced,
+            specialModes: {
+                ...advanced.specialModes,
+                isEditor: newState
+            }
+        };
+
+        const saveSettingsPromise = saveSettings({ advanced: newAdvanced })
+
+        toast.promise(saveSettingsPromise, {
+            loading: `${!!newState ? 'Activating' : 'Deactivating'} editor mode...`,
+            success: () => {
+                const newSettings = settings && { ...settings, ...{ advanced: newAdvanced } } || { advanced: newAdvanced } as UISettings
+
+                mutate(newSettings, { optimisticData: newSettings, revalidate: true });
+
+                return `Editor mode ${!!newState ? 'turned on' : 'turned off'}`;
+            },
+            error: 'Failed to toggle code mode.',
+        });
+    }
+
+    const hotkeys = {
+        [Hotkeys.CODER_MODE]: toggleCodeMode,
+        [Hotkeys.EDITOR_MODE]: toggleEditorMode,
+        [Hotkeys.TOGGLE_SETTINGS]: toggleDialog,
+    };
+
+    useHotkeys(hotkeys);
 
     const handleSave = async (updatedSettings: Partial<UISettings>) => {
 

@@ -53,7 +53,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
           {...props}
           className={`${className} relative overflow-clip rounded-md bg-clip-content`}
         >
-          <CopyButton content={content} className='top-3 right-3 absolute z-10 text-foreground' />
+          <CopyButton content={content} hint='Copy' className='top-3 right-3 absolute z-10 text-foreground' />
           <SyntaxHighlighter
             // @ts-ignore
             style={materialDark}

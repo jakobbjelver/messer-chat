@@ -11,23 +11,32 @@ import { LanguageModelUsage } from 'ai';
 import { models } from '@/lib/ai/models';
 import { Progress } from './ui/progress';
 import { BetterTooltip } from './ui/tooltip';
+import { Hotkeys } from '@/lib/config/hotkeys-config';
+import useHotkeys from '@/hooks/use-hotkeys';
+import { useState } from 'react';
 
-export function UsageCard(
-    {
-        selectedModelId,
-        usage
-    }:
-        {
-            selectedModelId: string | undefined,
-            usage: LanguageModelUsage | null
-        }) {
+export function UsageCard({
+    selectedModelId,
+    usage
+}: {
+    selectedModelId: string | undefined,
+    usage: LanguageModelUsage | null
+}) {
+
+    const [open, setOpen] = useState(false)
+
+    const hotkeys = {
+        [Hotkeys.TOGGLE_USAGE]: () => setOpen(prev => !prev),
+    };
+
+    useHotkeys(hotkeys);
 
     const selectedModel = models.find((model) => model.id === selectedModelId)
 
     const formatter = new Intl.NumberFormat('fr-FR'); // 'fr-FR' uses space as a thousands separator
 
     return (
-        <Popover>
+        <Popover open={open} onOpenChange={() => setOpen(prev => !prev)}>
             <BetterTooltip content="Usage">
                 <PopoverTrigger asChild>
                     <Button

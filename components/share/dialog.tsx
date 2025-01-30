@@ -24,6 +24,8 @@ import { createShareAction, deleteSharesAction, getShareByChatIdAction, updateSh
 import { useServerAction } from "@/hooks/use-server-action";
 import { getShareUrl } from "@/lib/utils";
 import { ShareChat } from "./settings/columns";
+import { Hotkeys } from "@/lib/config/hotkeys-config";
+import useHotkeys from "@/hooks/use-hotkeys";
 
 export function ShareDialog({
     chatId,
@@ -138,6 +140,13 @@ export function ShareDialog({
             toast.error("Failed to update share link")
         }
     };
+
+    const hotkeys = {
+        [Hotkeys.TOGGLE_SHARE]: toggleDialog,
+        [Hotkeys.UPDATE_SHARED_CHAT]: handleUpdateShare,
+    };
+
+    useHotkeys(hotkeys);
 
     if (!chatId) return null
 

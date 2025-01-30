@@ -14,10 +14,12 @@ import {
 
 export const ModelHoverCard = ({ children, model, contentRef }: { children: React.ReactNode, model: Model, contentRef: MutableRefObject<null> }) => {
 
-    const badgeStats = ['throughput', 'latency', 'context_window_tokens']
-    const models = [...new Set(originalModels)];
+
+    const badgeStats = useMemo(() => ['throughput', 'latency', 'context_window_tokens'],[])
 
     const thresholds = useMemo(() => {
+
+        const models = [...new Set(originalModels)];
 
         const thresholds: { [key: string]: number[] } = {};
 
@@ -44,7 +46,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
         }
 
         return thresholds;
-    }, [models, badgeStats]);
+    }, [badgeStats]);
 
     const getRelativeDescription = (value: number | null, key: string): string => {
         if (value === null) {

@@ -51,13 +51,12 @@ export interface SettingsAdvanced {
   parameters?: {
     temperature?: number;
     maxTokens?: number;
-    topP?: number;
-    topK?: number;
     frequencyPenalty?: number;
     presencePenalty?: number;
   },
   specialModes?: {
-    isCoding?: boolean
+    isCoder?: boolean
+    isEditor?: boolean
   }
 }
 

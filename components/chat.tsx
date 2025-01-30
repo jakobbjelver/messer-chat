@@ -91,7 +91,6 @@ export function Chat({
         className={cn("flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 -mt-4 -mb-4", attachments.length > 0 ? 'pb-12' : 'pb-0')} // Add some padding to absolute attachments
       >
 
-        
         {messages.length === 0 && <Overview />}
 
         {messages.map((message, index) => {

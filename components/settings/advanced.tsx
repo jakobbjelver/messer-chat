@@ -14,6 +14,7 @@ import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { BetterTooltip } from "../ui/tooltip";
 import { Separator } from "../ui/separator";
+import { cn } from "@/lib/utils";
 
 export const defaultParameterValues = {
     temperature: 1,
@@ -23,11 +24,16 @@ export const defaultParameterValues = {
 }
 
 const parameterInfos = {
-    temperature: "Controls the creativity of the AI's responses. \n Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.",
-    maxTokens: "Sets the maximum length of the AI's response, measured in tokens (pieces of words). Higher values mean longer responses.",
-    frequencyPenalty: "Discourages the AI from repeating words or phrases within the same response. Higher values promote more varied language.",
-    presencePenalty: "Influences the AI's tendency to introduce new topics. Higher values encourage more deviation from the current topic."
+    temperature: <p className="text-sm">Controls the <strong>creativity</strong> of the AI&apos;s responses. \n Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.</p>,
+    maxTokens: <p className="text-sm">Sets the <strong>maximum length</strong> of the AI&apos;s response, measured in tokens (pieces of words). Higher values mean longer responses.</p>,
+    frequencyPenalty: <p className="text-sm">Discourages the AI from <strong>repeating words or phrases</strong> within the same response. Higher values promote more varied language.</p>,
+    presencePenalty: <p className="text-sm">Influences the AI&apos;s <strong>tendency to introduce new topics</strong>. Higher values encourage more deviation from the current topic.</p>
 };
+
+const specialModeInfos = {
+    coder: <p className="text-sm">Coder mode focuses on providing concise, well-commented code solutions directly, without unnecessary explanations. It assumes context from your requests, prioritizes clarity and efficiency, and includes error handling considerations to ensure the code is easily testable and usable. <br></br><br></br> <strong>Important:</strong> Forces temperature to 0.</p>,
+    editor: <p className="text-sm">Editor mode refines your text for clarity, grammar, and flow, while maintaining your unique writing style. It provides brief, constructive feedback on the changes made and presents the edited text in a highlighted quote block for easy access. <br></br><br></br> <strong>Tip:</strong> Use in combination with the penalty parameters.</p>
+}
 
 export const AdvancedSettings = ({
     advancedSettings,
@@ -44,23 +50,25 @@ export const AdvancedSettings = ({
 
 
     // Also sets temperature to 0
-    const [isCoding, setCoding] = useState<boolean>(!!advancedSettings?.specialModes?.isCoding)
+    const [isCoder, setCoder] = useState<boolean>(!!advancedSettings?.specialModes?.isCoder)
+    const [isEditor, setEditor] = useState<boolean>(!!advancedSettings?.specialModes?.isEditor)
 
     useUnmount(() => {
 
-        const oldAdvanced = {
+        const oldAdvanced: SettingsAdvanced = {
             parameters: {
-                temperature: isCoding ? 0 : advancedSettings?.parameters?.temperature || defaultParameterValues.temperature,
+                temperature: advancedSettings?.parameters?.temperature || defaultParameterValues.temperature,
                 maxTokens: advancedSettings?.parameters?.maxTokens || defaultParameterValues.maxTokens,
                 frequencyPenalty: advancedSettings?.parameters?.frequencyPenalty || defaultParameterValues.frequencyPenalty,
                 presencePenalty: advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty,
             },
             specialModes: {
-                isCoding: !!advancedSettings?.specialModes?.isCoding
+                isCoder: !!advancedSettings?.specialModes?.isCoder,
+                isEditor: !!advancedSettings?.specialModes?.isEditor
             }
-        } as SettingsAdvanced
+        }
 
-        const newAdvanced = {
+        const newAdvanced: SettingsAdvanced = {
             parameters: {
                 temperature,
                 maxTokens,
@@ -68,12 +76,10 @@ export const AdvancedSettings = ({
                 presencePenalty,
             },
             specialModes: {
-                isCoding
+                isCoder,
+                isEditor
             }
-        } as SettingsAdvanced
-
-        console.log("oldAdvanced", oldAdvanced)
-        console.log("newAdvanced", newAdvanced)
+        }
 
         // Never changed or has not changed since last
         if (isEqual(newAdvanced, oldAdvanced)) return
@@ -89,7 +95,7 @@ export const AdvancedSettings = ({
             </span>
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
-                    <p>Temperature</p>
+                    <p className={cn(isCoder && 'opacity-50')}>Temperature</p>
                     <BetterTooltip side="top" content={parameterInfos.temperature} sideOffset={4} className="max-w-md">
                         <InfoIcon size={16} className="cursor-help md:block hidden" />
                     </BetterTooltip>
@@ -103,7 +109,7 @@ export const AdvancedSettings = ({
                     <p className="font-mono w-10 text-right">{temperature.toFixed(2)}</p>
                 </div>
             </div>
-            <Slider disabled={isCoding} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01}/>
+            <Slider disabled={isCoder} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01}/>
 
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
@@ -165,10 +171,26 @@ export const AdvancedSettings = ({
             </span>
             <div className="flex flex-row justify-between w-full items-center">
                 <span className="flex flex-col gap-2">
-                    <p className="w-full text-md">Coding</p>
-                    <p className="w-full text-muted-foreground text-pretty text-sm">Only return relevant code, low temperature</p>
+                <div className="inline-flex items-center gap-2">
+                    <p>Coder</p>
+                    <BetterTooltip side="top" content={specialModeInfos.coder} sideOffset={4} className="max-w-md">
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
+                    </BetterTooltip>
+                </div>
+                    <p className="w-full text-muted-foreground text-pretty text-sm">Focuses on providing code solutions</p>
                 </span>
-                <Switch checked={isCoding} onCheckedChange={setCoding} />
+                <Switch checked={isCoder} onCheckedChange={setCoder} />
+            </div>
+            <div className="flex flex-row justify-between w-full items-center">
+                <span className="flex flex-col gap-2">
+                <div className="inline-flex items-center gap-2">
+                    <p>Editor</p>
+                    <BetterTooltip side="top" content={specialModeInfos.editor} sideOffset={4} className="max-w-md">
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
+                    </BetterTooltip>
+                </div>                    <p className="w-full text-muted-foreground text-pretty text-sm">Highlight relevant and edited text</p>
+                </span>
+                <Switch checked={isEditor} onCheckedChange={setEditor} />
             </div>
             <Separator/>
         </div>

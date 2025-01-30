@@ -19,6 +19,10 @@ import { ShareDialog } from './share/dialog';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { cn } from '@/lib/utils';
+import useHotkeys from '@/hooks/use-hotkeys';
+import { Hotkeys } from '@/lib/config/hotkeys-config';
+import { useTheme } from 'next-themes';
+import { themes } from './theme-provider';
 
 export function ChatHeader(
   {
@@ -38,13 +42,30 @@ export function ChatHeader(
 
   const router = useRouter()
 
+  const { theme, setTheme } = useTheme()
+
+  const switchTheme = () => {
+    const [baseTheme, colorTheme] = theme?.split('-')!
+    const validThemes = themes.filter(t => t.startsWith(baseTheme) && !t.endsWith(colorTheme)) // Not current, and same base
+    const index = Math.floor(Math.random() * validThemes.length) // Random index, max is themes length
+    const newTheme = validThemes[index]
+    setTheme(newTheme) // Remain base theme, only switch color theme
+  }
+
+  const hotkeys = {
+    [Hotkeys.NEW_CHAT]: () => { router.push('/'); router.refresh(); },
+    [Hotkeys.SWITCH_THEME]: switchTheme,
+  };
+
+  useHotkeys(hotkeys);
+
   return (
     <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2 w-full">
       <SidebarToggle />
       {(!open || windowWidth < 768) && (
         <>
           <BetterTooltip content="New chat">
-            <Link href={'/'} onClick={() => { setOpenMobile(false); router.refresh() }}>
+            <Link href={'/'} onClick={() => { setOpenMobile(false); router.refresh(); }}>
               <Button
                 variant="outline"
                 size={'icon'}

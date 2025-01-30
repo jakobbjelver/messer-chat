@@ -17,6 +17,8 @@ import { CheckCircleFillIcon, ChevronDownIcon, LogoDeepseek, LogoGoogle, LogoGro
 import { useWindowSize } from 'usehooks-ts';
 import { BrainCircuit } from 'lucide-react';
 import { ModelHoverCard } from './model-hover-card';
+import { Hotkeys } from '@/lib/config/hotkeys-config';
+import useHotkeys from '@/hooks/use-hotkeys';
 
 export function ModelSelector({
   selectedModelId,
@@ -33,6 +35,12 @@ export function ModelSelector({
     () => models.find((model) => model.id === optimisticModelId),
     [optimisticModelId],
   );
+
+  const hotkeys = {
+    [Hotkeys.SELECT_MODEL]: () => { setOpen(prevOpen => !prevOpen) },
+  };
+
+  useHotkeys(hotkeys);
 
   const { width: windowWidth } = useWindowSize();
 
@@ -51,42 +59,42 @@ export function ModelSelector({
           {isMobile ? <BrainCircuit /> : selectModel?.label}
           <ChevronDownIcon />
         </Button>
-      </DropdownMenuTrigger> 
+      </DropdownMenuTrigger>
       <DropdownMenuContent ref={contentRef} align="start" className="min-w-[300px]">
-          {models.map((model) => (
-            <ModelHoverCard contentRef={contentRef} model={model} key={model.id}>
-              <DropdownMenuItem
-                disabled={!model.isAvailable}
-                onSelect={() => {
-                  setOpen(false);
+        {models.map((model) => (
+          <ModelHoverCard contentRef={contentRef} model={model} key={model.id}>
+            <DropdownMenuItem
+              disabled={!model.isAvailable}
+              onSelect={() => {
+                setOpen(false);
 
-                  startTransition(() => {
-                    setOptimisticModelId(model.id);
-                    saveModelId(model.id);
-                  });
-                }}
-                className="gap-4 group/item flex flex-row justify-between items-center data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed cursor-pointer"
-                data-active={model.id === optimisticModelId}
-              >
-                <div className='grid grid-flow-col gap-3 items-center'>
-                  <ProviderLogo provider={model.provider} />
-                  <div className="flex flex-col gap-1 items-start">
-                    {model.label}
-                    {model.shortDescription && (
-                      <div className="text-xs text-muted-foreground">
-                        {model.shortDescription}
-                      </div>
-                    )}
-                  </div>
+                startTransition(() => {
+                  setOptimisticModelId(model.id);
+                  saveModelId(model.id);
+                });
+              }}
+              className="gap-4 group/item flex flex-row justify-between items-center data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed cursor-pointer"
+              data-active={model.id === optimisticModelId}
+            >
+              <div className='grid grid-flow-col gap-3 items-center'>
+                <ProviderLogo provider={model.provider} />
+                <div className="flex flex-col gap-1 items-start">
+                  {model.label}
+                  {model.shortDescription && (
+                    <div className="text-xs text-muted-foreground">
+                      {model.shortDescription}
+                    </div>
+                  )}
                 </div>
-                <div className="text-primary opacity-0 group-data-[active=true]/item:opacity-100">
-                  <CheckCircleFillIcon />
-                </div>
-              </DropdownMenuItem>
-            </ModelHoverCard>
-          ))}
-        </DropdownMenuContent>
-        
+              </div>
+              <div className="text-primary opacity-0 group-data-[active=true]/item:opacity-100">
+                <CheckCircleFillIcon />
+              </div>
+            </DropdownMenuItem>
+          </ModelHoverCard>
+        ))}
+      </DropdownMenuContent>
+
     </DropdownMenu>
   );
 }

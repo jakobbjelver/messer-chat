@@ -16,6 +16,9 @@ import { FilesContent } from "./files";
 import { useDialog } from "@/hooks/use-dialog";
 import { saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions";
 import { BetterTooltip } from "../ui/tooltip";
+import useHotkeys from "@/hooks/use-hotkeys";
+import { Hotkeys } from "@/lib/config/hotkeys-config";
+import { toast } from "sonner";
 
 export const KnowledgeBase = ({
     selectedKnowledgeBaseIds,
@@ -27,6 +30,18 @@ export const KnowledgeBase = ({
     const [inUseIds, setInUseIds] = useState<string[]>(selectedKnowledgeBaseIds)
 
     const { open, toggleDialog } = useDialog('knowledge-base')
+
+    const deselectAllKnowledgeBaseIds = () => {
+        saveSelectedKnowledgeBaseIds([])
+        toast.success("All knowledge bases deselected")
+    }
+
+    const hotkeys = {
+        [Hotkeys.TOGGLE_KNOWLEDGE_BASE]: toggleDialog,
+        [Hotkeys.DESELECT_KNOWLEDGE_BASES]: deselectAllKnowledgeBaseIds,
+    };
+
+    useHotkeys(hotkeys);
 
     const saveState = (open: boolean) => {
         !open && saveSelectedKnowledgeBaseIds(inUseIds)

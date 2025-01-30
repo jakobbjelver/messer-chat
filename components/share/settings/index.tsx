@@ -20,7 +20,6 @@ import { LoadingButton } from "@/components/ui/loading-button";
 import { Button } from "@/components/ui/button";
 import { useServerAction } from "@/hooks/use-server-action";
 import { toast } from "sonner";
-import { Share } from "@/lib/db/schema";
 
 export const SharedChatsSettings = () => {
 
@@ -28,11 +27,11 @@ export const SharedChatsSettings = () => {
 
     const { mutate: globalMutate } = useSWRConfig()
 
-    const { 
+    const {
         data: shareChats,
         error,
         isLoading: isInitializing,
-        mutate 
+        mutate
     } = useSWR<ShareChat[] | undefined>('allShares', getSharesAndChatsForUserAction);
 
     const { toggleDialog, open } = useDialog('manage-shared-chats')
@@ -61,12 +60,12 @@ export const SharedChatsSettings = () => {
 
         try {
             await deleteShares(idsToDelete);
-            mutate( (prevShareChats) => {
-                if(!prevShareChats) return []
+            mutate((prevShareChats) => {
+                if (!prevShareChats) return []
                 return prevShareChats.filter(sharedChat => !idsToDelete.includes(sharedChat.share.id))
             }, {
                 optimisticData: (prevShareChats) => {
-                    if(!prevShareChats) return []
+                    if (!prevShareChats) return []
                     return prevShareChats.filter(sharedChat => !idsToDelete.includes(sharedChat.share.id))
                 },
                 revalidate: true,
