@@ -18,11 +18,11 @@ importers:
         specifier: ^7.2.0
         version: 7.2.0(babel-plugin-macros@3.1.0)(zod@3.24.1)
       '@ai-sdk/deepseek':
-        specifier: ^0.1.6
-        version: 0.1.6(zod@3.24.1)
+        specifier: ^0.1.7
+        version: 0.1.7(zod@3.24.1)
       '@ai-sdk/google':
-        specifier: ^1.1.6
-        version: 1.1.6(zod@3.24.1)
+        specifier: ^1.1.7
+        version: 1.1.7(zod@3.24.1)
       '@ai-sdk/groq':
         specifier: ^1.1.6
         version: 1.1.6(zod@3.24.1)
@@ -30,8 +30,8 @@ importers:
         specifier: 1.0.0-canary.3
         version: 1.0.0-canary.3(zod@3.24.1)
       '@ai-sdk/xai':
-        specifier: ^1.1.6
-        version: 1.1.6(zod@3.24.1)
+        specifier: ^1.1.7
+        version: 1.1.7(zod@3.24.1)
       '@browserbasehq/sdk':
         specifier: ^2.2.0
         version: 2.2.0(encoding@0.1.13)
@@ -179,6 +179,18 @@ importers:
       mathjs:
         specifier: ^14.2.0
         version: 14.2.0
+      mdast-util-directive:
+        specifier: ^3.1.0
+        version: 3.1.0
+      mdast-util-from-markdown:
+        specifier: ^2.0.2
+        version: 2.0.2
+      mdast-util-to-markdown:
+        specifier: ^2.1.2
+        version: 2.1.2
+      mdast-util-to-string:
+        specifier: ^4.0.0
+        version: 4.0.0
       metascraper:
         specifier: ^5.46.7
         version: 5.46.7(bufferutil@4.0.9)
@@ -470,14 +482,14 @@ packages:
     peerDependencies:
       zod: ^3.23.8
 
-  '@ai-sdk/deepseek@0.1.6':
-    resolution: {integrity: sha512-/bQQ4rpE32T3Ru3VGUAXh1PQf7cWnNFaJ1v3tmbe8EJd22g8Z808eTY1K0RvFhEyYjp4UbbSPvOy94oH8XcjMA==}
+  '@ai-sdk/deepseek@0.1.7':
+    resolution: {integrity: sha512-UX5QVP9blE7bFTwIwWz2K9Bb9u01wFetmb5ywUUpslQSbGB8Fqn6hsUk0/WdqnSBUTr4SV2Fllm6J5TbnQeEmA==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.0.0
 
-  '@ai-sdk/google@1.1.6':
-    resolution: {integrity: sha512-W9A2jYbPa8WlqyrLohWncIZ0fGWtyUuxjQNGhhMhlAdA+PZeS2pEy0hFJPr8IRRtxVYfRSbjnTpUrJO/vbcnqA==}
+  '@ai-sdk/google@1.1.7':
+    resolution: {integrity: sha512-fu6rQzYdWb3n8VJDtW1fEgr/E6Nuf/5NpgDXZXbpNv9zL746NCX6Xdfbnj/Ifxs+3kjcieXE7He1G/X1WQFPGQ==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.0.0
@@ -488,8 +500,8 @@ packages:
     peerDependencies:
       zod: ^3.0.0
 
-  '@ai-sdk/openai-compatible@0.1.6':
-    resolution: {integrity: sha512-8byBCRZqdhIP4C6ch4kZ1yjJF6yLUCXik82+71KF3okv5Jl+Gi6qo3P7MJb/LpkdSvXa6lEroNXPr4itThWbxA==}
+  '@ai-sdk/openai-compatible@0.1.7':
+    resolution: {integrity: sha512-hLnV8t4F+JUgAKnSUh3Vw9WQ0N1+qFv0/rz8ckJcRP9cw2zO4zQiaNDwR7eqBiSsNoiFKI6FzPXNpGvIaduLMQ==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.0.0
@@ -547,8 +559,8 @@ packages:
       zod:
         optional: true
 
-  '@ai-sdk/xai@1.1.6':
-    resolution: {integrity: sha512-KP60K0mIgsRc6h9CNzm9LI4AGinkFpNOFBcIUqDmCKV4oAIbF7uUBDnOzyfDCrXVY5FrZGEFRhiAfe5S+ka/Ag==}
+  '@ai-sdk/xai@1.1.7':
+    resolution: {integrity: sha512-XMeiZ6XgeRI68WRATcDM+90T1jpaAWeqINR02NU9xksKzaAPBdAUFdR4x4ICWpXTEid/t9X29GI2aJgbwZmb8g==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.0.0
@@ -5553,14 +5565,14 @@ snapshots:
     transitivePeerDependencies:
       - babel-plugin-macros
 
-  '@ai-sdk/deepseek@0.1.6(zod@3.24.1)':
+  '@ai-sdk/deepseek@0.1.7(zod@3.24.1)':
     dependencies:
-      '@ai-sdk/openai-compatible': 0.1.6(zod@3.24.1)
+      '@ai-sdk/openai-compatible': 0.1.7(zod@3.24.1)
       '@ai-sdk/provider': 1.0.6
       '@ai-sdk/provider-utils': 2.1.5(zod@3.24.1)
       zod: 3.24.1
 
-  '@ai-sdk/google@1.1.6(zod@3.24.1)':
+  '@ai-sdk/google@1.1.7(zod@3.24.1)':
     dependencies:
       '@ai-sdk/provider': 1.0.6
       '@ai-sdk/provider-utils': 2.1.5(zod@3.24.1)
@@ -5572,7 +5584,7 @@ snapshots:
       '@ai-sdk/provider-utils': 2.1.5(zod@3.24.1)
       zod: 3.24.1
 
-  '@ai-sdk/openai-compatible@0.1.6(zod@3.24.1)':
+  '@ai-sdk/openai-compatible@0.1.7(zod@3.24.1)':
     dependencies:
       '@ai-sdk/provider': 1.0.6
       '@ai-sdk/provider-utils': 2.1.5(zod@3.24.1)
@@ -5628,9 +5640,9 @@ snapshots:
     optionalDependencies:
       zod: 3.24.1
 
-  '@ai-sdk/xai@1.1.6(zod@3.24.1)':
+  '@ai-sdk/xai@1.1.7(zod@3.24.1)':
     dependencies:
-      '@ai-sdk/openai-compatible': 0.1.6(zod@3.24.1)
+      '@ai-sdk/openai-compatible': 0.1.7(zod@3.24.1)
       '@ai-sdk/provider': 1.0.6
       '@ai-sdk/provider-utils': 2.1.5(zod@3.24.1)
       zod: 3.24.1

@@ -71,7 +71,7 @@ export const PreviewMessage = ({
         <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap overflow-hidden">
           {message.content && (
             <div className="flex flex-col gap-4">
-              <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ' :::wd' : '')) as string}</Markdown>
+              <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ':::dot \nd\n :::' : '')) as string}</Markdown>
             </div>
           )}
 

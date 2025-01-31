@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import React, { memo, ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -11,12 +11,15 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Newspaper, Clipboard } from 'lucide-react';
+import { Newspaper, DraftingCompass, RemoveFormatting } from 'lucide-react';
 import PrefetchLink from './prefetch-link';
 import { cn } from '@/lib/utils';
 import remarkDirective from 'remark-directive';
 import { visit } from "unist-util-visit";
-import removeMd from 'remove-markdown';
+import { toString } from 'mdast-util-to-string';
+import { toMarkdown } from 'mdast-util-to-markdown';
+import { fromMarkdown } from 'mdast-util-from-markdown'
+import { directiveToMarkdown } from 'mdast-util-directive'
 
 // Define a type for custom components
 type CustomComponents = Components & {
@@ -28,10 +31,14 @@ type CustomComponents = Components & {
 interface EditedProps {
   node: any; // You might want to be more specific about the 'node' type
   children: ReactNode;
+  rawContent: string | undefined;
+  cleanedContent: string | undefined;
   [key: string]: any; // Allow other props
 }
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
+
+  console.log("Markdown: ", children)
 
   const components: Partial<CustomComponents> = {
     // @ts-expect-error
@@ -119,6 +126,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
       return <section {...props}>{children}</section>
     },
     table: ({ node, children, ...props }) => {
+
       return (
         <div className='overflow-x-auto'>
           <table className='table-auto' {...props}>
@@ -128,45 +136,37 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
       )
     },
     // New component for 'edited' directive
-    edited: ({ node, children, ...props }: EditedProps) => {
-      // Function to extract text content from children
-      const extractText = (children: ReactNode): string => {
-        if (typeof children === 'string') {
-          return children;
-        }
-        if (Array.isArray(children)) {
-          return children.map(child => extractText(child)).join('');
-        }
-        if (children && typeof children === 'object' && 'props' in children && children.props && 'children' in children.props) {
-          return extractText(children.props.children);
-        }
-        return '';
-      };
-
-      // Extract text content from the children
-      const textContent = extractText(children);
+    // @ts-ignore
+    edited: ({ node, children, cleanedContent, rawContent, ...props }: EditedProps) => {
 
       return (
-        <div className='bg-muted/50 rounded-lg px-5 pb-3 pt-10' {...props}>
-          <CopyButton
-            content={removeMd(textContent.replace(/\n$/, '') || '')}
-            className='top-3 right-16 absolute z-10 text-foreground'
-          />
-          <CopyButton
-            content={textContent.replace(/\n$/, '') || ''}
-            hint='Copy raw'
-            className='top-3 right-3 absolute z-10 text-foreground'
-          >
-            <Clipboard />
-          </CopyButton>
-          {children}
-        </div>
+        <span className='bg-muted/50 rounded-lg pb-3 relative block' {...props}>
+          <span className="flex flex-row justify-end items-center w-full bg-muted/80 py-2 px-4 rounded-t-lg gap-2">
+            <CopyButton
+              content={cleanedContent || ''}
+              hint='Copy cleaned'
+              className='z-10 text-foreground'
+            >
+              <RemoveFormatting />
+            </CopyButton>
+            <CopyButton
+              content={rawContent || ''}
+              hint='Copy raw'
+              className='z-10 text-foreground'
+            >
+              <DraftingCompass />
+            </CopyButton>
+          </span>
+          <span className="px-5 block">
+            {children}
+            </span>
+        </span>
       );
     },
-    // New component for 'writingDot' directive
-    wd: ({ node, ...props }) => {
+    // New component for 'wd' directive
+    dot: () => {
       return (
-        <span className='animate-pulse size-4 bg-foreground rounded-full absolute' {...props} />
+        <span className='animate-pulse size-4 bg-foreground rounded-full absolute'/>
       )
     }
   };
@@ -176,17 +176,28 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
       visit(tree, (node: any) => {
 
         if (
-          node.name === 'edited'
+          node.name === 'dot'
         ) {
-          const data = node.data || (node.data = {});
-          data.hName = 'edited';
+          node.data = {
+              hName: 'dot',
+          };
         }
 
         if (
-          node.name === 'wd'
+          node.type === 'containerDirective' && node.name === 'edited'
         ) {
-          const data = node.data || (node.data = {});
-          data.hName = 'wd';
+          const rawContent = toMarkdown(node, { extensions: [directiveToMarkdown()] })
+          const processedRawContent = rawContent.replace(":::edited\n", "").replace("\n:::", "");
+          const cleanedContent = toString(node)
+
+          // Directly set the hProps for the component, avoiding node.data
+          node.data = {
+            hName: 'edited',
+            hProperties: {
+              rawContent: processedRawContent,
+              cleanedContent: cleanedContent,
+            },
+          };
         }
 
       });
@@ -197,6 +208,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
     <div className={cn(
       "relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent",
     )}>
+      { /* @ts-ignore */}
       <ReactMarkdown remarkPlugins={[remarkDirective, remarkDirectiveComponent, remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>

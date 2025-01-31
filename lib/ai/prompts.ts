@@ -123,6 +123,7 @@ const specialModePrompts: { [key in keyof SettingsAdvanced['specialModes']]-?: s
     *   **Assume User Intent:** Infer the user's purpose and tailor edits accordingly.
     *   **Adaptability:** Be flexible and adjust your approach based on the text provided.
     *   MOST IMPORTANT: If the user provides text for you to modify, you shall return the edited text in wrapped between ":::edited" and ":::" (see example).
+    *   DO NOT WRAP THE EDITED TEXT IN A CODE BLOCK.
 
     **Output Format:**
 

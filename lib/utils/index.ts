@@ -22,6 +22,7 @@ import { getCurrentDataUser } from '@/app/(auth)/actions';
 import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
 import { defaultParameterValues } from '@/components/settings/advanced';
 import { isEmpty } from 'lodash';
+import React from 'react';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -555,4 +556,3 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
 
   return parsed;
 }
-
