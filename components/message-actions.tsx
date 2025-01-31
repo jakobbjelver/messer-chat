@@ -4,7 +4,7 @@ import { useSWRConfig } from 'swr';
 import { useCopyToClipboard } from 'usehooks-ts';
 
 import type { Vote } from '@/lib/db/schema';
-import { getMessageIdFromAnnotations, getValueFromMessageData, parseSettings } from '@/lib/utils';
+import { getMessageIdFromAnnotations, getValueFromMessageData, isValidUUID, parseSettings } from '@/lib/utils';
 
 import { ThumbDownIcon, ThumbUpIcon } from './icons';
 import { Button } from './ui/button';
@@ -46,8 +46,9 @@ export function MessageActions({
   const [_, copyToClipboard] = useCopyToClipboard();
   const ref = useRef(null)
 
+  // If the ID is a valid UUID, the error is server side, else client side
   const handleRetry = () => {
-    retry && retry({ headers: { 'retryMessageId': message.id } })
+    retry && retry({ headers: { 'retryMessageId': isValidUUID(message.id) ? message.id : 'null' } })
   }
 
   const hotkeys = {
