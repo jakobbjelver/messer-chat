@@ -1,7 +1,7 @@
 "use client";
 import { getStats } from "@/app/(chat)/actions";
 import { SettingsStats } from "@/types";
-import { AlertCircle, ExternalLinkIcon, Info, InfoIcon, LoaderIcon, MessageSquare } from "lucide-react";
+import { AlertCircle, ExternalLinkIcon, Info, InfoIcon, MessageSquare } from "lucide-react";
 import useSWR from "swr";
 import { HeatmapCalendar } from "../ui/heatmap-calendar";
 import { Separator } from "../ui/separator";
@@ -10,6 +10,7 @@ import { Button } from "../ui/button";
 import Link from "next/link";
 import { getChatUrl } from "@/lib/utils";
 import { useWindowSize } from "usehooks-ts";
+import { LoaderIcon } from "../icons";
 
 export const StatsSettings = () => {
 
@@ -27,8 +28,10 @@ export const StatsSettings = () => {
 
     if (isLoading) return (
         <div className="w-full h-full relative">
-            <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/3">
-                <LoaderIcon size={18} className="animate-spin" />
+            <div className="absolute flex left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/3">
+                <span className="animate-spin">
+                    <LoaderIcon size={18} />
+                </span>
             </div>
         </div>
     )

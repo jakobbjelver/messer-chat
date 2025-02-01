@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { BrainCircuitIcon, ChartNoAxesCombinedIcon, Database, DatabaseIcon, GlassesIcon, GraduationCapIcon, LoaderIcon, Settings2Icon, SettingsIcon, ShareIcon, TerminalIcon } from "lucide-react";
+import { BrainCircuitIcon, ChartNoAxesCombinedIcon, Database, DatabaseIcon, GlassesIcon, GraduationCapIcon, Settings2Icon, SettingsIcon, ShareIcon, TerminalIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { useDialog } from "@/hooks/use-dialog";
 import { BetterTooltip } from "../ui/tooltip";
@@ -29,6 +29,7 @@ import { getSettings, saveSettings } from "@/app/(chat)/actions";
 import { toast } from "sonner";
 import useHotkeys from "@/hooks/use-hotkeys";
 import { Hotkeys } from "@/lib/config/hotkeys-config";
+import { LoaderIcon } from "../icons";
 
 export const Settings = () => {
 
@@ -132,8 +133,10 @@ export const Settings = () => {
 
     const renderLoading = () => (
         <div className="w-full h-full relative">
-            <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/3">
-                <LoaderIcon size={18} className="animate-spin" />
+            <div className="absolute flex left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/3">
+            <span className="animate-spin">
+                <LoaderIcon size={18}  />
+                </span>
             </div>
         </div>
     )
@@ -203,12 +206,8 @@ export const Settings = () => {
                 </DialogTrigger>
             </BetterTooltip>
             <DialogContent className="md:max-w-2xl w-full max-w-screen-md md:h-[500px] h-[750px] max-h-screen flex flex-col pr-0 pl-4">
-                <DialogHeader className="w-fit relative font-bold text-lg">
+                <DialogHeader className="w-fit relative font-bold text-lg ml-4">
                     <DialogTitle>Settings</DialogTitle>
-                    {false &&
-                        <span className="animate-spin absolute -right-7 -top-1.5">
-                            <LoaderIcon size={18} />
-                        </span>}
                 </DialogHeader>
                 <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-y-hidden flex md:flex-row flex-col md:gap-6 -my-8" >
                     <TabsList className="flex md:flex-col flex-row justify-start md:justify-center overflow-x-scroll overflow-y-hidden md:overflow-visible h-fit gap-2 bg-background md:px-1 md:my-6 mt-6 pb-2">

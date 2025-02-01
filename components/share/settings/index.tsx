@@ -10,7 +10,7 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { LoaderIcon, Trash } from "lucide-react";
+import { Trash } from "lucide-react";
 import { useDialog } from "@/hooks/use-dialog";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import useSWR, { useSWRConfig } from "swr";
@@ -20,6 +20,7 @@ import { LoadingButton } from "@/components/ui/loading-button";
 import { Button } from "@/components/ui/button";
 import { useServerAction } from "@/hooks/use-server-action";
 import { toast } from "sonner";
+import { LoaderIcon } from "@/components/icons";
 
 export const SharedChatsSettings = () => {
 
@@ -102,8 +103,10 @@ export const SharedChatsSettings = () => {
                 <div className="relative min-h-44">
                     <div className='absolute h-6 bg-gradient-to-b top-0 from-background self-center to-transparent z-10 w-full md:max-w-3xl max-w-full' />
                     {isInitializing ?
-                        <span className="animate-spin absolute left-1/2 top-1/3">
+                        <span className="absolute flex left-1/2 top-1/3">
+                            <span className="animate-spin">
                             <LoaderIcon size={18} />
+                            </span>
                         </span>
                         : error ?
                             <>

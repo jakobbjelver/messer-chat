@@ -1,5 +1,5 @@
 "use client";
-import { CheckIcon, CircleGaugeIcon, ScalingIcon, XIcon, ZapIcon } from "lucide-react";
+import { CheckIcon, CircleGaugeIcon, FlaskConical, FlaskConicalIcon, ScalingIcon, SparklesIcon, XIcon, ZapIcon } from "lucide-react";
 import { Model, models as originalModels, ModelStats } from "@/lib/ai/models";
 import { Badge } from "./ui/badge";
 import { ProviderLogo } from "./icons";
@@ -15,7 +15,7 @@ import {
 export const ModelHoverCard = ({ children, model, contentRef }: { children: React.ReactNode, model: Model, contentRef: MutableRefObject<null> }) => {
 
 
-    const badgeStats = useMemo(() => ['throughput', 'latency', 'context_window_tokens'],[])
+    const badgeStats = useMemo(() => ['throughput', 'latency', 'context_window_tokens'], [])
 
     const thresholds = useMemo(() => {
 
@@ -111,9 +111,15 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                     <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.apiIdentifier}</p>
                 </span>
                 <span className='text-xs flex flex-row items-center mt-1 justify-between'>
+                    <span className="flex gap-3">
                     <span className={cn('flex flex-row items-center gap-1', !model.isAvailable && 'text-muted-foreground/75')}>
                         {model.isAvailable ? <CheckIcon size={12} /> : <XIcon size={12} />}
                         <p>{model.isAvailable ? 'Available' : 'Unavailable'}</p>
+                    </span>
+                    {model.stats.isExperimental && <span className='flex flex-row items-center gap-1'>
+                        <FlaskConicalIcon size={10}/>
+                        <p>Experimental</p>
+                    </span>}
                     </span>
                     <span className="text-xs inline-flex items-baseline">
                         {model.stats.pricing !== 0 ?

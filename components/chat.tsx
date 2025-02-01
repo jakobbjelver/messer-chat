@@ -15,6 +15,8 @@ import { Overview } from './overview';
 import { useRouter } from 'next/navigation';
 import { unstable_serialize } from 'swr/infinite';
 import useStopwatch from '@/hooks/use-stopwatch';
+import { ArrowDownIcon, ArrowUp01Icon, ArrowUpIcon } from 'lucide-react';
+import { Button } from './ui/button';
 
 export function Chat({
   id,
@@ -69,7 +71,7 @@ export function Chat({
 
   const { time: stopwatchTime } = useStopwatch(isLoading);
 
-  const [messagesContainerRef, messagesEndRef] = useScrollToBottom<HTMLDivElement>(isLoading);
+  const [messagesContainerRef, messagesEndRef, isScrolledUp] = useScrollToBottom<HTMLDivElement>(isLoading);
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
@@ -97,8 +99,6 @@ export function Chat({
           const isLastMessage = messages.length - 1 === index;
           const isUserMessage = message.role === 'user';
 
-          if(isLastMessage && error) return null
-
           return (
             <PreviewMessage
               key={message.id}
@@ -122,7 +122,11 @@ export function Chat({
             <ThinkingMessage time={stopwatchTime} />
           )}
 
-        {error && (
+        {/** 
+         * If last message is from user and chat is not loading - also a kind of error
+         * Happens when last message is error and user refreshes the chat
+        */}
+        {(error || (messages.length > 0 && messages[messages.length - 1].role === 'user' && !isLoading)) && (
           <ErrorMessage error={error} retry={reload} />
         )}
 
@@ -150,6 +154,17 @@ export function Chat({
           selectedModelId={selectedModelId}
         />
       </form>
+
+      <Button
+        className={cn(
+          'absolute bottom-32 left-1/2 -translate-x-1/2 rounded-full shadow-sm z-10 pointer-events-none opacity-0 transition-opacity duration-200',
+          isScrolledUp && 'opacity-100 pointer-events-auto'
+        )}
+        size={'icon'}
+        variant={'outline'}
+        onClick={() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })}>
+        <ArrowDownIcon />
+      </Button>
     </div>
   );
 }

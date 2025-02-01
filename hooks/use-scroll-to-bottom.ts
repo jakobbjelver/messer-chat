@@ -2,10 +2,10 @@ import { useEffect, useRef, type RefObject, useState } from 'react';
 
 export function useScrollToBottom<T extends HTMLElement>(
   isLoading: boolean
-): [RefObject<T>, RefObject<T>] {
+): [RefObject<T | null>, RefObject<T | null>, boolean] {
   const containerRef = useRef<T>(null);
   const endRef = useRef<T>(null);
-  const [isUserScrolledUp, setIsUserScrolledUp] = useState(false);
+  const [isScrolledUp, setIsScrolledUp] = useState(false);
   const [hasRendered, setHasRendered] = useState(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function useScrollToBottom<T extends HTMLElement>(
         setHasRendered(true);
       }
 
-      if (isLoading && !isUserScrolledUp) {
+      if (isLoading && !isScrolledUp) {
         const observer = new MutationObserver(scrollToBottom);
 
         observer.observe(container, {
@@ -32,11 +32,11 @@ export function useScrollToBottom<T extends HTMLElement>(
           characterData: true,
         });
 
-        scrollToBottom() // Initial scroll to bottom when loading starts
+        scrollToBottom(); // Initial scroll to bottom when loading starts
 
         const handleScroll = () => {
           if (container.scrollHeight - container.scrollTop !== container.clientHeight) {
-            setIsUserScrolledUp(true);
+            setIsScrolledUp(true);
           }
         };
 
@@ -46,21 +46,22 @@ export function useScrollToBottom<T extends HTMLElement>(
           observer.disconnect();
           container.removeEventListener('scroll', handleScroll);
         };
-      }
-      else {
-          const handleScroll = () => {
-              if (container.scrollHeight - container.scrollTop === container.clientHeight) {
-                setIsUserScrolledUp(false);
-              }
-            };
-    
-            container.addEventListener('scroll', handleScroll);
-            return () => {
-                container.removeEventListener('scroll', handleScroll);
-            };
+      } else {
+        const handleScroll = () => {
+          if (container.scrollHeight - container.scrollTop === container.clientHeight) {
+            setIsScrolledUp(false);
+          } else {
+            setIsScrolledUp(true);
+          }
+        };
+
+        container.addEventListener('scroll', handleScroll);
+        return () => {
+          container.removeEventListener('scroll', handleScroll);
+        };
       }
     }
-  }, [isLoading, isUserScrolledUp, hasRendered]);
+  }, [isLoading, isScrolledUp, hasRendered]);
 
-  return [containerRef, endRef];
+  return [containerRef, endRef, isScrolledUp]; // Expose isScrolledUp
 }

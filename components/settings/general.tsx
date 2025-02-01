@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, LoaderIcon, Moon, Sun, X } from "lucide-react";
+import { Check, Moon, Sun, X } from "lucide-react";
 import { Switch } from "../ui/switch";
 import { useTheme } from "next-themes";
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -33,6 +33,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { themes } from "../theme-provider";
+import { LoadingButton } from "../ui/loading-button";
 
 export const UserNameFormSchema = z.object({
     name: z.string()
@@ -159,13 +160,9 @@ export const GeneralSettings = () => {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" disabled={isLoading} variant={'outline'} size={'icon'}>
-                            {isLoading ? <span className="animate-spin">
-                                <LoaderIcon />
-                            </span> :
-                                <Check />
-                            }
-                        </Button>
+                        <LoadingButton loading={isLoading} type="submit" variant={'outline'} size={'icon'}>
+                            <Check />
+                        </LoadingButton>
                         {isEditing && !isLoading && <Button type="reset" onClick={() => form.reset()} className="absolute right-14 top-1 size-8 rounded-full" variant={'ghost'}>
                             <X />
                         </Button>}

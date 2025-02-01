@@ -13,7 +13,7 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { cn, deleteCustomReferenceStyleFile, uploadCustomReferenceStyleFile } from "@/lib/utils";
 import { CustomReferenceStyleFile, SettingsAcademia, SettingsReferenceStyles, UISettings } from "@/types";
 import { isEqual } from "lodash";
-import { ExternalLinkIcon, FileTextIcon, LoaderIcon, ReplaceIcon, TrashIcon, UploadIcon } from "lucide-react";
+import { ExternalLinkIcon, FileTextIcon, ReplaceIcon, TrashIcon, UploadIcon } from "lucide-react";
 import { ChangeEvent, useCallback, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import prettyBytes from "pretty-bytes";
 import Link from "next/link";
 import { LoadingButton } from "../ui/loading-button";
 import { Switch } from "../ui/switch";
+import { LoaderIcon } from "../icons";
 
 export const AcademiaSettings = ({
     academiaSettings,
@@ -195,8 +196,10 @@ export const AcademiaSettings = ({
                             !isDragActive && customFile && 'border-0'
                         )}>
                     {isUploading ? (
-                        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                            <LoaderIcon size={18} className="animate-spin" />
+                        <div className="absolute flex left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                            <span className='animate-spin'>
+                                <LoaderIcon size={20} />
+                            </span>
                         </div>
                     ) : customFile && !isDragActive ?
                         <div className={cn("relative h-16 w-full bg-card rounded-md border border-muted inline-flex items-center justify-between gap-5 px-5",
@@ -222,7 +225,7 @@ export const AcademiaSettings = ({
                                     <p className="underline underline-offset-2">Browse</p>
                                 </span>
                                 <Button variant={'secondary'} className="md:hidden" size={'lg'}>
-                                <UploadIcon size={16}/>
+                                    <UploadIcon size={16} />
                                     Upload
                                 </Button>
                                 <p className="text-xs text-muted-foreground mt-4">Supported file types: PDF</p>

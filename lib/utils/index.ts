@@ -507,7 +507,7 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
       parsed["Custom Instructions"]["Background info"] = 'Active';
     }
     if (settings.instructions.base?.active) {
-      parsed[" Custom Instructions"]["Base prompt"] = 'Active';
+      parsed["Custom Instructions"]["Base prompt"] = 'Active';
     }
 
     if (parsed["Custom Instructions"] && Object.keys(parsed["Custom Instructions"]).length === 0) {

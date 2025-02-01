@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 
 import type { Vote } from '@/lib/db/schema';
 
-import { SparklesIcon } from './icons';
+import { LoaderIcon, SparklesIcon } from './icons';
 import { Markdown } from './markdown';
 import { MessageActions } from './message-actions';
 import { PreviewAttachment } from './preview-attachment';
@@ -15,7 +15,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, LoaderIcon, RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import _ from 'lodash';
 
 import {
@@ -30,6 +30,10 @@ import { getValueFromMessageData } from '@/lib/utils';
 import { Encyclopedia } from './tools/encyclopedia';
 import React from 'react';
 import { MessageDetails } from './message-details';
+
+export const DOT = '\n :::dot \n \n :::'
+export const THINK_START = ':::think\n '
+export const THINK_END = ' \n :::'
 
 export const PreviewMessage = ({
   chatId,
@@ -51,6 +55,30 @@ export const PreviewMessage = ({
 
   const attachments = message.experimental_attachments || initialAttachments
 
+  const isLastSystemMessage = !!retry
+
+  function injectLoadingDot(content: string) {
+    if (isLoading && isLastSystemMessage) {
+      return content + DOT
+    } else {
+      return content
+    }
+  }
+
+  function parseReasoningPart(content: string) {
+    return content.replace('<think>', THINK_START).replace('</think>', THINK_END)
+  }
+
+  function getProcessedContent(content: string) {
+    let processedContent = content
+
+    processedContent = injectLoadingDot(processedContent)
+
+    processedContent = parseReasoningPart(processedContent)
+
+    return processedContent
+  }
+
   return (
     <motion.div
       className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message group"
@@ -71,7 +99,7 @@ export const PreviewMessage = ({
         <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap overflow-hidden">
           {message.content && (
             <div className="flex flex-col gap-4">
-              <Markdown>{(message.content + (isLoading && message.role !== 'user' ? ':::dot \nd\n :::' : '')) as string}</Markdown>
+              <Markdown>{getProcessedContent(message.content)}</Markdown>
             </div>
           )}
 
@@ -184,7 +212,9 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
           <div className="inline-flex w-full items-center gap-1.5 text-muted-foreground pr-6">
             {children || 'Thinking'}
             <span className='relative size-4'>
-              <LoaderIcon size={16} className="animate-spin absolute text-zinc-500" />
+              <span className="animate-spin absolute">
+                <LoaderIcon size={16} />
+              </span>
             </span>
           </div>
           <MessageDetails

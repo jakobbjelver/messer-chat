@@ -41,7 +41,7 @@ export const BetterTooltip = ({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<typeof Tooltip> & {
-  content: JSX.Element | string;
+  content: React.JSX.Element | string;
   align?: 'center' | 'end' | 'start';
   side?: "top" | "right" | "bottom" | "left";
   sideOffset?: number,

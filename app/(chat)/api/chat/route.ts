@@ -159,6 +159,7 @@ export async function POST(request: Request) {
 
   try {
 
+
     const session = await auth();
 
     const retryMessageId = request.headers.get('retryMessageId');
@@ -204,7 +205,8 @@ export async function POST(request: Request) {
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
 
-    // Do not save last user message if it is a retry (otherwise 2 user messages in a row),
+    // Do not save last user message if it is an retry (otherwise 2 user messages in a row)
+    // This will affect all types of retry (default and error) since retryMessageId is "null" (string) if error
     !retryMessageId && await saveMessages({
       messages: [
         {
@@ -227,7 +229,7 @@ export async function POST(request: Request) {
 
     const parameters = settings?.advanced?.parameters;
     const isCoderMode = settings?.advanced?.specialModes?.isCoder;
-    
+
     // Coding mode forces temperature to 0
     isCoderMode && parameters && (parameters.temperature = 0);
 
@@ -250,7 +252,7 @@ export async function POST(request: Request) {
     const tools = model.capabilities.toolUsage ? {
       calculate: calculate,
       browse: browse,
-      ...createAISDKTools(bing, wikipedia)
+      ...createAISDKTools(bing, /** wikipedia */)
     } : undefined
 
     // immediately start streaming (solves RAG issues with status, etc.)
@@ -269,6 +271,7 @@ export async function POST(request: Request) {
           },
           experimental_transform: smoothStream({ chunking: 'word' }),
           maxSteps: 4,
+          maxRetries: 5,
           tools,
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
 
@@ -351,9 +354,11 @@ export async function POST(request: Request) {
               break;
             }
           }
-*/
+          */
 
-        result.mergeIntoDataStream(dataStream);
+        result.mergeIntoDataStream(dataStream, {
+          sendReasoning: true
+        });
 
       },
       onError: error => {

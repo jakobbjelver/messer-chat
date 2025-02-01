@@ -8,7 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { AlertCircle, ChevronLeft, LoaderIcon, Trash, UploadCloud } from "lucide-react";
+import { AlertCircle, ChevronLeft, Trash, UploadCloud } from "lucide-react";
 import { Button } from "../../ui/button";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
@@ -21,6 +21,7 @@ import prettyBytes from 'pretty-bytes';
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Progress } from "@/components/ui/progress";
+import { LoadingButton } from "@/components/ui/loading-button";
 
 export const FilesContent = ({
     knowledgeBase,
@@ -250,30 +251,25 @@ export const FilesContent = ({
                         Back
                     </Button>
                     <div className="md:space-x-4 space-x-2">
-                        <Button
+                        <LoadingButton
                             disabled={isLoading || isUploading}
+                            loading={isUploading}
                             variant={'secondary'}
                             onClick={(event) => {
                                 event.preventDefault();
                                 fileInputRef.current?.click();
                             }}>
-                            {isUploading ?
-                                <span className="animate-spin">
-                                    <LoaderIcon />
-                                </span> :
-                                <UploadCloud />
-                            }
+                            <UploadCloud />
                             Upload
-                        </Button>
-                        <Button disabled={isLoading || !canDelete || isUploading} variant={'destructive'} onClick={deleteFiles}>
-                            {isDeleting ?
-                                <span className="animate-spin">
-                                    <LoaderIcon />
-                                </span> :
-                                <Trash />
-                            }
+                        </LoadingButton>
+                        <LoadingButton 
+                        disabled={isLoading || !canDelete || isUploading} 
+                        loading={isDeleting}
+                        variant={'destructive'} 
+                        onClick={deleteFiles}>
+                            <Trash />
                             Delete
-                        </Button>
+                        </LoadingButton>
                     </div>
                 </div>
             </DialogFooter>

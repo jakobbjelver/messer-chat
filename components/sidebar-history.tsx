@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import useSWRInfinite from 'swr/infinite'
 import removeMd from 'remove-markdown';
-import { LoaderIcon, MoreHorizontalIcon, TrashIcon } from '@/components/icons';
+import { LoaderIcon, TrashIcon } from '@/components/icons';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -131,7 +131,7 @@ const ChatItem = ({
   const ref = useRef(null)
 
   // Closes editing when clicked outside
-  useOnClickOutside(ref, () => setEditing(false))
+  useOnClickOutside(ref as unknown as React.RefObject<HTMLElement>, () => setEditing(false))
 
   return (
     <SidebarMenuItem ref={ref}>
@@ -162,7 +162,7 @@ const ChatItem = ({
         !isEditing && <DropdownMenu modal={true}>
           <DropdownMenuTrigger asChild>
             <SidebarMenuAction
-              className={`data-[state=open]:bg-sidebar-accent ${isActive ? 'hover:bg-sidebar' : ''} bg-backgrounddata-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5`}
+              className={`data-[state=open]:bg-sidebar-accent focus:ring-0 ${isActive ? 'hover:bg-sidebar' : ''} bg-backgrounddata-[state=open]:text-sidebar-accent-foreground mr-0.5 mt-0.5`}
               showOnHover={!isActive}
             >
               <Ellipsis size={22} />

@@ -258,13 +258,11 @@ export async function getLinkMetadata(url: string): Promise<LinkMetadata> {
 export async function saveSettings(updatedSettings: Partial<UISettings>) {
   const userId = (await auth())?.user?.id
 
-  if (!userId) return null
+  if (!userId || !updatedSettings) return null
 
   updatedSettings.userId = userId
 
   const dbSettings = convertToDBSettings(updatedSettings)
-
-  console.log("saveSettings: ", dbSettings)
 
   return await upsertSettings(dbSettings)
 
@@ -277,9 +275,9 @@ export async function getSettings(): Promise<UISettings | null> {
 
   const dbSettings: DBSettings = await getSettingsByUserId(userId)
 
-  const uiSettings = convertToUISettings(dbSettings)
+  if(!dbSettings) return null
 
-  console.log("getSettings: ", uiSettings)
+  const uiSettings = convertToUISettings(dbSettings)
 
   return uiSettings
 

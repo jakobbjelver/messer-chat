@@ -82,7 +82,7 @@ export const message = pgTable('Message', {
   role: varchar('role').notNull(),
   content: json('content').notNull(),
   createdAt: timestamp('createdAt').notNull(),
-  data: json('data').$type<Record<string, Record<string, JSONValue>>>()
+  data: json('data').$type<Record<string, Record<string, JSONValue>>>(),
 });
 
 export type Message = InferSelectModel<typeof message>;

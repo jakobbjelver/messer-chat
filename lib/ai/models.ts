@@ -31,6 +31,7 @@ export interface ModelStats {
   pricing: number | null; // USD per 1M tokens
   longDescription: string | null;
   isOpenSource: boolean | null;
+  isExperimental: boolean | null;
   throughput: number | null; // tokens per second
   latency: number | null; // seconds to first chunk
   benchmarks: {
@@ -55,6 +56,7 @@ export const models: Array<Model> = [
       pricing: 0.26,
       longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
       isOpenSource: false,
+      isExperimental: false,
       throughput: 167,
       latency: 0.38,
       benchmarks: {
@@ -85,6 +87,7 @@ export const models: Array<Model> = [
       pricing: 4.38,
       longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
       isOpenSource: false,
+      isExperimental: false,
       throughput: 118,
       latency: 0.37,
       benchmarks: {
@@ -117,6 +120,7 @@ export const models: Array<Model> = [
       latency: 30.99, // Azure
       longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
       isOpenSource: false,
+      isExperimental: false,
       benchmarks: {
         knowledge: [85],
         code: [97],
@@ -147,6 +151,7 @@ export const models: Array<Model> = [
       latency: 0.76,
       longDescription: "Gemini 1.5 Pro is designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects. With 1 million context window, it’s great for processing long documents.",
       isOpenSource: false,
+      isExperimental: false,
       benchmarks: {
         knowledge: [86],
         code: [88],
@@ -177,6 +182,7 @@ export const models: Array<Model> = [
       latency: 0.46,
       longDescription: "Gemini 2.0 Flash is an experimental model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
       isOpenSource: false,
+      isExperimental: true,
       benchmarks: {
         knowledge: [87],
         code: [91],
@@ -207,6 +213,7 @@ export const models: Array<Model> = [
       latency: null,
       longDescription: "Grok-2 is designed with a focus on reasoning and access to up-to-date information, making it ideal for applications that require deep understanding and current data.",
       isOpenSource: false,
+      isExperimental: false,
       benchmarks: {
         knowledge: [87],
         code: [88],
@@ -237,6 +244,7 @@ export const models: Array<Model> = [
       latency: 0.35,
       longDescription: "Grok beta is an early version of the Grok model, providing a balance of capabilities suitable for a wide array of tasks and user feedback.",
       isOpenSource: false,
+      isExperimental: true,
       benchmarks: {
         knowledge: [85],
         code: [87],
@@ -267,6 +275,7 @@ export const models: Array<Model> = [
       latency: 25.03,
       longDescription: "Deepseek Reasoner is tailored for complex reasoning and problem-solving, it is well-suited for tasks requiring deep analysis and logical inference.",
       isOpenSource: true,
+      isExperimental: false,
       benchmarks: {
         knowledge: [91],
         code: [98],
@@ -297,6 +306,7 @@ export const models: Array<Model> = [
       latency: 1.08,
       longDescription: "Deepseek Chat is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
       isOpenSource: true,
+      isExperimental: false,
       benchmarks: {
         knowledge: [87],
         code: [92],
@@ -327,6 +337,7 @@ export const models: Array<Model> = [
       latency: null,
       longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds, and is best for applications needing fast performance with complex reasoning",
       isOpenSource: true,
+      isExperimental: false,
       benchmarks: {
         knowledge: [88],
         code: null,

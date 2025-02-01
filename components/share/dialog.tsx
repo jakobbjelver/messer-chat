@@ -7,7 +7,7 @@ import {
     DialogHeader,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { AlertCircle, Check, Copy, CopyCheck, Link, LoaderIcon, RefreshCcw, RotateCcw, RotateCw, ShareIcon, Trash } from "lucide-react";
+import { AlertCircle, Check, Copy, CopyCheck, Link, RefreshCcw, RotateCcw, RotateCw, ShareIcon, Trash } from "lucide-react";
 import { Button } from "../ui/button";
 import { useDialog } from "@/hooks/use-dialog";
 import { BetterTooltip } from "../ui/tooltip";
@@ -26,6 +26,7 @@ import { getShareUrl } from "@/lib/utils";
 import { ShareChat } from "./settings/columns";
 import { Hotkeys } from "@/lib/config/hotkeys-config";
 import useHotkeys from "@/hooks/use-hotkeys";
+import { LoaderIcon } from "../icons";
 
 export function ShareDialog({
     chatId,
@@ -124,12 +125,12 @@ export function ShareDialog({
 
     const handleUpdateShare = async () => {
         if (!share?.id) return;
-        
+
         resetCreateShareError();
         try {
             const updatedShare = await updateShare(share.id);
 
-            if(share && updatedShare) {
+            if (share && updatedShare) {
                 mutate({ ...share, ...updatedShare }, { optimisticData: { ...share, ...updatedShare }, revalidate: false });
                 globalMutate('allShares');
                 toast.success("Share link updated");
@@ -198,8 +199,10 @@ export function ShareDialog({
                                 <AlertCircle className="text-red-600" />
                                 <p className="font-semibold">An error occured</p>
                                 <p>Something went wrong</p>
-                            </span> : <span className="animate-spin absolute left-1/2 top-8">
-                                <LoaderIcon size={18} />
+                            </span> : <span className="absolute flex left-1/2 top-8">
+                                <span className="animate-spin">
+                                    <LoaderIcon size={18} />
+                                </span>
                             </span>}
                 </div>
                 {isCreated && <div className="flex flex-row w-full items-center justify-end gap-3">
