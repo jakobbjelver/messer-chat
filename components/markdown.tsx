@@ -1,4 +1,4 @@
-import React, { memo, type ComponentProps } from 'react';
+import React, { memo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -23,34 +23,10 @@ import { directiveToMarkdown } from 'mdast-util-directive';
 
 import { ReactNode } from 'react';
 
-interface ErrorBoundaryProps {
-  children: ReactNode;
-}
-
-class ErrorBoundary extends React.Component<ErrorBoundaryProps> {
-  state = { hasError: false };
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("Error caught in ErrorBoundary:", error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return null; // Render nothing in case of an error
-    }
-
-    return this.props.children;
-  }
-}
-
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
-  const components: Partial<Components & { 
+  const components: Partial<Components & {
     think: React.ComponentPropsWithoutRef<any>
     edited: React.ComponentPropsWithoutRef<any>
     dot: React.ComponentPropsWithoutRef<any>
@@ -65,7 +41,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         // @ts-expect-error
         <pre
           {...props}
-          className={`${className} relative overflow-clip rounded-md bg-clip-content`}
+          className={`${className} relative overflow-clip rounded-md bg-clip-content text-sm`}
         >
           <CopyButton content={content} hint='Copy' className='top-3 right-3 absolute z-10 text-foreground' />
           <SyntaxHighlighter
@@ -93,6 +69,13 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         <sup {...props} className="text-sm">
           {children}
         </sup>
+      );
+    },
+    p: ({ children, ...props }) => {
+      return (
+        <div {...props}>
+          {children}
+        </div>
       );
     },
     a: ({ node, children, ...props }) => {
@@ -150,9 +133,9 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
       )
     },
     think: ({ loading, children }: { loading: boolean, children: React.ReactNode }) => (
-      <Accordion type="single" collapsible className="py-0 not-prose w-[680px]">
+      <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
         <AccordionItem value="item-1">
-          <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4">
+          <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4 underline-offset-2">
             <span className="relative w-6">
               {loading ? (
                 <span className="absolute flex top-1/2 -translate-y-1/2">
@@ -168,8 +151,10 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
             <span className='grow' />
           </AccordionTrigger>
           <AccordionContent>
-            <section className="bg-muted/20 p-5 rounded-md prose prose-default text-foreground/90">
-              {children}
+            <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
+              <span className="prose prose-default prose-sm">
+                {children}
+              </span>
             </section>
           </AccordionContent>
         </AccordionItem>
@@ -202,13 +187,14 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
           if (node.type === 'containerDirective' && node.name === 'dot' && parent && index !== undefined) {
             // Create a new node for the dot component
             const dotNode = {
+              tagName: "dot",
               value: '',
               data: {
                 hName: 'dot'
               }
             };
 
-            if (!parent.children || !parent.children.length) return
+            if (!parent.children || parent.children.length > 0) return
 
             // Find the penultimate (last but one child, to exclude the dot since it is last) of the parent
             const lastChildIndex = parent.children.length - 2; // index minus one
@@ -233,6 +219,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
             const cleanedContent = toString(node)
 
             // Directly set the hProps for the component, avoiding node.data
+            node.tagName = "edited"
             node.data = {
               hName: 'edited',
               hProperties: {
@@ -246,6 +233,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
             node.type === 'containerDirective' && node.name === 'think' && parent.type !== 'text'
           ) {
 
+            node.tagName = "think"
             node.data = {
               hName: 'think',
               hProperties: {
@@ -261,16 +249,14 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
   };
 
   return (
-    <ErrorBoundary>
-      <div className={cn("relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent")}>
-        <ReactMarkdown
-          remarkPlugins={[remarkDirective, remarkDirectiveComponent, remarkGfm]}
-          components={components}
-        >
-          {children}
-        </ReactMarkdown>
-      </div>
-    </ErrorBoundary>
+    <div className="relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">
+      <ReactMarkdown
+        remarkPlugins={[remarkDirective, remarkDirectiveComponent, remarkGfm]}
+        components={components}
+      >
+        {children}
+      </ReactMarkdown>
+    </div>
   );
 };
 

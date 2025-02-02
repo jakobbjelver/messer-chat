@@ -1,8 +1,8 @@
 'use client';
 
-import type { Attachment, LanguageModelUsage } from 'ai';
+import type { Attachment, ChatRequestOptions, LanguageModelUsage } from 'ai';
 import { useChat } from 'ai/react';
-import { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 
 import { ChatHeader } from '@/components/chat-header';
@@ -99,19 +99,20 @@ export function Chat({
           const isUserMessage = message.role === 'user';
 
           return (
-            <PreviewMessage
-              key={message.id}
-              chatId={id}
-              message={message}
-              isLoading={isLoading && isLastMessage}
-              vote={
-                votes
-                  ? votes.find((vote) => vote.messageId === message.id)
-                  : undefined
-              }
-              retry={isLastMessage && !isUserMessage ? reload : null}
-              time={isLastMessage && !isUserMessage ? stopwatchTime : null}
-            />
+            <ErrorBoundary key={message.id} retry={reload}>
+              <PreviewMessage
+                chatId={id}
+                message={message}
+                isLoading={isLoading && isLastMessage}
+                vote={
+                  votes
+                    ? votes.find((vote) => vote.messageId === message.id)
+                    : undefined
+                }
+                retry={isLastMessage && !isUserMessage ? reload : null}
+                time={isLastMessage && !isUserMessage ? stopwatchTime : null}
+              />
+            </ErrorBoundary>
           )
         })}
 
@@ -166,4 +167,32 @@ export function Chat({
       </Button>
     </div>
   );
+}
+
+// For client side errors in message
+interface ErrorBoundaryProps {
+  children: ReactNode;
+  retry: (chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>
+}
+
+class ErrorBoundary extends React.Component<ErrorBoundaryProps> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("Error caught in ErrorBoundary:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <ErrorMessage error={new Error("Could not render message")} retry={this.props.retry} />
+      );
+    }
+
+    return this.props.children;
+  }
 }
