@@ -123,17 +123,17 @@
 
   .light-ascend,
   .dark-ascend {
-    --primary: 280 100% 42%;
-    --primary-alternative: 285 100% 42%;
-    --primary-variant: 275 100% 42%;
+    --primary: 300 100% 43.5%;
+    --primary-alternative: 305 100% 43.5%;
+    --primary-variant: 295 100% 43.5%;
 
   }
 
   .light-evolve,
   .dark-evolve {
-    --primary: 180 100% 40%;
-    --primary-alternative: 185 100% 40%;
-    --primary-variant: 175 100% 40%;
+    --primary: 80 100% 40%;
+    --primary-alternative: 85 100% 40%;
+    --primary-variant: 75 100% 40%;
   }
 
   .light-luminous,
@@ -146,16 +146,16 @@
 
   .light-nexus,
   .dark-nexus {
-    --primary: 0 100% 42%;
-    --primary-alternative: 10 100% 42%;
-    --primary-variant: 350 100% 42%;
+    --primary: 15 100% 42%;
+    --primary-alternative: 20 100% 42%;
+    --primary-variant: 10 100% 42%;
   }
 
   .light-solace,
   .dark-solace {
-    --primary: 120 20% 42%;
-    --primary-alternative: 125 20% 42%;
-    --primary-variant: 115 20% 42%;
+    --primary: 145 100% 42%;
+    --primary-alternative: 140 100% 42%;
+    --primary-variant: 150 100% 42%;
   }
 
   .light-precision,
