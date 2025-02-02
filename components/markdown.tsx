@@ -173,7 +173,7 @@ const remarkDirectiveComponent = () => {
   return (tree: any) => {
     visit(tree, (node: any, index: number | undefined, parent: any | undefined) => {
       try {
-        if (node.type === 'containerDirective' && node.name === 'dot' && parent && index !== undefined) {
+        if (node.name === 'dot' && parent && index !== undefined) {
           // Create a new node for the dot component
           const dotNode = {
             tagName: "dot",
