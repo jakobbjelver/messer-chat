@@ -210,7 +210,7 @@ export const Settings = () => {
                     <DialogTitle>Settings</DialogTitle>
                 </DialogHeader>
                 <Tabs defaultValue={sections[0].value} className="w-full h-full overflow-y-hidden flex md:flex-row flex-col md:gap-6 -my-8" >
-                    <TabsList className="flex md:flex-col flex-row justify-start md:justify-center overflow-x-scroll overflow-y-hidden md:overflow-visible h-fit gap-2 bg-background md:px-1 md:my-6 mt-6 pb-2">
+                    <TabsList className="flex md:flex-col flex-row justify-start md:justify-center overflow-x-scroll overflow-y-hidden md:overflow-visible h-fit gap-2 bg-background md:px-1 px-0 pr-3 md:pr-0 md:my-6 mt-6 pb-2">
                         {sections.map(({ value, name, icon, }) => (
                             <TabsTrigger key={value} className="md:w-full md:text-[0.95rem]/[1.50rem] px-4 py-2 rounded-md justify-start gap-2 data-[state=active]:bg-muted" value={value}>
                                 {icon}

@@ -52,7 +52,6 @@ export function Chat({
     body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds },
     initialMessages,
     maxSteps: 3,
-    experimental_throttle: 100,
     onFinish: () => {
       mutate(
         unstable_serialize(getKey)
@@ -71,7 +70,7 @@ export function Chat({
 
   const { time: stopwatchTime } = useStopwatch(isLoading);
 
-  const [messagesContainerRef, messagesEndRef, isScrolledUp] = useScrollToBottom<HTMLDivElement>(isLoading);
+  const [messagesContainerRef, messagesEndRef, isScrolledUp] = useScrollToBottom<HTMLDivElement>(isLoading) as [React.RefObject<HTMLDivElement>, React.RefObject<HTMLDivElement>, boolean];
 
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 

@@ -1,6 +1,6 @@
 'use server';
 
-import { type CoreUserMessage, cosineSimilarity, embed, generateText } from 'ai';
+import { CoreMessage, type CoreUserMessage, cosineSimilarity, embed, generateText } from 'ai';
 import { cookies } from 'next/headers';
 import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME } from '@/lib/ai/models';
 
@@ -146,15 +146,15 @@ export const removeKnowledgeBase = async (
   }
 };
 
-export async function generateTitleFromUserMessage({
-  message,
+export async function generateTitleFromMessages({
+  messages,
 }: {
-  message: CoreUserMessage;
+  messages: CoreMessage[];
 }) {
   const { text: title } = await generateText({
     model: customModel(DEFAULT_MODEL_NAME, ModelProvider.GOOGLE),
     system: chatTitlePrompt,
-    prompt: JSON.stringify(message),
+    prompt: JSON.stringify(messages),
   });
 
   return title;

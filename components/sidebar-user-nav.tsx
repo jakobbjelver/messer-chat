@@ -31,8 +31,8 @@ export function SidebarUserNav({ user }: { user: User }) {
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton className="data-[state=open]:bg-sidebar-accent bg-background data-[state=open]:text-sidebar-accent-foreground h-10">
+          <DropdownMenuTrigger asChild disabled={isLoading}>
+            {!isLoading ? <SidebarMenuButton className="data-[state=open]:bg-sidebar-accent bg-background data-[state=open]:text-sidebar-accent-foreground h-10">
               <Image
                 src={`https://avatar.vercel.sh/${user.email}`}
                 alt={user.email ?? 'User Avatar'}
@@ -40,9 +40,10 @@ export function SidebarUserNav({ user }: { user: User }) {
                 height={24}
                 className="rounded-full"
               />
-              {!isLoading ? <span className="truncate">{dataUser?.name || user.email}</span> : <Skeleton className='w-full h-6'/>}
+              <span className="truncate">{dataUser?.name || user.email}</span>
               <ChevronUp className="ml-auto" />
             </SidebarMenuButton>
+              : <Skeleton className='w-full h-10 bg-background' />}
           </DropdownMenuTrigger>
           <DropdownMenuContent
             side="top"

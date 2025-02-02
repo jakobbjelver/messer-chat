@@ -1,35 +1,20 @@
-// hooks/useCentralizedHotkeys.ts
+// hooks/use-hotkeys.ts
 import { useHotkeys as useHotkeysOriginal } from 'react-hotkeys-hook';
 import { useCallback } from 'react';
-import { hotkeysConfig } from '@/lib/config/hotkeys-config';
+import { OSes, useOs } from './use-os';
 
 type HotkeyCallback = () => void;
 
 const useHotkeys = (componentHotkeys: { [key: string]: HotkeyCallback }) => {
 
-  const componentHotkeysConfig: { [key: string]: (callback?: () => void) => void } = {};
-
-  for (const hotkey in componentHotkeys) {
-    if (hotkeysConfig[hotkey]) {
-      componentHotkeysConfig[hotkey] = hotkeysConfig[hotkey];
-    }
-  }
-
-
-  const hotkeyActions = Object.keys(componentHotkeysConfig).reduce((acc: { [key: string]: () => void }, hotkey) => {
-    const hotkeyCallback = componentHotkeysConfig[hotkey];
-    acc[hotkey] = useCallback(() => hotkeyCallback(componentHotkeys[hotkey]), [hotkeyCallback, componentHotkeys[hotkey]]);
-
+  const hotkeyActions = Object.keys(componentHotkeys).reduce((acc: { [key: string]: () => void }, hotkey) => {
+    acc[hotkey] = useCallback(() => componentHotkeys[hotkey](), [componentHotkeys[hotkey]]);
     return acc;
   }, {});
 
-
-  for (const hotkey in hotkeyActions) {
+  Object.keys(hotkeyActions).forEach(hotkey => {
     useHotkeysOriginal(hotkey, hotkeyActions[hotkey]);
-
-  }
-
+  });
 };
-
 
 export default useHotkeys;

@@ -76,7 +76,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               }}
               className="flex flex-row gap-3 items-center"
             >
-              <MesserChatIcon size={18} />
+              <MesserChatIcon size={14} />
             </Link>
             <BetterTooltip content="New chat" align="start">
             <Link href={'/'} onClick={() => { setOpenMobile(false); router.refresh() }}>

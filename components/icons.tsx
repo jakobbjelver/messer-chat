@@ -204,7 +204,7 @@ export const LogoOpenAI = ({ size = 16 }: { size?: number }) => {
   );
 };
 
-export const ProviderLogo = ({ provider, size }: { provider: ModelProvider, size?: number }) => {
+export const ProviderLogo = ({ provider, size }: { provider: ModelProvider | undefined, size?: number }) => {
   switch (provider) {
     case ModelProvider.OPEN_AI:
       return <LogoOpenAI size={size}/>
@@ -216,6 +216,8 @@ export const ProviderLogo = ({ provider, size }: { provider: ModelProvider, size
       return <LogoDeepseek size={size}/>
     case ModelProvider.GROQ:
       return <LogoGroq size={size}/>
+    default:
+      return ModelProvider.GOOGLE
   }
 }
 

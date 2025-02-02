@@ -25,12 +25,14 @@ import {
 import {
   generateUUID,
   getKnowledgeBaseNamesFromRequestBody,
+  getMostRecentAssistantMessage,
   getMostRecentUserMessage,
   getValueFromProviderMetadata,
+  isValidUUID,
   sanitizeResponseMessages,
 } from '@/lib/utils';
 
-import { generateTitleFromUserMessage, getReferenceStyleContentFromUserMessage, getSettings } from '../../actions';
+import { generateTitleFromMessages, getReferenceStyleContentFromUserMessage, getSettings } from '../../actions';
 import { createAISDKTools } from '@agentic/ai-sdk'
 import { BingClient } from '@agentic/bing'
 import { WikipediaClient } from '@agentic/wikipedia'
@@ -135,10 +137,6 @@ const browse = tool({
 
 export async function POST(request: Request) {
 
-  console.time('POST request')
-
-  console.time("Request processing");
-
   const startTime = new Date()
 
   const {
@@ -153,16 +151,19 @@ export async function POST(request: Request) {
     selectedKnowledgeBaseIds: string[] | [];
   } = await request.json()
     .catch((error) => {
-      console.log("Failed parsing request body: ", error)
+      console.error("Failed parsing request body: ", error)
       return new Response('Not allowed', { status: 405 });
     })
 
   try {
 
-
     const session = await auth();
 
-    const retryMessageId = request.headers.get('retryMessageId');
+    // Regular/regenerative retry, used to replace/upsert the last assistant message (it did save), should not save the last user message (it is already saved)
+    const retryMessageId = request.headers.get('retryMessageId') !== 'null' ? request.headers.get('retryMessageId') : null; 
+
+    // Error retry, should not replace the last assistant message (it did not save) NOR save the last user message (it is already saved)
+    const isErrorRetry = request.headers.get('retryMessageId') === 'null'
 
     if (!session || !session.user || !session.user.id) {
       return new Response('Unauthorized', { status: 401 });
@@ -188,10 +189,6 @@ export async function POST(request: Request) {
       return new Response('No user message found', { status: 400 });
     }
 
-    console.timeEnd("Request processing");
-
-    console.time("Database operations");
-
     const settingsPromise = getSettings()
     const chatPromise = getChatById({ id }); // Needed for checking if first message/new chat below?
 
@@ -199,15 +196,12 @@ export async function POST(request: Request) {
 
     // First time or every 3 system messages
     if (!chat || (messages.length + 1) % 6 === 0) {
-      console.time("Chat title generation");
-      const title = await generateTitleFromUserMessage({ message: userMessage });
-      console.timeEnd("Chat title generation");
+      const title = await generateTitleFromMessages({ messages: coreMessages });
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
 
-    // Do not save last user message if it is an retry (otherwise 2 user messages in a row)
-    // This will affect all types of retry (default and error) since retryMessageId is "null" (string) if error
-    !retryMessageId && await saveMessages({
+    // Do not save last user message if it is a retry (otherwise 2 user messages in a row)
+    !retryMessageId && !isErrorRetry && await saveMessages({
       messages: [
         {
           ...userMessage,
@@ -222,10 +216,6 @@ export async function POST(request: Request) {
         },
       ],
     });
-
-    console.timeEnd("Database operations");
-
-    console.time("Stream processing");
 
     const parameters = settings?.advanced?.parameters;
     const isCoderMode = settings?.advanced?.specialModes?.isCoder;
@@ -246,14 +236,18 @@ export async function POST(request: Request) {
       customReferenceStyleGuide
     )
 
+    /** 
     console.log("*** SYSTEM PROMPT START *** \n")
     console.log(systemPrompt)
     console.log("\n *** SYSTEM PROMPT END ***")
+    */
+
     const tools = model.capabilities.toolUsage ? {
       calculate: calculate,
       browse: browse,
-      ...createAISDKTools(bing, /** wikipedia */)
+      ...createAISDKTools(bing) // wikipedia
     } : undefined
+    
 
     // immediately start streaming (solves RAG issues with status, etc.)
     return createDataStreamResponse({
@@ -275,8 +269,6 @@ export async function POST(request: Request) {
           tools,
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
 
-            console.timeEnd("Stream processing");
-
             if (session.user?.id) {
               try {
                 const responseMessagesWithoutIncompleteToolCalls =
@@ -287,7 +279,7 @@ export async function POST(request: Request) {
                 // Save new assistant
                 await saveMessages({
                   messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
-                    const messageId = retryMessageId && retryMessageId !== 'null' ? retryMessageId : generateUUID();
+                    const messageId = retryMessageId || generateUUID();
 
                     if (message.role === 'assistant') {
                       dataStream.writeMessageAnnotation({
@@ -362,7 +354,7 @@ export async function POST(request: Request) {
 
       },
       onError: error => {
-        console.log("Streaming error: ", error)
+        console.error("Streaming error: ", error)
         // Error messages are masked by default for security reasons.
         // If you want to expose the error message to the client, you can do so here:
         return error instanceof Error ? error.message : String(error);
@@ -373,8 +365,6 @@ export async function POST(request: Request) {
 
     console.error("Failed generating response: ", error)
     return new Response('Failed to generate response', { status: 500 });
-  } finally {
-    console.timeEnd("POST request");
   }
 }
 

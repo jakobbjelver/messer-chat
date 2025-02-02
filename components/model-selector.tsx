@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { models } from '@/lib/ai/models';
+import { DEFAULT_MODEL_NAME, models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
 import { CheckCircleFillIcon, ChevronDownIcon, LogoDeepseek, LogoGoogle, LogoGroq, LogoOpenAI, LogoXAI, ProviderLogo } from './icons';
@@ -55,8 +55,8 @@ export function ModelSelector({
           className,
         )}
       >
-        <Button variant="outline" className="md:px-2 md:h-8">
-          {isMobile ? <BrainCircuit /> : selectModel?.label}
+        <Button variant="outline" className="md:px-2 md:h-8 grayscale">
+          {isMobile ? <ProviderLogo size={15} provider={selectModel?.provider}/> : selectModel?.label}
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>

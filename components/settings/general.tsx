@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Moon, Sun, X } from "lucide-react";
+import { Check, CommandIcon, Moon, OptionIcon, Sun, X } from "lucide-react";
 import { Switch } from "../ui/switch";
 import { useTheme } from "next-themes";
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { changeCurrentUserName, getCurrentDataUser } from "@/app/(auth)/actions";
 import useSWR from "swr";
 import { Skeleton } from "../ui/skeleton";
@@ -34,6 +34,8 @@ import {
 } from "@/components/ui/select"
 import { themes } from "../theme-provider";
 import { LoadingButton } from "../ui/loading-button";
+import { Hotkeys } from "@/lib/config/hotkeys-config";
+import { useOs, OSes } from "@/hooks/use-os";
 
 export const UserNameFormSchema = z.object({
     name: z.string()
@@ -49,6 +51,7 @@ export const GeneralSettings = () => {
     const { setTheme, theme } = useTheme();
     const [isLoading, setLoading] = useState(false)
     const { data: user, error, isLoading: isInitializing, mutate } = useSWR<User | null>('/api/user', getCurrentDataUser);
+    const os = useOs()
 
     const form = useForm<z.infer<typeof UserNameFormSchema>>({
         resolver: zodResolver(UserNameFormSchema),
@@ -77,6 +80,25 @@ export const GeneralSettings = () => {
         const nextTheme = baseTheme === 'dark' ? 'light' : 'dark'
         const fullTheme = colorTheme ? `${nextTheme}-${colorTheme}` : nextTheme
         setTheme(fullTheme)
+    }
+
+    // Helper function outside your component:
+    function renderHotkey(hotkey: string) {
+        const keys = hotkey.split('+');
+        return keys.map((k, index) => {
+            let key: string | React.JSX.Element = k
+            key = k[0].toUpperCase() + k.substring(1)
+
+            key = os === OSes.MACOS && k === 'alt' ? <OptionIcon size={14} /> : key
+            key = os === OSes.MACOS && k === 'mod' ? <CommandIcon size={14} /> : key
+            key = os !== OSes.MACOS && k === 'mod' ? 'Ctrl' : key
+
+            return (
+                <kbd className="inline-flex border border-b-4 flex-row min-w-9 min-h-9 text-sm  gap-1 items-center justify-center bg-gradient-to-b from-muted to-muted/40 shadow-sm rounded-md px-2 py-1">
+                    {key}
+                </kbd>
+            )
+        });
     }
 
     return (
@@ -170,6 +192,27 @@ export const GeneralSettings = () => {
                 </Form>
             </div>
                 : <Skeleton className="w-full h-10" />}
+            <Separator />
+            <div className="flex flex-col gap-1 md:gap-0 w-full justify-center items-center">
+                <p className="w-full text-left text-lg mb-3">Keyboard shortcuts</p>
+
+                {
+                    Object.entries(Hotkeys).map(([key, value]) => (
+                        <React.Fragment key={key}>
+                            <div className="grid grid-flow-col gap-4 my-3 items-center">
+                                <span className="flex flex-row gap-2 items-center justify-self-end">
+                                    {renderHotkey(value)}
+                                </span>
+                                <p>
+                                    {key.replace('TOGGLE_', '')[0] + key.replace('TOGGLE_', '').replace(/_/g, ' ').toLowerCase().substring(1)}
+                                </p>
+                            </div>
+                            <Separator className="bg-muted/70"/>
+                        </React.Fragment>
+
+                    ))
+                }
+            </div>
         </div>
     );
 };

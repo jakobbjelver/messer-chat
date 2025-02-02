@@ -43,12 +43,12 @@ export function MessageActions({
   retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null
 }) {
   const { mutate } = useSWRConfig();
-  const [_, copyToClipboard] = useCopyToClipboard();
   const ref = useRef(null)
 
-  // If the ID is a valid UUID, the error is server side, else client side
   const handleRetry = () => {
-    retry && retry({ headers: { 'retryMessageId': isValidUUID(message.id) ? message.id : 'null' } })
+    const messageId = getMessageIdFromAnnotations(message); // get the DB message id
+
+    retry && retry({ headers: { 'retryMessageId' : messageId } })
   }
 
   const hotkeys = {
@@ -73,160 +73,163 @@ export function MessageActions({
     console.error("Failed to JSON parse settings message details: ", error)
   }
 
+  console.log("message.id", message.id)
+  console.log("isValidUUID(message.id)", isValidUUID(message.id))
+
   return (
-      <div className="flex flex-row gap-1" ref={ref}>
-        <CopyButton content={message.content} />
+    <div className="flex flex-row gap-1" ref={ref}>
+      <CopyButton content={message.content} />
 
-        {retry &&
-          <BetterTooltip content="Retry">
-            <Button
-              disabled={isLoading}
-              className='size-8 text-muted-foreground !pointer-events-auto'
-              variant="outline"
-              size={'icon'}
-              onClick={handleRetry}
-            >
-              <RotateCcw />
-            </Button>
-          </BetterTooltip>}
+      {retry &&
+        <BetterTooltip content="Retry">
+          <Button
+            disabled={isLoading}
+            className='size-8 text-muted-foreground !pointer-events-auto'
+            variant="outline"
+            size={'icon'}
+            onClick={handleRetry}
+          >
+            <RotateCcw />
+          </Button>
+        </BetterTooltip>}
 
-          <BetterTooltip content={'Upvote response'}>
-            <Button
-              disabled={vote?.isUpvoted}
-              className='size-8 text-muted-foreground !pointer-events-auto'
-              variant="outline"
-              size={'icon'}
-              onClick={async () => {
-                const messageId = getMessageIdFromAnnotations(message);
+      <BetterTooltip content={'Upvote response'}>
+        <Button
+          disabled={vote?.isUpvoted}
+          className='size-8 text-muted-foreground !pointer-events-auto'
+          variant="outline"
+          size={'icon'}
+          onClick={async () => {
+            const messageId = getMessageIdFromAnnotations(message);
 
-                const upvote = fetch('/api/vote', {
-                  method: 'PATCH',
-                  body: JSON.stringify({
-                    chatId,
-                    messageId,
-                    type: 'up',
-                  }),
-                });
+            const upvote = fetch('/api/vote', {
+              method: 'PATCH',
+              body: JSON.stringify({
+                chatId,
+                messageId,
+                type: 'up',
+              }),
+            });
 
-                toast.promise(upvote, {
-                  loading: 'Upvoting response...',
-                  success: () => {
-                    mutate<Array<Vote>>(
-                      `/api/vote?chatId=${chatId}`,
-                      (currentVotes) => {
-                        if (!currentVotes) return [];
+            toast.promise(upvote, {
+              loading: 'Upvoting response...',
+              success: () => {
+                mutate<Array<Vote>>(
+                  `/api/vote?chatId=${chatId}`,
+                  (currentVotes) => {
+                    if (!currentVotes) return [];
 
-                        const votesWithoutCurrent = currentVotes.filter(
-                          (vote) => vote.messageId !== message.id,
-                        );
-
-                        return [
-                          ...votesWithoutCurrent,
-                          {
-                            chatId,
-                            messageId: message.id,
-                            isUpvoted: true,
-                          },
-                        ];
-                      },
-                      { revalidate: false },
+                    const votesWithoutCurrent = currentVotes.filter(
+                      (vote) => vote.messageId !== message.id,
                     );
 
-                    return 'Upvoted response';
-                  },
-                  error: 'Failed to upvote response.',
-                });
-              }}
-            >
-              <ThumbUpIcon />
-            </Button>
-          </BetterTooltip>
-
-        <BetterTooltip content="Downvote response">
-            <Button
-              className='size-8 text-muted-foreground !pointer-events-auto'
-              variant="outline"
-              size={'icon'}
-              disabled={vote && !vote.isUpvoted}
-              onClick={async () => {
-                const messageId = getMessageIdFromAnnotations(message);
-
-                const downvote = fetch('/api/vote', {
-                  method: 'PATCH',
-                  body: JSON.stringify({
-                    chatId,
-                    messageId,
-                    type: 'down',
-                  }),
-                });
-
-                toast.promise(downvote, {
-                  loading: 'Downvoting response...',
-                  success: () => {
-                    mutate<Array<Vote>>(
-                      `/api/vote?chatId=${chatId}`,
-                      (currentVotes) => {
-                        if (!currentVotes) return [];
-
-                        const votesWithoutCurrent = currentVotes.filter(
-                          (vote) => vote.messageId !== message.id,
-                        );
-
-                        return [
-                          ...votesWithoutCurrent,
-                          {
-                            chatId,
-                            messageId: message.id,
-                            isUpvoted: false,
-                          },
-                        ];
+                    return [
+                      ...votesWithoutCurrent,
+                      {
+                        chatId,
+                        messageId: message.id,
+                        isUpvoted: true,
                       },
-                      { revalidate: false },
+                    ];
+                  },
+                  { revalidate: false },
+                );
+
+                return 'Upvoted response';
+              },
+              error: 'Failed to upvote response.',
+            });
+          }}
+        >
+          <ThumbUpIcon />
+        </Button>
+      </BetterTooltip>
+
+      <BetterTooltip content="Downvote response">
+        <Button
+          className='size-8 text-muted-foreground !pointer-events-auto'
+          variant="outline"
+          size={'icon'}
+          disabled={vote && !vote.isUpvoted}
+          onClick={async () => {
+            const messageId = getMessageIdFromAnnotations(message);
+
+            const downvote = fetch('/api/vote', {
+              method: 'PATCH',
+              body: JSON.stringify({
+                chatId,
+                messageId,
+                type: 'down',
+              }),
+            });
+
+            toast.promise(downvote, {
+              loading: 'Downvoting response...',
+              success: () => {
+                mutate<Array<Vote>>(
+                  `/api/vote?chatId=${chatId}`,
+                  (currentVotes) => {
+                    if (!currentVotes) return [];
+
+                    const votesWithoutCurrent = currentVotes.filter(
+                      (vote) => vote.messageId !== message.id,
                     );
 
-                    return 'Downvoted response';
+                    return [
+                      ...votesWithoutCurrent,
+                      {
+                        chatId,
+                        messageId: message.id,
+                        isUpvoted: false,
+                      },
+                    ];
                   },
-                  error: 'Failed to downvote response.',
-                });
-              }}
-            >
-              <ThumbDownIcon />
-            </Button>
-          </BetterTooltip>
+                  { revalidate: false },
+                );
 
-        {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) ? <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              className='size-8 text-muted-foreground'
-              variant="outline"
-              size={'icon'}
-            >
-              <Info />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className='w-fit max-w-sm z-[10] text-sm' side='top'>
-            <>
-              {(knowledgeBases && knowledgeBases.length) ? <div className='mb-2'>
-                <p className='font-bold text-sm'>Knowledge base{(knowledgeBases.length) !== 1 ? 's' : ''}</p>
-                <p className='font-extralight text-sm'>{knowledgeBases.join(', ')}</p>
-              </div> : null}
-              {!isEmpty(parsedSettings) && <div className='space-y-2'>
-                {Object.entries(parsedSettings).map(([category, items]) => (
-                  !isEmpty(items) && <div key={category}>
-                    <h2 className='font-bold text-sm'>{category}</h2>
-                    {Object.entries(items).map(([key, value]) => (
-                      <p key={key} className='text-sm'>
-                        <span className='font-normal'>{key}:</span><span className='font-extralight'> {typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value}</span>
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </div>}
-            </>
-          </PopoverContent>
-        </Popover>
-          : null}
-      </div>
+                return 'Downvoted response';
+              },
+              error: 'Failed to downvote response.',
+            });
+          }}
+        >
+          <ThumbDownIcon />
+        </Button>
+      </BetterTooltip>
+
+      {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) ? <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            className='size-8 text-muted-foreground'
+            variant="outline"
+            size={'icon'}
+          >
+            <Info />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className='w-fit max-w-sm z-[10] text-sm' side='top'>
+          <>
+            {(knowledgeBases && knowledgeBases.length) ? <div className='mb-2'>
+              <p className='font-bold text-sm'>Knowledge base{(knowledgeBases.length) !== 1 ? 's' : ''}</p>
+              <p className='font-extralight text-sm'>{knowledgeBases.join(', ')}</p>
+            </div> : null}
+            {!isEmpty(parsedSettings) && <div className='space-y-2'>
+              {Object.entries(parsedSettings).map(([category, items]) => (
+                !isEmpty(items) && <div key={category}>
+                  <h2 className='font-bold text-sm'>{category}</h2>
+                  {Object.entries(items).map(([key, value]) => (
+                    <p key={key} className='text-sm'>
+                      <span className='font-normal'>{key}:</span><span className='font-extralight'> {typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value}</span>
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </div>}
+          </>
+        </PopoverContent>
+      </Popover>
+        : null}
+    </div>
   );
 }
 

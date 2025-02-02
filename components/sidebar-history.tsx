@@ -46,6 +46,7 @@ import { BetterTooltip } from './ui/tooltip';
 import { useOnClickOutside } from 'usehooks-ts'
 import useSWR from 'swr';
 import { Markdown } from './markdown';
+import { Skeleton } from './ui/skeleton';
 
 type GroupedChats = {
   today: Chat[];
@@ -386,7 +387,7 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
                   key={item}
                   className="rounded-md h-8 flex gap-2 px-2 items-center"
                 >
-                  <div
+                  <Skeleton
                     className="h-4 rounded-md flex-1 max-w-[--skeleton-width] bg-sidebar-accent-foreground/10"
                     style={
                       {
