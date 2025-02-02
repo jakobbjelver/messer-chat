@@ -51,7 +51,7 @@ export function Chat({
   } = useChat({
     body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds },
     initialMessages,
-    experimental_throttle: 100,
+    experimental_throttle: 250,
     maxSteps: 3,
     onFinish: () => {
       mutate(
