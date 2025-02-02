@@ -266,8 +266,9 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         <ReactMarkdown
           remarkPlugins={[remarkDirective, remarkDirectiveComponent, remarkGfm]}
           components={components}
-          children={children}
-        />
+        >
+          {children}
+        </ReactMarkdown>
       </div>
     </ErrorBoundary>
   );

@@ -94,7 +94,7 @@ export const GeneralSettings = () => {
             key = os !== OSes.MACOS && k === 'mod' ? 'Ctrl' : key
 
             return (
-                <kbd className="inline-flex border border-b-4 flex-row min-w-9 min-h-9 text-sm  gap-1 items-center justify-center bg-gradient-to-b from-muted to-muted/40 shadow-sm rounded-md px-2 py-1">
+                <kbd key={k} className="inline-flex border border-b-4 flex-row min-w-9 min-h-9 text-sm  gap-1 items-center justify-center bg-gradient-to-b from-muted to-muted/40 shadow-sm rounded-md px-2 py-1">
                     {key}
                 </kbd>
             )
