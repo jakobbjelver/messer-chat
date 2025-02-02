@@ -18,7 +18,7 @@ const useStopwatch = (isActive: boolean = false): StopwatchHook => {
             const startTime = Date.now() - elapsedTime;
             intervalRef.current = setInterval(() => {
                 setElapsedTime(Date.now() - startTime);
-            }, 100);
+            }, 33);
         } else {
             setElapsedTime(0);
 

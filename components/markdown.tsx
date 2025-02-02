@@ -239,10 +239,12 @@ const remarkDirectiveComponent = () => {
 
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
+  const memoizedPlugins = useMemo(() => [remarkDirective, remarkDirectiveComponent, remarkGfm], []);
+
   return (
     <div className="relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">
       <ReactMarkdown
-        remarkPlugins={[remarkDirective, remarkDirectiveComponent, remarkGfm]}
+        remarkPlugins={memoizedPlugins}
         components={components}
       >
         {children}

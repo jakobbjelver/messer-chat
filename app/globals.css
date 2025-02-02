@@ -102,9 +102,9 @@
   /* Theme-specific primary color overrides */
   .light-clarity,
   .dark-clarity {
-    --primary: 205 100% 42%;
-    --primary-alternative: 210 100% 42%;
-    --primary-variant: 195 100% 42%;
+    --primary: 205 85% 42%;
+    --primary-alternative: 210 85% 42%;
+    --primary-variant: 195 85% 42%;
   }
 
   .light-velocity,
@@ -138,9 +138,9 @@
 
   .light-luminous,
   .dark-luminous {
-    --primary: 50 100% 42%;
-    --primary-alternative: 55 100% 42%;
-    --primary-variant: 45 100% 42%;
+    --primary: 50 90% 42%;
+    --primary-alternative: 55 90% 42%;
+    --primary-variant: 45 90% 42%;
   }
 
 
@@ -153,9 +153,9 @@
 
   .light-solace,
   .dark-solace {
-    --primary: 145 100% 42%;
-    --primary-alternative: 140 100% 42%;
-    --primary-variant: 150 100% 42%;
+    --primary: 145 85% 42%;
+    --primary-alternative: 140 85% 42%;
+    --primary-variant: 150 85% 42%;
   }
 
   .light-precision,
