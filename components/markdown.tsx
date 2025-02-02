@@ -176,14 +176,14 @@ const remarkDirectiveComponent = () => {
         if (node.name === 'dot' && parent && index !== undefined) {
           // Create a new node for the dot component
           const dotNode = {
-            tagName: "dot",
             value: '',
+tagName: 'dot',
             data: {
               hName: 'dot'
             }
           };
 
-          if (!parent.children || parent.children.length > 0) return
+          if (!parent.children || parent.children.length === 0) return
 
           // Find the penultimate (last but one child, to exclude the dot since it is last) of the parent
           const lastChildIndex = parent.children.length - 2; // index minus one
