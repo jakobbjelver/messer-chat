@@ -31,7 +31,7 @@ import { Encyclopedia } from './tools/encyclopedia';
 import React from 'react';
 import { MessageDetails } from './message-details';
 
-export const DOT = '\n :::dot \n \n :::'
+export const DOT = '\n :::dot \n x \n :::'
 export const THINK_START = ':::think\n '
 export const THINK_END = ' \n :::'
 
