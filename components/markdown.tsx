@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -20,168 +20,163 @@ import { visit } from "unist-util-visit";
 import { toString } from 'mdast-util-to-string';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { directiveToMarkdown } from 'mdast-util-directive';
-
 import { ReactNode } from 'react';
 
+// Memoize the components object
+const components: Partial<Components & {
+  think: React.ComponentPropsWithoutRef<any>
+  edited: React.ComponentPropsWithoutRef<any>
+  dot: React.ComponentPropsWithoutRef<any>
+}> = {
+  // @ts-expect-error
+  code: memo(({ node, inline, className, children, ...props }) => {
 
-const NonMemoizedMarkdown = ({ children }: { children: string }) => {
+    const content = String(children).replace(/\n$/, '').replace(DOT, '')
 
-  const components: Partial<Components & {
-    think: React.ComponentPropsWithoutRef<any>
-    edited: React.ComponentPropsWithoutRef<any>
-    dot: React.ComponentPropsWithoutRef<any>
-  }> = {
-    // @ts-expect-error
-    code: ({ node, inline, className, children, ...props }) => {
-
-      const content = String(children).replace(/\n$/, '').replace(DOT, '')
-
-      const match = /language-(\w+)/.exec(className || '');
-      return !inline && match ? (
-        // @ts-expect-error
-        <pre
-          {...props}
-          className={`${className} relative overflow-clip rounded-md bg-clip-content text-sm`}
-        >
-          <CopyButton content={content} hint='Copy' className='top-3 right-3 absolute z-10 text-foreground' />
-          <SyntaxHighlighter
-            // @ts-ignore
-            style={materialDark}
-            showLineNumbers
-            language={match[1]}
-            PreTag="div"
-            {...props}
-          >
-            {content}
-          </SyntaxHighlighter>
-        </pre>
-      ) : (
-        <code
-          className={`${className} text-sm bg-muted text-foreground py-0.5 px-1 rounded-md`}
+    const match = /language-(\w+)/.exec(className || '');
+    return !inline && match ? (
+      // @ts-expect-error
+      <pre
+        {...props}
+        className={`${className} relative overflow-clip rounded-md bg-clip-content text-sm`}
+      >
+        <CopyButton content={content} hint='Copy' className='top-3 right-3 absolute z-10 text-foreground' />
+        <SyntaxHighlighter
+          // @ts-ignore
+          style={materialDark}
+          showLineNumbers
+          language={match[1]}
+          PreTag="div"
           {...props}
         >
-          {children}
-        </code>
-      );
-    },
-    sup: ({ children, ...props }) => {
+          {content}
+        </SyntaxHighlighter>
+      </pre>
+    ) : (
+      <code
+        className={`${className} text-sm bg-muted text-foreground py-0.5 px-1 rounded-md`}
+        {...props}
+      >
+        {children}
+      </code>
+    );
+  }),
+  sup: memo(({ children, ...props }) => {
+    return (
+      <sup {...props} className="text-sm">
+        {children}
+      </sup>
+    );
+  }),
+  p: memo(({ children, ...props }) => {
+    return (
+      <div {...props}>
+        {children}
+      </div>
+    );
+  }),
+  a: memo(({ node, children, ...props }) => {
+    if ('data-footnote-ref' in props) {
       return (
-        <sup {...props} className="text-sm">
-          {children}
-        </sup>
-      );
-    },
-    p: ({ children, ...props }) => {
-      return (
-        <div {...props}>
-          {children}
-        </div>
-      );
-    },
-    a: ({ node, children, ...props }) => {
-      if ('data-footnote-ref' in props) {
-        return (
-          <span className='size-5 inline-grid items-center justify-center rounded-full bg-muted'>
-            <a {...props} className='text-sm no-underline'>
-              {children}
-            </a>
-          </span>
-        )
-      }
-      if ('data-footnote-backref' in props) {
-        return (
-          <a {...props} className='text-sm underline-offset-2 mx-1'>
+        <span className='size-5 inline-grid items-center justify-center rounded-full bg-muted'>
+          <a {...props} className='text-sm no-underline'>
             {children}
           </a>
-        )
-      }
-      return (
-        <PrefetchLink href={props.href || ''} {...props} className='underline-offset-2'>
-          {children}
-        </PrefetchLink>
-      )
-    },
-    section: ({ node, children, ...props }) => {
-      if ('data-footnotes' in props) {
-        return (
-          <Accordion type="single" collapsible className="w-full mb-4">
-            <AccordionItem value="item-1">
-              <AccordionTrigger className='text-sm px-3 bg-muted/50 rounded-md'>
-                <Newspaper size={12} className='mr-3' />
-                Sources
-                <span className='grow' />
-              </AccordionTrigger>
-              <AccordionContent>
-                <section {...props} className='bg-muted/20 footnotes py-1 px-3 rounded-md'>
-                  {children}
-                </section>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        )
-      }
-      return <section {...props}>{children}</section>
-    },
-    table: ({ node, children, ...props }) => {
-
-      return (
-        <div className='overflow-x-auto'>
-          <table className='table-auto' {...props}>
-            {children}
-          </table>
-        </div>
-      )
-    },
-    think: ({ loading, children }: { loading: boolean, children: React.ReactNode }) => (
-      <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
-        <AccordionItem value="item-1">
-          <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4 underline-offset-2">
-            <span className="relative w-6">
-              {loading ? (
-                <span className="absolute flex top-1/2 -translate-y-1/2">
-                  <span className="animate-spin">
-                    <LoaderIcon size={14} />
-                  </span>
-                </span>
-              ) : (
-                <SparklesIcon size={14} />
-              )}
-            </span>
-            Reasoning
-            <span className='grow' />
-          </AccordionTrigger>
-          <AccordionContent>
-            <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
-              <span className="prose prose-default prose-sm">
-                {children}
-              </span>
-            </section>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    ),
-    dot: () => (
-      <span className="animate-pulse size-4 bg-foreground rounded-full inline-block align-middle ml-1 mb-0.5" />
-    ),
-    edited: ({ rawcontent, cleanedcontent, children }: { rawcontent: string, cleanedcontent: string, children: React.ReactNode }) => (
-      <span className="bg-muted/50 rounded-lg pb-3 relative block">
-        <span className="flex flex-row justify-end items-center w-full bg-muted/80 py-2 px-4 rounded-t-lg gap-2">
-          <CopyButton content={cleanedcontent} hint="Copy cleaned" className="z-10 text-foreground">
-            <RemoveFormatting />
-          </CopyButton>
-          <CopyButton content={rawcontent} hint="Copy raw" className="z-10 text-foreground">
-            <DraftingCompass />
-          </CopyButton>
         </span>
-        <span className="px-5 block">{children}</span>
+      )
+    }
+    if ('data-footnote-backref' in props) {
+      return (
+        <a {...props} className='text-sm underline-offset-2 mx-1'>
+          {children}
+        </a>
+      )
+    }
+    return (
+      <PrefetchLink href={props.href || ''} {...props} className='underline-offset-2'>
+        {children}
+      </PrefetchLink>
+    )
+  }),
+  section: memo(({ node, children, ...props }) => {
+    if ('data-footnotes' in props) {
+      return (
+        <Accordion type="single" collapsible className="w-full mb-4">
+          <AccordionItem value="item-1">
+            <AccordionTrigger className='text-sm px-3 bg-muted/50 rounded-md'>
+              <Newspaper size={12} className='mr-3' />
+              Sources
+              <span className='grow' />
+            </AccordionTrigger>
+            <AccordionContent>
+              <section {...props} className='bg-muted/20 footnotes py-1 px-3 rounded-md'>
+                {children}
+              </section>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      )
+    }
+    return <section {...props}>{children}</section>
+  }),
+  table: memo(({ node, children, ...props }) => {
+    return (
+      <div className='overflow-x-auto'>
+        <table className='table-auto' {...props}>
+          {children}
+        </table>
+      </div>
+    )
+  }),
+  think: memo(({ loading, children }: { loading: boolean, children: React.ReactNode }) => (
+    <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
+      <AccordionItem value="item-1">
+        <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4 underline-offset-2">
+          <span className="relative w-6">
+            {loading ? (
+              <span className="absolute flex top-1/2 -translate-y-1/2">
+                <span className="animate-spin">
+                  <LoaderIcon size={14} />
+                </span>
+              </span>
+            ) : (
+              <SparklesIcon size={14} />
+            )}
+          </span>
+          Reasoning
+          <span className='grow' />
+        </AccordionTrigger>
+        <AccordionContent>
+          <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
+            <span className="prose prose-default prose-sm">
+              {children}
+            </span>
+          </section>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )),
+  dot: memo(() => (
+    <span className="animate-pulse size-4 bg-foreground rounded-full inline-block align-middle ml-1 mb-0.5" />
+  )),
+  edited: memo(({ rawcontent, cleanedcontent, children }: { rawcontent: string, cleanedcontent: string, children: React.ReactNode }) => (
+    <span className="bg-muted/50 rounded-lg pb-3 relative block">
+      <span className="flex flex-row justify-end items-center w-full bg-muted/80 py-2 px-4 rounded-t-lg gap-2">
+        <CopyButton content={cleanedcontent} hint="Copy cleaned" className="z-10 text-foreground">
+          <RemoveFormatting />
+        </CopyButton>
+        <CopyButton content={rawcontent} hint="Copy raw" className="z-10 text-foreground">
+          <DraftingCompass />
+        </CopyButton>
       </span>
-    ),
-  };
+      <span className="px-5 block">{children}</span>
+    </span>
+  )),
+};
 
-  const remarkDirectiveComponent = () => {
-
-    // Find the preceding text node
-    return (tree: any) => {
+// Memoize the remarkDirectiveComponent plugin
+const remarkDirectiveComponent = () => {
+  return (tree: any) => {
       visit(tree, (node: any, index: number | undefined, parent: any | undefined) => {
         try {
           if (node.type === 'containerDirective' && node.name === 'dot' && parent && index !== undefined) {
@@ -201,7 +196,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
             const lastChild = parent.children[lastChildIndex];
 
             // If a last text child is found, inject the dot into its hChildren
-            if (lastChild && lastChild.name !== 'dot' && lastChild.name !== 'span') { // Cannot be dot, will infinite loop
+            if (lastChild && lastChild.name !== 'dot') { // Cannot be dot, will infinite loop
               lastChild.children = [
                 ...(lastChild.children || []),
                 dotNode,
@@ -212,7 +207,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
           }
 
           if (
-            node.type === 'containerDirective' && node.name === 'edited' && parent.type !== 'text'
+            node.type === 'containerDirective' && node.name === 'edited'
           ) {
             const rawContent = toMarkdown(node, { extensions: [directiveToMarkdown()] })
             const processedRawContent = rawContent.replace(":::edited\n", "").replace("\n:::", "");
@@ -230,7 +225,7 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
           }
 
           if (
-            node.type === 'containerDirective' && node.name === 'think' && parent.type !== 'text'
+            node.type === 'containerDirective' && node.name === 'think'
           ) {
 
             node.tagName = "think"
@@ -246,7 +241,9 @@ const NonMemoizedMarkdown = ({ children }: { children: string }) => {
         }
       });
     };
-  };
+};
+
+const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
   return (
     <div className="relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">

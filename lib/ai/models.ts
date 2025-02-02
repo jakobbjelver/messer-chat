@@ -106,30 +106,30 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'o3-mini',
-    label: 'OpenAI o3-mini',
-    apiIdentifier: 'o3-mini',
+    id: 'o1-mini',
+    label: 'OpenAI o1-mini',
+    apiIdentifier: 'o1-mini',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'State of the art speed optimization and intelligence.',
+    shortDescription: 'Optimized for speed and efficiency.',
     isAvailable: true,
     stats: {
-      context_window_tokens: 200000,
+      context_window_tokens: 128000,
       size: null,
-      pricing: 1.93, 
-      throughput: 184, 
-      latency: 10.76,
-      longDescription: "The o3-mini is the flagship model designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
+      pricing: 5.51, 
+      throughput: 155, 
+      latency: 12,
+      longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
       isOpenSource: false,
       isExperimental: false,
       benchmarks: {
-        knowledge: [92],
+        knowledge: [85],
         code: [97],
         math: [95],
-        science: [76] // Medium effort
+        science: [58]
       }
     },
     capabilities: {
-      imageInput: false,
+      imageInput: true,
       objectGeneration: false,
       toolUsage: true,
       toolStreaming: true,

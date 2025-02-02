@@ -101,7 +101,7 @@ export const PreviewMessage = ({
             <div className="flex flex-col gap-4">
               {message.role === 'assistant' && <Markdown>{getProcessedContent(message.content)}</Markdown>}
               {message.role === 'user' && (
-                <div className="relative prose prose-default text-primary-foreground p-2">
+                <div className="relative prose prose-default text-primary-foreground">
                   {message.content}
                 </div>
               )}
