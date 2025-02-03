@@ -177,7 +177,7 @@ interface ErrorBoundaryProps {
 }
 
 class ErrorBoundary extends React.Component<ErrorBoundaryProps> {
-  state = { hasError: false };
+  state = { hasError: false, error: null };
 
   static getDerivedStateFromError() {
     return { hasError: true };
@@ -185,6 +185,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("Error caught in ErrorBoundary:", error, errorInfo);
+    return { error: error };
   }
 
   render() {

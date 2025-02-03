@@ -73,9 +73,6 @@ export function MessageActions({
     console.error("Failed to JSON parse settings message details: ", error)
   }
 
-  console.log("message.id", message.id)
-  console.log("isValidUUID(message.id)", isValidUUID(message.id))
-
   return (
     <div className="flex flex-row gap-1" ref={ref}>
       <CopyButton content={message.content} />

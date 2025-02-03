@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/accordion"
 import { Newspaper, DraftingCompass, RemoveFormatting, SparkleIcon, SparklesIcon } from 'lucide-react';
 import PrefetchLink from './prefetch-link';
-import { cn } from '@/lib/utils';
 import { DOT } from './message';
 import { LoaderIcon } from './icons';
 import remarkDirective from 'remark-directive';
@@ -20,7 +19,6 @@ import { visit } from "unist-util-visit";
 import { toString } from 'mdast-util-to-string';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { directiveToMarkdown } from 'mdast-util-directive';
-import { ReactNode } from 'react';
 
 // Memoize the components object
 const components: Partial<Components & {
@@ -153,7 +151,7 @@ components.dot = memo(() => (
 components.dot.displayName = "DotComponent";
 
 components.edited = memo(({ rawcontent, cleanedcontent, children }: { rawcontent: string, cleanedcontent: string, children: React.ReactNode }) => (
-  <span className="bg-muted/50 rounded-lg pb-3 relative block">
+  <span className="bg-muted/50 rounded-lg pb-3 relative block my-3">
     <span className="flex flex-row justify-end items-center w-full bg-muted/80 py-2 px-4 rounded-t-lg gap-2">
       <CopyButton content={cleanedcontent} hint="Copy cleaned" className="z-10 text-foreground">
         <RemoveFormatting />
@@ -162,10 +160,33 @@ components.edited = memo(({ rawcontent, cleanedcontent, children }: { rawcontent
         <DraftingCompass />
       </CopyButton>
     </span>
-    <span className="px-5 block">{children}</span>
+    <span className="p-5 block">{children}</span>
   </span>
 ));
 components.edited.displayName = "EditedComponent";
+
+function findPenultimateNode(node: any) {
+  let lastTextNodeParent: any | null = null;
+
+  function traverse(currentNode: any) {
+    if (!currentNode.children || currentNode.children.length === 0) {
+      return;
+    }
+
+    for (let i = 0; i < currentNode.children.length; i++) {
+      const child = currentNode.children[i];
+
+      if (child.type === 'text' && child.value.trim() !== '') {
+        lastTextNodeParent = currentNode; // Capture the container (not just the text node)
+      } else if (child.type !== 'text' && child.name !== 'dot') {
+        traverse(child);
+      }
+    }
+  }
+
+  traverse(node);
+  return lastTextNodeParent;
+}
 
 
 // Memoize the remarkDirectiveComponent plugin
@@ -173,30 +194,28 @@ const remarkDirectiveComponent = () => {
   return (tree: any) => {
     visit(tree, (node: any, index: number | undefined, parent: any | undefined) => {
       try {
+
+        // Targets the dot directive (:::dot :::)
         if (node.name === 'dot' && parent && index !== undefined) {
           // Create a new node for the dot component
           const dotNode = {
             value: '',
-tagName: 'dot',
+            tagName: 'dot',
             data: {
               hName: 'dot'
             }
           };
 
-          if (!parent.children || parent.children.length === 0) return
+          if (!parent.children || parent.children.length === 0) return;
 
-          // Find the penultimate (last but one child, to exclude the dot since it is last) of the parent
-          const lastChildIndex = parent.children.length - 2; // index minus one
-          const lastChild = parent.children[lastChildIndex];
-
-          // If a last text child is found, inject the dot into its hChildren
-          if (lastChild && lastChild.name !== 'dot') { // Cannot be dot, will infinite loop
-            lastChild.children = [
-              ...(lastChild.children || []),
-              dotNode,
-            ];
+          // Find the absolute penultimate child
+          const targetNode = findPenultimateNode(parent); 
+          console.log("targetNode: ", targetNode)
+          if (targetNode) {
+            targetNode.children = [...(targetNode.children || []), dotNode];
           }
 
+          // Remove the empty dot directive from the parent
           parent.children.splice(index, 1);
         }
 
@@ -231,15 +250,24 @@ tagName: 'dot',
           };
         }
       } catch (error) {
-        console.error("Error parsing directives")
+        console.error("Error parsing directives: ", error)
       }
     });
   };
 };
 
+// This fixes a bug that is caused by mdast-util-to-hast when parsing a looseListItem
+const patchPlugin = () => (tree: any) => {
+  visit(tree, (node) => {
+    if (node.children === undefined) {
+      node.children = [];
+    }
+  });
+};
+
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
-  const memoizedPlugins = useMemo(() => [remarkDirective, remarkDirectiveComponent, remarkGfm], []);
+  const memoizedPlugins = useMemo(() => [remarkDirective, remarkDirectiveComponent, remarkGfm, patchPlugin], []);
 
   return (
     <div className="relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">

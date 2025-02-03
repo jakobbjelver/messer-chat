@@ -102,14 +102,17 @@
   /* Theme-specific primary color overrides */
   .light-clarity,
   .dark-clarity {
-    --primary: 205 85% 42%;
-    --primary-alternative: 210 85% 42%;
-    --primary-variant: 195 85% 42%;
+    --primary: 205 65% 42%;
+    --primary-foreground: 0 100% 100%;
+    --primary-alternative: 210 65% 42%;
+    --primary-variant: 195 65% 42%;
+    --primary-foreground: 205 65% 92%;
   }
 
   .light-velocity,
   .dark-velocity {
     --primary: 35 100% 42%;
+    --primary-foreground: 0 100% 100%;
     --primary-alternative: 40 100% 42%;
     --primary-variant: 25 100% 42%;
   }
@@ -117,6 +120,7 @@
   .light-depth,
   .dark-depth {
     --primary: 220 100% 42%;
+    --primary-foreground: 0 100% 100%;
     --primary-alternative: 225 100% 42%;
     --primary-variant: 215 100% 42%;
   }
@@ -124,6 +128,7 @@
   .light-ascend,
   .dark-ascend {
     --primary: 300 100% 43.5%;
+    --primary-foreground: 0 100% 100%;
     --primary-alternative: 305 100% 43.5%;
     --primary-variant: 295 100% 43.5%;
 
@@ -131,36 +136,41 @@
 
   .light-evolve,
   .dark-evolve {
-    --primary: 80 100% 40%;
-    --primary-alternative: 85 100% 40%;
-    --primary-variant: 75 100% 40%;
+    --primary: 80 85% 40%;
+    --primary-foreground: 0 100% 100%;
+    --primary-alternative: 85 85% 40%;
+    --primary-variant: 75 85% 40%;
   }
 
   .light-luminous,
   .dark-luminous {
-    --primary: 50 90% 42%;
-    --primary-alternative: 55 90% 42%;
-    --primary-variant: 45 90% 42%;
+    --primary: 50 80% 50%;
+    --primary-foreground: 0 100% 100%;
+    --primary-alternative: 55 80% 50%;
+    --primary-variant: 45 80% 50%;
   }
 
 
   .light-nexus,
   .dark-nexus {
     --primary: 15 100% 42%;
+    --primary-foreground: 0 100% 100%;
     --primary-alternative: 20 100% 42%;
     --primary-variant: 10 100% 42%;
   }
 
   .light-solace,
   .dark-solace {
-    --primary: 145 85% 42%;
-    --primary-alternative: 140 85% 42%;
-    --primary-variant: 150 85% 42%;
+    --primary: 145 45% 42%;
+    --primary-foreground: 0 100% 100%;
+    --primary-alternative: 140 45% 42%;
+    --primary-variant: 150 45% 42%;
   }
 
   .light-precision,
   .dark-precision {
     --primary: 10 0% 40%;
+    --primary-foreground: 0 100% 100%;
     --primary-alternative: 15 0% 50%;
     --primary-variant: 5 0% 60%;
   }
