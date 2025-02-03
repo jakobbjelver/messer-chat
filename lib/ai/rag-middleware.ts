@@ -105,10 +105,16 @@ export const ragMiddleware: Experimental_LanguageModelV1Middleware = {
       ),
     }));
 
-    // rank the chunks by similarity and take the top K
-    chunksWithSimilarity.sort((a, b) => b.similarity - a.similarity);
-    const k = 10;
-    const topKChunks = chunksWithSimilarity.slice(0, k);
+    const SIMILARITY_THRESHOLD = 0.85;
+    const TOP_K = 50;
+
+    // Rank the chunks by similarity and take the top K
+    // Limit the similarity to not unnecessarily include irrelevant chunks
+    chunksWithSimilarity
+      .sort((a, b) => b.similarity - a.similarity)
+      .filter(chunk => chunk.similarity <= SIMILARITY_THRESHOLD);
+
+    const topKChunks = chunksWithSimilarity.slice(0, TOP_K);
 
     console.log("Top K chunks similarity: ", topKChunks.map(chunk => chunk.similarity).join(", "))
 
