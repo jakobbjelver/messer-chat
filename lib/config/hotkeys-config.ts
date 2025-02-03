@@ -16,3 +16,30 @@ export enum Hotkeys {
     RETRY_MESSAGE = 'mod+alt+r', //
     DESELECT_KNOWLEDGE_BASES = 'mod+alt+k' //
 }
+
+export const HotkeyCategories = {
+    chat: {
+        NEW_CHAT: Hotkeys.NEW_CHAT,
+        RETRY_MESSAGE: Hotkeys.RETRY_MESSAGE,
+        SELECT_MODEL: Hotkeys.SELECT_MODEL
+    },
+    interface: {
+        TOGGLE_SETTINGS: Hotkeys.TOGGLE_SETTINGS,
+        TOGGLE_SIDEBAR: Hotkeys.TOGGLE_SIDEBAR,
+        TOGGLE_USAGE: Hotkeys.TOGGLE_USAGE,
+        SWITCH_THEME: Hotkeys.SWITCH_THEME,
+    },
+    share: {
+        TOGGLE_SHARE: Hotkeys.TOGGLE_SHARE,
+        UPDATE_SHARED_CHAT: Hotkeys.UPDATE_SHARED_CHAT,
+        ATTACH_FILES: Hotkeys.ATTACH_FILES,
+    },
+    modes: {
+        CODER_MODE: Hotkeys.CODER_MODE,
+        EDITOR_MODE: Hotkeys.EDITOR_MODE,
+    },
+    knowledge_base: {
+        TOGGLE_KNOWLEDGE_BASE: Hotkeys.TOGGLE_KNOWLEDGE_BASE,
+        DESELECT_KNOWLEDGE_BASES: Hotkeys.DESELECT_KNOWLEDGE_BASES,
+    },
+};

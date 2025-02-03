@@ -1,6 +1,6 @@
 'use server';
 
-import { CoreMessage, type CoreUserMessage, cosineSimilarity, embed, generateText } from 'ai';
+import { CoreMessage, type CoreUserMessage, cosineSimilarity, embed, generateText, Message } from 'ai';
 import { cookies } from 'next/headers';
 import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME } from '@/lib/ai/models';
 
@@ -149,7 +149,7 @@ export const removeKnowledgeBase = async (
 export async function generateTitleFromMessages({
   messages,
 }: {
-  messages: CoreMessage[];
+  messages: Message[];
 }) {
   const { text: title } = await generateText({
     model: customModel(DEFAULT_MODEL_NAME, ModelProvider.GOOGLE),

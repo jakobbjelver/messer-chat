@@ -382,16 +382,18 @@ export function SidebarHistory({ user, searchResults, searchQuery }: { user: Use
           </div>
           <SidebarGroupContent>
             <div className="flex flex-col gap-1">
-              {[64, 52, 73, 39, 67, 61, 79, 45].map((item) => (
+              {[64, 52, 73, 39, 67, 61, 79, 45].map((item, index) => (
                 <div
                   key={item}
                   className="rounded-md h-8 flex gap-2 px-2 items-center"
                 >
                   <Skeleton
-                    className="h-4 rounded-md flex-1 max-w-[--skeleton-width] bg-sidebar-accent-foreground/10"
+                    key={index}
+                    className="h-4 rounded-md flex-1 max-w-[--skeleton-width] bg-sidebar-accent-foreground/15"
                     style={
                       {
                         '--skeleton-width': `${item}%`,
+                        '--animation-duration': `${(index * 0.1 + 1) * 2}s`,
                       } as React.CSSProperties
                     }
                   />

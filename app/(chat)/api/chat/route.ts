@@ -175,8 +175,9 @@ export async function POST(request: Request) {
       return new Response('Model not found', { status: 404 });
     }
 
-    const coreMessages = convertToCoreMessages(messages);
-    const userMessage = getMostRecentUserMessage(coreMessages);
+    console.log("MESSAGES: ", messages)
+
+    const userMessage = getMostRecentUserMessage(messages);
 
     const latestFileAttachments = messages.at(-1)?.experimental_attachments?.map(attachment => {
       return {
@@ -196,7 +197,7 @@ export async function POST(request: Request) {
 
     // First time or every 3 system messages
     if (!chat || (messages.length + 1) % 6 === 0) {
-      const title = await generateTitleFromMessages({ messages: coreMessages });
+      const title = await generateTitleFromMessages({ messages: messages });
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
 
@@ -257,7 +258,7 @@ export async function POST(request: Request) {
           ...parameters,
           model: customModel(model.apiIdentifier, model.provider),
           system: systemPrompt,
-          messages: coreMessages,
+          messages,
           experimental_providerMetadata: {
             files: {
               selection: selectedKnowledgeBaseIds,

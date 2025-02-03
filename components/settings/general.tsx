@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/select"
 import { themes } from "../theme-provider";
 import { LoadingButton } from "../ui/loading-button";
-import { Hotkeys } from "@/lib/config/hotkeys-config";
+import { HotkeyCategories, Hotkeys } from "@/lib/config/hotkeys-config";
 import { useOs, OSes } from "@/hooks/use-os";
 
 export const UserNameFormSchema = z.object({
@@ -197,19 +197,24 @@ export const GeneralSettings = () => {
                 <p className="w-full text-left text-lg mb-3">Keyboard shortcuts</p>
 
                 {
-                    Object.entries(Hotkeys).map(([key, value]) => (
+                    Object.entries(HotkeyCategories).map(([key, value]) => (
                         <React.Fragment key={key}>
-                            <div className="grid grid-flow-col gap-4 my-3 items-center">
-                                <span className="flex flex-row gap-2 items-center justify-self-end">
-                                    {renderHotkey(value)}
-                                </span>
-                                <p>
-                                    {key.replace('TOGGLE_', '')[0] + key.replace('TOGGLE_', '').replace(/_/g, ' ').toLowerCase().substring(1)}
-                                </p>
-                            </div>
-                            <Separator className="bg-muted/70"/>
+                            <p className="w-full mt-4 font-semibold">{key[0].toUpperCase() + key.substring(1).replace('_', ' ')}</p>
+                            {Object.entries(value).map(([key, value]) => (
+                                <React.Fragment key={key}>
+                                    <div className="grid grid-flow-col gap-4 my-3 items-center">
+                                        <span className="flex flex-row gap-2 items-center justify-self-end">
+                                            {renderHotkey(value)}
+                                        </span>
+                                        <p>
+                                            {key.replace('TOGGLE_', '')[0] + key.replace('TOGGLE_', '').replace(/_/g, ' ').toLowerCase().substring(1)}
+                                        </p>
+                                    </div>
+                                    <Separator className="bg-muted/70" />
+                                </React.Fragment>
+                            ))
+                            }
                         </React.Fragment>
-
                     ))
                 }
             </div>

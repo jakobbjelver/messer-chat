@@ -129,10 +129,10 @@ export const models: Array<Model> = [
       }
     },
     capabilities: {
-      imageInput: true,
+      imageInput: false,
       objectGeneration: false,
-      toolUsage: true,
-      toolStreaming: true,
+      toolUsage: false,
+      toolStreaming: false,
       other: [],
     }
   },

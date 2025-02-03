@@ -66,7 +66,7 @@ components.sup = memo(({ children, ...props }) => (
 components.sup.displayName = "Superscript";
 
 components.p = memo(({ children, ...props }) => (
-  <div {...props}>{children}</div>
+  <div className="mb-1.5" {...props}>{children}</div>
 ));
 components.p.displayName = "Paragraph";
 

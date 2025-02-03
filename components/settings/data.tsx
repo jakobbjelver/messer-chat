@@ -16,7 +16,7 @@ export const DataSettings = () => {
                 <p className="w-full text-left text-lg">Delete chats</p>
                 <div className="w-full justify-between items-center flex-row flex text-muted-foreground">
                     Delete all chats forever
-                    <Button variant={'destructive'}>
+                    <Button variant={'destructive'} disabled={true}> {/** TODO */}
                         <Trash />
                         Delete
                     </Button>
