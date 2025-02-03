@@ -20,14 +20,16 @@ export const defaultParameterValues = {
     temperature: 1,
     maxTokens: 8192,
     frequencyPenalty: 0,
-    presencePenalty: 0
+    presencePenalty: 0,
+    retrievalSensitivity: 5,
 }
 
 const parameterInfos = {
     temperature: <p className="text-sm">Controls the <strong>creativity</strong> of the AI&apos;s responses. \n Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.</p>,
     maxTokens: <p className="text-sm">Sets the <strong>maximum length</strong> of the AI&apos;s response, measured in tokens (pieces of words). Higher values mean longer responses.</p>,
     frequencyPenalty: <p className="text-sm">Discourages the AI from <strong>repeating words or phrases</strong> within the same response. Higher values promote more varied language.</p>,
-    presencePenalty: <p className="text-sm">Influences the AI&apos;s <strong>tendency to introduce new topics</strong>. Higher values encourage more deviation from the current topic.</p>
+    presencePenalty: <p className="text-sm">Influences the AI&apos;s <strong>tendency to introduce new topics</strong>. Higher values encourage more deviation from the current topic.</p>,
+    retrievalSensitivity: <p className="text-sm">Retrieve more information from knowledge bases with broader <strong>relevance</strong> by increasing the parameter, or focus on the most relevant and precise data by decreasing it. Adjust this setting to balance comprehensive results with targeted accuracy based on your needs. <br></br><br></br> <strong>Note:</strong> This only affects knowledge bases.</p>
 };
 
 const specialModeInfos = {
@@ -47,6 +49,7 @@ export const AdvancedSettings = ({
     const [maxTokens, setMaxTokens] = useState<number>(advancedSettings?.parameters?.maxTokens || defaultParameterValues.maxTokens)
     const [frequencyPenalty, setFrequencyPenalty] = useState<number>(advancedSettings?.parameters?.frequencyPenalty || defaultParameterValues.frequencyPenalty)
     const [presencePenalty, setPresencePenalty] = useState<number>(advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty)
+    const [retrievalSensitivity, setRetrievalSensitivity] = useState<number>(advancedSettings?.parameters?.retrievalSensitivity || defaultParameterValues.retrievalSensitivity)
 
 
     // Also sets temperature to 0
@@ -61,6 +64,7 @@ export const AdvancedSettings = ({
                 maxTokens: advancedSettings?.parameters?.maxTokens || defaultParameterValues.maxTokens,
                 frequencyPenalty: advancedSettings?.parameters?.frequencyPenalty || defaultParameterValues.frequencyPenalty,
                 presencePenalty: advancedSettings?.parameters?.presencePenalty || defaultParameterValues.presencePenalty,
+                retrievalSensitivity: advancedSettings?.parameters?.retrievalSensitivity || defaultParameterValues.retrievalSensitivity,
             },
             specialModes: {
                 isCoder: !!advancedSettings?.specialModes?.isCoder,
@@ -74,6 +78,7 @@ export const AdvancedSettings = ({
                 maxTokens,
                 frequencyPenalty,
                 presencePenalty,
+                retrievalSensitivity
             },
             specialModes: {
                 isCoder,
@@ -86,6 +91,16 @@ export const AdvancedSettings = ({
 
         onSave({ advanced: newAdvanced })
     })
+
+    const getSensitivityLabel = (value: number) => {
+        if (value === 1) return 'Lowest';
+        if (value <= 3) return 'Low';
+        if (value <= 4) return 'Lower';
+        if (value <= 6) return 'Medium';
+        if (value <= 7) return 'Higher';
+        if (value <= 9) return 'High';
+        return 'Highest';
+    };
 
     return (
         <div className="flex flex-col gap-6 w-full justify-center items-center text-left pb-8 px-1">
@@ -109,7 +124,7 @@ export const AdvancedSettings = ({
                     <p className="font-mono w-10 text-right">{temperature.toFixed(2)}</p>
                 </div>
             </div>
-            <Slider disabled={isCoder} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01}/>
+            <Slider disabled={isCoder} value={[temperature]} onValueChange={(value) => setTemperature(value[0])} max={2} step={0.01} />
 
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
@@ -128,6 +143,26 @@ export const AdvancedSettings = ({
                 </div>
             </div>
             <Slider value={[maxTokens]} onValueChange={(value) => setMaxTokens(value[0])} max={defaultParameterValues.maxTokens} step={1} />
+
+            <div className="inline-flex items-center justify-between w-full mt-2">
+                <div className="inline-flex items-center gap-2">
+                    <p>Retrieval sensitivity</p>
+                    <BetterTooltip side="top" content={parameterInfos.retrievalSensitivity} sideOffset={4} className="max-w-md">
+                        <InfoIcon size={16} className="cursor-help md:block hidden" />
+                    </BetterTooltip>
+                </div>
+                <div className="inline-flex items-center gap-2">
+                    <BetterTooltip side="top" content="Reset to default" sideOffset={4}>
+                        <Button variant={'ghost'} size={'icon'} className="size-6" onClick={() => setRetrievalSensitivity(defaultParameterValues.retrievalSensitivity)}>
+                            <RotateCcw />
+                        </Button>
+                    </BetterTooltip>
+                    <p className="font-mono w-16 text-right">
+                        {getSensitivityLabel(retrievalSensitivity)}
+                    </p>
+                </div>
+            </div>
+            <Slider value={[retrievalSensitivity]} onValueChange={(value) => setRetrievalSensitivity(value[0])} max={10} min={1} step={1} />
 
             <div className="inline-flex items-center justify-between w-full mt-2">
                 <div className="inline-flex items-center gap-2">
@@ -171,28 +206,28 @@ export const AdvancedSettings = ({
             </span>
             <div className="flex flex-row justify-between w-full items-center">
                 <span className="flex flex-col gap-2">
-                <div className="inline-flex items-center gap-2">
-                    <p>Coder</p>
-                    <BetterTooltip side="top" content={specialModeInfos.coder} sideOffset={4} className="max-w-md">
-                        <InfoIcon size={16} className="cursor-help md:block hidden" />
-                    </BetterTooltip>
-                </div>
+                    <div className="inline-flex items-center gap-2">
+                        <p>Coder</p>
+                        <BetterTooltip side="top" content={specialModeInfos.coder} sideOffset={4} className="max-w-md">
+                            <InfoIcon size={16} className="cursor-help md:block hidden" />
+                        </BetterTooltip>
+                    </div>
                     <p className="w-full text-muted-foreground text-pretty text-sm">Focuses on providing code solutions</p>
                 </span>
                 <Switch checked={isCoder} onCheckedChange={setCoder} />
             </div>
             <div className="flex flex-row justify-between w-full items-center">
                 <span className="flex flex-col gap-2">
-                <div className="inline-flex items-center gap-2">
-                    <p>Editor</p>
-                    <BetterTooltip side="top" content={specialModeInfos.editor} sideOffset={4} className="max-w-md">
-                        <InfoIcon size={16} className="cursor-help md:block hidden" />
-                    </BetterTooltip>
-                </div>                    <p className="w-full text-muted-foreground text-pretty text-sm">Highlight relevant and edited text</p>
+                    <div className="inline-flex items-center gap-2">
+                        <p>Editor</p>
+                        <BetterTooltip side="top" content={specialModeInfos.editor} sideOffset={4} className="max-w-md">
+                            <InfoIcon size={16} className="cursor-help md:block hidden" />
+                        </BetterTooltip>
+                    </div>                    <p className="w-full text-muted-foreground text-pretty text-sm">Highlight relevant and edited text</p>
                 </span>
                 <Switch checked={isEditor} onCheckedChange={setEditor} />
             </div>
-            <Separator/>
+            <Separator />
         </div>
     );
 };

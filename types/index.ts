@@ -53,6 +53,7 @@ export interface SettingsAdvanced {
     maxTokens?: number;
     frequencyPenalty?: number;
     presencePenalty?: number;
+    retrievalSensitivity?: number;
   },
   specialModes?: {
     isCoder?: boolean

@@ -556,3 +556,17 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
 
   return parsed;
 }
+
+// Function to map sensitivity to TOP_K and SIMILARITY_THRESHOLD
+export function mapSensitivity(sensitivity: number) {
+  // Clamp sensitivity between 1 and 10
+  const clamped = Math.max(1, Math.min(10, sensitivity));
+
+  // Map sensitivity to TOP_K (e.g., 10 to 100)
+  const topK = 10 + (clamped - 1) * 10; // Sensitivity 1 => TOP_K=10, Sensitivity 10 => TOP_K=100
+
+  // Map sensitivity to SIMILARITY_THRESHOLD (e.g., 0.90 to 0.70)
+  const similarityThreshold = 0.90 - (clamped - 1) * 0.02; // Sensitivity 1 => 0.90, Sensitivity 10 => 0.70
+
+  return { topK, similarityThreshold };
+}
