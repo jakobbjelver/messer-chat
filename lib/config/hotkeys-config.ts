@@ -7,21 +7,22 @@ export enum Hotkeys {
     EDITOR_MODE = "mod+alt+shift+e", // 
     TOGGLE_SIDEBAR = 'mod+b', // Existing implementation from shadcn ui
     TOGGLE_USAGE = 'mod+alt+u', //
-    TOGGLE_KNOWLEDGE_BASE = 'mod+k', //
+    TOGGLE_KNOWLEDGE_BASE = 'mod+alt+k', //
     TOGGLE_SETTINGS = 'mod+alt+.', //
     SWITCH_THEME = 'mod+alt+t', //
     TOGGLE_SHARE = 'mod+alt+s',  //
     UPDATE_SHARED_CHAT = 'mod+alt+shift+s', //
     ATTACH_FILES = 'mod+alt+shift+a',  //
     RETRY_MESSAGE = 'mod+alt+r', //
-    DESELECT_KNOWLEDGE_BASES = 'mod+alt+k' //
+    DESELECT_KNOWLEDGE_BASES = 'mod+alt+shift+k' //
 }
 
 export const HotkeyCategories = {
     chat: {
         NEW_CHAT: Hotkeys.NEW_CHAT,
+        SELECT_MODEL: Hotkeys.SELECT_MODEL,
+        ATTACH_FILES: Hotkeys.ATTACH_FILES,
         RETRY_MESSAGE: Hotkeys.RETRY_MESSAGE,
-        SELECT_MODEL: Hotkeys.SELECT_MODEL
     },
     interface: {
         TOGGLE_SETTINGS: Hotkeys.TOGGLE_SETTINGS,
@@ -32,7 +33,6 @@ export const HotkeyCategories = {
     share: {
         TOGGLE_SHARE: Hotkeys.TOGGLE_SHARE,
         UPDATE_SHARED_CHAT: Hotkeys.UPDATE_SHARED_CHAT,
-        ATTACH_FILES: Hotkeys.ATTACH_FILES,
     },
     modes: {
         CODER_MODE: Hotkeys.CODER_MODE,
