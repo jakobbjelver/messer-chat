@@ -27,7 +27,7 @@ export const MessageDetails = ({
     const modelData = getValueFromMessageData(message?.data, 'model')
 
     // Used to be just label, now also with ID
-    const model = typeof modelData === 'string' ? modelData as string : (modelData as {label: string, id: string}).label
+    const model = typeof modelData === 'string' ? modelData as string : (modelData as {label: string, id: string} | undefined)?.label ?? ''
 
     const initialAttachments = getValueFromMessageData(message?.data, 'fileAttachments') as Array<Attachment> || []
 
