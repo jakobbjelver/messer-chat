@@ -207,6 +207,7 @@ export function MultimodalInput({
       const { error } = await response.json();
       toast.error(error);
     } catch (error) {
+      console.log("Error uploading file: ", error)
       toast.error('Failed to upload file, please try again!');
     }
   };

@@ -160,7 +160,7 @@ export const PreviewMessage = ({
           )}
 
           {attachments && attachments.length > 0 && !(message.toolInvocations && message.toolInvocations.length > 0) && (
-            <div className="flex flex-row gap-1 pb-2">
+            <div className="flex flex-row flex-wrap gap-1 pb-2">
               {attachments.map((attachment, index) => (
                 <PreviewAttachment
                   key={index}

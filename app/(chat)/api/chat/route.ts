@@ -259,7 +259,7 @@ export async function POST(request: Request) {
           model: customModel(model.apiIdentifier, model.provider),
           system: systemPrompt,
           messages,
-          experimental_providerMetadata: {
+          providerOptions: {
             files: {
               selection: selectedKnowledgeBaseIds,
             },

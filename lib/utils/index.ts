@@ -1,9 +1,7 @@
 import type {
   CoreAssistantMessage,
-  CoreMessage,
   CoreToolMessage,
   JSONValue,
-  LanguageModelUsage,
   Message,
   ProviderMetadata,
   ToolInvocation,
@@ -12,17 +10,12 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { customAlphabet } from "nanoid";
 
-import type { Chat, Message as DBMessage, DBSettings } from '@/lib/db/schema';
-import { SearchResult } from '@/components/app-sidebar';
+import type { Chat, Chunk, Message as DBMessage, DBSettings } from '@/lib/db/schema';
 import absoluteUrl from 'next-absolute-url';
-import { useIsClient } from 'usehooks-ts';
 import { CustomReferenceStyleFile, ParsedSettings, SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsReferenceStyles, UISettings } from '@/types';
-import { deleteKnowledgeBase, saveKnowledgeBase } from '../db/queries';
-import { getCurrentDataUser } from '@/app/(auth)/actions';
 import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
 import { defaultParameterValues } from '@/components/settings/advanced';
-import { isEmpty } from 'lodash';
-import React from 'react';
+import { median, quantile } from 'd3-array';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -557,16 +550,72 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
   return parsed;
 }
 
-// Function to map sensitivity to TOP_K and SIMILARITY_THRESHOLD
-export function mapSensitivity(sensitivity: number) {
-  // Clamp sensitivity between 1 and 10
-  const clamped = Math.max(1, Math.min(10, sensitivity));
+export interface SimilarityChunk {
+  id: string;
+  similarity: number;
+  // Add other relevant properties if necessary
+}
 
-  // Map sensitivity to TOP_K (e.g., 10 to 100)
-  const topK = 10 + (clamped - 1) * 10; // Sensitivity 1 => TOP_K=10, Sensitivity 10 => TOP_K=100
+interface SensitivityParameters {
+  topK: number;
+  similarityThreshold: number;
+  top_p: number;
+  min_p: number;
+}
 
-  // Map sensitivity to SIMILARITY_THRESHOLD (e.g., 0.90 to 0.70)
-  const similarityThreshold = 0.90 - (clamped - 1) * 0.02; // Sensitivity 1 => 0.90, Sensitivity 10 => 0.70
+/**
+ * Maps the user-defined sensitivity to retrieval parameters.
+ * @param sensitivity - The retrieval sensitivity (1 to 10).
+ * @param chunksWithSimilarity - Array of chunks with similarity scores.
+ * @returns An object containing topK, similarityThreshold, top_p, and min_p.
+ */
+export function mapSensitivity(sensitivity: number, chunksWithSimilarity: SimilarityChunk[]): SensitivityParameters {
+  const clamped = Math.max(1, Math.min(10, Math.round(sensitivity)));
 
-  return { topK, similarityThreshold };
+  // Dynamic topK with linear growth, capped at 150
+  const topK = Math.min(Math.floor(15 * clamped), 150); // Sensitivity 10 => 150
+
+  // Extract and sort similarities in ascending order
+  const similarities = chunksWithSimilarity
+    .map(c => c.similarity)
+    .sort((a, b) => a - b);
+
+  // Determine similarity threshold based on percentile
+  let similarityThreshold: number;
+
+  if (similarities.length < 20) {
+    // For small datasets, use median to determine threshold
+    similarityThreshold = median(similarities) || 0.70;
+  } else {
+    // For larger datasets, use percentile
+    const percentile = 1 - clamped / 20; // sensitivity 1 => 0.95, 10 => 0.50
+    similarityThreshold = quantile(similarities, percentile) || 0.70;
+  }
+
+  // Dynamic top_p and min_p based on sensitivity
+  const top_p = Math.max(0.10, 0.95 - (clamped - 1) * 0.05); // Ensure it doesn't go below 0.10
+  const min_p = Math.max(0.10, 0.50 - (clamped - 1) * 0.04); // Ensure it doesn't go below 0.10
+
+  return { topK, similarityThreshold, top_p, min_p };
+}
+
+/**
+ * Retrieves top P chunks based on cumulative similarity.
+ * @param chunks - Array of chunks sorted by descending similarity.
+ * @param top_p - Cumulative similarity threshold.
+ * @param min_p - Minimum similarity threshold for inclusion.
+ * @returns Array of selected chunks.
+ */
+export function getTopPChunks(chunks: SimilarityChunk[], top_p: number, min_p: number): SimilarityChunk[] {
+  let cumulative = 0;
+  const selectedChunks: SimilarityChunk[] = [];
+
+  for (const chunk of chunks) {
+    if (chunk.similarity < min_p) break; // Stop if chunk similarity is below minimum threshold
+    cumulative += chunk.similarity;
+    selectedChunks.push(chunk);
+    if (cumulative >= top_p) break;
+  }
+
+  return selectedChunks;
 }
