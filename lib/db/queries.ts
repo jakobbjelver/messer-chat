@@ -23,9 +23,11 @@ import { db } from '.';
 import { cache } from 'react';
 import { auth } from '@/app/(auth)/auth';
 import { SettingsStats, UserRole } from '@/types';
-import { generateUUID } from '../utils';
+import { generateUUID, getValueFromMessageData } from '../utils';
 import { SearchResult } from '@/components/app-sidebar';
 import { format } from 'date-fns';
+import { LanguageModelUsage } from 'ai';
+import { Model, models } from '../ai/models';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -622,7 +624,7 @@ export const getStatsByUserId = async (
   userId: string
 ): Promise<SettingsStats> => {
   // 1. Activity Heatmap
-  const activityHeatmapData = await db
+  const activityHeatmapDataPromise = db
     .select({
       date: sql<Date>`DATE(${message.createdAt})`.mapWith(
         (date) => date
@@ -634,14 +636,9 @@ export const getStatsByUserId = async (
     .where(eq(chat.userId, userId))
     .groupBy(sql`DATE(${message.createdAt})`);
 
-  const activityHeatmap: SettingsStats['activityHeatmap'] = activityHeatmapData.map(({date, count}) => {
-    return {
-      date: format(date, 'yyyy-MM-dd'),
-      count
-    }
-  })
+
   // 2. Chats with Most Messages
-  const chatsWithMostMessages: SettingsStats['chatsWithMostMessages'] = await db
+  const chatsWithMostMessagesPromise: Promise<SettingsStats['chatsWithMostMessages']> = db
     .select({
       chat: chat,
       count: count(),
@@ -654,7 +651,7 @@ export const getStatsByUserId = async (
     .limit(5)
 
   // 5. Summary Data
-  const summaryData = await db
+  const summaryDataPromise = db
     .select({
       totalChats: sql<number>`COUNT(${chat.id})`.mapWith(val => val),
       totalMessages: sql<number>`COALESCE(SUM(CASE WHEN ${message.id} IS NOT NULL THEN 1 ELSE 0 END), 0)`.mapWith(val => val),
@@ -670,9 +667,96 @@ export const getStatsByUserId = async (
       };
     });
 
+  const usageDataPromise = await getUsageByUserId(userId)
+
+  const [
+    activityHeatmapData,
+    chatsWithMostMessages,
+    summaryData,
+    usageData
+  ] = await Promise.all([
+    activityHeatmapDataPromise,
+    chatsWithMostMessagesPromise,
+    summaryDataPromise,
+    usageDataPromise
+  ])
+
+  const activityHeatmap: SettingsStats['activityHeatmap'] = activityHeatmapData.map(({ date, count }) => {
+    return {
+      date: format(date, 'yyyy-MM-dd'),
+      count
+    }
+  })
+
   return {
     activityHeatmap,
     chatsWithMostMessages,
     summaryData,
+    usageData
   };
+};
+
+// Totals
+export type UserUsage = {
+  spent: number; // $
+  tokens: number;
+  responseTime: number; // seconds
+};
+
+export const getUsageByUserId = async (
+  userId: string
+): Promise<UserUsage> => {
+  const messages = await db
+    .select({
+      data: message.data,
+    })
+    .from(message)
+    .innerJoin(chat, eq(message.chatId, chat.id))
+    .where(eq(chat.userId, userId));
+
+  let spent = 0
+  let tokens = 0
+  let totalResponseTime = 0
+
+  messages.map((messageRow) => {
+
+    const usageData = getValueFromMessageData(messageRow.data, 'usage') as LanguageModelUsage | undefined
+    const modelData = getValueFromMessageData(messageRow.data, 'model') as any | undefined
+    const timeToRespond = getValueFromMessageData(messageRow.data, 'timeToRespond') as string | undefined
+
+    let model: Model | null = null
+
+    // Used to be just label, now also with ID
+    const modelId = typeof modelData === 'object' && 'id' in modelData ? modelData.id : null
+
+    if (modelId) {
+      model = models.find(model => model.id === modelId) || null
+    } else {
+      const modelLabel = typeof modelData === 'string' ? modelData : null
+      model = models.find(model => model.label === modelLabel) || null
+    }
+
+    const inputSpend = model && model.stats.pricing.input && usageData?.promptTokens ? model.stats.pricing.input * (usageData.promptTokens / 1000000) : 0
+    const outputSpend = model && model.stats.pricing.output && usageData?.promptTokens ? model.stats.pricing.output * usageData.completionTokens / 1000000 : 0
+
+    spent += (inputSpend + outputSpend)
+
+    tokens += usageData?.totalTokens || 0
+
+    const timeToRespondValue = timeToRespond?.split(" ")[0];
+    const seconds = timeToRespondValue ? Number(timeToRespondValue) : NaN;
+
+    if (isNaN(seconds)) {
+      console.warn("Invalid timeToRespond format:", timeToRespond);
+    } else {
+      totalResponseTime += seconds;
+    }
+
+  });
+
+  return {
+    spent,
+    tokens,
+    responseTime: totalResponseTime / messages.length,
+  }
 };

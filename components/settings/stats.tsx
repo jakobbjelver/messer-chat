@@ -11,6 +11,7 @@ import Link from "next/link";
 import { getChatUrl } from "@/lib/utils";
 import { useWindowSize } from "usehooks-ts";
 import { LoaderIcon } from "../icons";
+import { BetterTooltip } from "../ui/tooltip";
 
 export const StatsSettings = () => {
 
@@ -45,8 +46,10 @@ export const StatsSettings = () => {
 
     console.log("Error loading stats: ", error)
 
+    const formatter = new Intl.NumberFormat('fr-FR'); // 'fr-FR' uses space as a thousands separator
+
     return (
-        <div className="flex flex-col gap-5 pb-8 md:pb-0 px-1">
+        <div className="flex flex-col gap-2 pb-8 md:pb-0 px-1">
             <div className="flex md:flex-row flex-col md:items-start items-center justify-between">
                 <p className="text-lg mb-5 md:hidden">Total</p>
                 <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
@@ -67,6 +70,23 @@ export const StatsSettings = () => {
                             activityHeatmap={stats.activityHeatmap}
                         />}
                 </div>
+            </div>
+            <div className="bg-muted/30 w-full mb-2 rounded-md grid grid-flow-col py-3 px-1.5 -mt-2">
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                    Tokens
+                    <p className="text-right  md:text-2xl text-lg font-thin font-mono">{formatter.format(stats?.usageData.tokens || 0)}</p>
+                </span>
+                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
+                <BetterTooltip content={`$${stats?.usageData.spent.toString()}` || ''}>
+                    <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                        Spent
+                        <p className="text-right md:text-2xl text-lg font-thin font-mono">${(stats?.usageData.spent || 0).toFixed(2)}</p>
+                    </span>
+                </BetterTooltip>
+                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                    Response time
+                    <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="font-sans mr-1 font-extralight">{"\u223C"}</span>{(stats?.usageData.responseTime)?.toFixed(2)}s</p>                </span>
             </div>
             <p className="text-lg">Longest chats</p>
             {stats?.chatsWithMostMessages.length && stats?.chatsWithMostMessages.length > 0 ?

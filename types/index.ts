@@ -1,3 +1,4 @@
+import { UserUsage } from "@/lib/db/queries";
 import { Chat, DBSettings } from "@/lib/db/schema";
 
 export enum UserRole {
@@ -29,6 +30,7 @@ export interface SettingsStats {
     totalChats: number;
     totalMessages: number;
   },
+  usageData: UserUsage;
 }
 
 export interface CustomReferenceStyleFile {

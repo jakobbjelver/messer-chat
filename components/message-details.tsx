@@ -24,7 +24,10 @@ export const MessageDetails = ({
     const knowledgeBases = getValueFromMessageData(message?.data, 'knowledgeBases') as string[] | undefined
     const searchGrounding = getValueFromMessageData(message?.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
     const timeToRespond = getValueFromMessageData(message?.data, 'timeToRespond') as string | undefined
-    const model = getValueFromMessageData(message?.data, 'model') as string
+    const modelData = getValueFromMessageData(message?.data, 'model')
+
+    // Used to be just label, now also with ID
+    const model = typeof modelData === 'string' ? modelData as string : (modelData as {label: string, id: string}).label
 
     const initialAttachments = getValueFromMessageData(message?.data, 'fileAttachments') as Array<Attachment> || []
 

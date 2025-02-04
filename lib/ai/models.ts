@@ -28,7 +28,11 @@ export interface ModelCapabilities {
 export interface ModelStats {
   context_window_tokens: number; // thousand tokens
   size: number | null; // billion parameters
-  pricing: number | null; // USD per 1M tokens
+  pricing: { // USD per 1M tokens
+    input: number | null;
+    output: number | null;
+    blended: number | null; // 1:3 (user:assistant)
+  },
   longDescription: string | null;
   isOpenSource: boolean | null;
   isExperimental: boolean | null;
@@ -53,8 +57,12 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 128000,
       size: null,
-      pricing: 0.26,
-      longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
+      pricing: {
+        input: 0.15,
+        output: 0.60,
+        blended: 0.4875
+    },
+          longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
       isOpenSource: false,
       isExperimental: false,
       throughput: 167,
@@ -84,8 +92,12 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 128000,
       size: null,
-      pricing: 4.38,
-      longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
+      pricing: {
+        input: 2.50,
+        output: 10.00,
+        blended: 8.125
+    },
+          longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
       isOpenSource: false,
       isExperimental: false,
       throughput: 118,
@@ -115,7 +127,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 128000,
       size: null,
-      pricing: 5.51, 
+      pricing: {
+        input: 1.10,
+        output: 4.40,
+        blended: 3.575
+    },
       throughput: 155, 
       latency: 12,
       longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
@@ -146,7 +162,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 2097152,
       size: null,
-      pricing: 0,
+      pricing: { // Free tier
+        input: 0, // 1.25,
+        output: 0, // 5.00,
+        blended: 0, // 4.0625
+    },
       throughput: 63,
       latency: 0.76,
       longDescription: "Gemini 1.5 Pro is designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects. With 1 million context window, it’s great for processing long documents.",
@@ -177,7 +197,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 1048576,
       size: null,
-      pricing: 0,
+      pricing: { // Free tier
+        input: 0, //0.075,
+        output: 0, // 0.30,
+        blended: 0, // 0.23125
+    },
       throughput: 168.7,
       latency: 0.46,
       longDescription: "Gemini 2.0 Flash is an experimental model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
@@ -208,7 +232,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 131072,
       size: null,
-      pricing: 6,
+      pricing: {
+        input: 2.00,
+        output: 10.00,
+        blended: 8.00
+    },
       throughput: null,
       latency: null,
       longDescription: "Grok-2 is designed with a focus on reasoning and access to up-to-date information, making it ideal for applications that require deep understanding and current data.",
@@ -239,7 +267,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 131072,
       size: null,
-      pricing: 7.50,
+      pricing: {
+        input: 5.00,
+        output: 15.00,
+        blended: 12.50
+    },
       throughput: 66.9,
       latency: 0.35,
       longDescription: "Grok beta is an early version of the Grok model, providing a balance of capabilities suitable for a wide array of tasks and user feedback.",
@@ -270,7 +302,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 128000,
       size: 70,
-      pricing: 0.96,
+      pricing: {
+        input: 0.55,
+        output: 2.19,
+        blended: 1.7725
+    },
       throughput: 63,
       latency: 25.03,
       longDescription: "Deepseek Reasoner is tailored for complex reasoning and problem-solving, it is well-suited for tasks requiring deep analysis and logical inference.",
@@ -301,7 +337,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 128000,
       size: 70,
-      pricing: 0.48,
+      pricing: {
+        input: 0.14,
+        output: 0.28,
+        blended: 0.245
+    },
       throughput: 50,
       latency: 1.08,
       longDescription: "Deepseek Chat is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
@@ -332,7 +372,11 @@ export const models: Array<Model> = [
     stats: {
       context_window_tokens: 131072,
       size: 70.6,
-      pricing: 0.79, // Self-calculated, 70/30
+      pricing: {
+        input: 0.59,
+        output: 0.79,
+        blended: 0.74
+    },
       throughput: 275,
       latency: null,
       longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds, and is best for applications needing fast performance with complex reasoning",

@@ -298,7 +298,7 @@ export async function POST(request: Request) {
                     const extraData = {
                       usage,
                       model: {
-                        value: model.label
+                        value: { label: model.label, id: model.id }
                       },
                       knowledgeBases: {
                         value: knowledgeBaseValue

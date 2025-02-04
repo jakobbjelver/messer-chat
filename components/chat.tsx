@@ -1,6 +1,6 @@
 'use client';
 
-import type { Attachment, ChatRequestOptions, LanguageModelUsage } from 'ai';
+import type { Attachment, ChatRequestOptions, JSONValue, LanguageModelUsage } from 'ai';
 import { useChat } from 'ai/react';
 import React, { ReactNode, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
@@ -76,7 +76,19 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   // If chat is not loaded from db, get from streaming data
-  const usage = getValueFromMessageData(messages[messages.length - 1]?.data || streamingData && streamingData[0], 'usage') as LanguageModelUsage
+
+  let usageData: JSONValue | undefined = undefined
+
+  // Get from db if is loading
+  // Otherwise, get fresh from UI state
+  // Prevents UI from being undefined while loading, instead falls back on db
+  if (isLoading && messages.at(-1)?.data) {
+    usageData = messages.at(-1)?.data
+  } else if (streamingData) {
+    usageData = streamingData[0]
+  }
+
+  const usage = getValueFromMessageData(usageData, 'usage') as LanguageModelUsage
 
   setMessages(mapStreamingDataToMessages(streamingData, messages))
 
