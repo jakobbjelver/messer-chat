@@ -38,11 +38,14 @@ export interface ModelStats {
   isExperimental: boolean | null;
   throughput: number | null; // tokens per second
   latency: number | null; // seconds to first chunk
-  benchmarks: {
-    knowledge: number[] | null; // MMLU
-    code: number[] | null; // HumanEval
-    math: number[] | null; // MATH-500
-    science: number[] | null; // GPQA Diamond
+  benchmarks: { // LiveBench
+    global: number | null;
+    reason: number | null; // Reasoning
+    code: number | null; // Coding
+    math: number | null; // Mathematics
+    science: number | null; // Data analysis
+    language: number | null; // Language
+    instruction: number | null; // IF
   },
 }
 
@@ -61,17 +64,20 @@ export const models: Array<Model> = [
         input: 0.15,
         output: 0.60,
         blended: 0.4875
-    },
-          longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
+      },
+      longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
       isOpenSource: false,
       isExperimental: false,
       throughput: 167,
       latency: 0.38,
       benchmarks: {
-        knowledge: [85],
-        code: [88],
-        math: [79],
-        science: [43]
+        global: 41.26,
+        reason: 32.75,
+        code: 43.15,
+        math: 36.31,
+        science: 49.96,
+        language: 28.61,
+        instruction: 56.80
       }
     },
     capabilities: {
@@ -96,17 +102,20 @@ export const models: Array<Model> = [
         input: 2.50,
         output: 10.00,
         blended: 8.125
-    },
-          longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
+      },
+      longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
       isOpenSource: false,
       isExperimental: false,
       throughput: 118,
       latency: 0.37,
       benchmarks: {
-        knowledge: [86],
-        code: [93],
-        math: [79],
-        science: [39]
+        global: 52.19,
+        reason: 55.79,
+        code: 46.01,
+        math: 42.87,
+        science: 56.15,
+        language: 47.37,
+        instruction: 64.94
       }
     },
     capabilities: {
@@ -131,17 +140,20 @@ export const models: Array<Model> = [
         input: 1.10,
         output: 4.40,
         blended: 3.575
-    },
-      throughput: 155, 
+      },
+      throughput: 155,
       latency: 12,
       longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
       isOpenSource: false,
       isExperimental: false,
       benchmarks: {
-        knowledge: [85],
-        code: [97],
-        math: [95],
-        science: [58]
+        global: 57.76,
+        reason: 72.33,
+        code: 48.05,
+        math: 61.99,
+        science: 57.92,
+        language: 40.89,
+        instruction: 65.40
       }
     },
     capabilities: {
@@ -166,17 +178,20 @@ export const models: Array<Model> = [
         input: 0, // 1.25,
         output: 0, // 5.00,
         blended: 0, // 4.0625
-    },
+      },
       throughput: 63,
       latency: 0.76,
       longDescription: "Gemini 1.5 Pro is designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects. With 1 million context window, it’s great for processing long documents.",
       isOpenSource: false,
       isExperimental: false,
       benchmarks: {
-        knowledge: [86],
-        code: [88],
-        math: [88],
-        science: [59]
+        global: 54.33,
+        reason: 49.08,
+        code: 48.80,
+        math: 59.07,
+        science: 54.97,
+        language: 43.29,
+        instruction: 70.78
       }
     },
     capabilities: {
@@ -201,17 +216,20 @@ export const models: Array<Model> = [
         input: 0, //0.075,
         output: 0, // 0.30,
         blended: 0, // 0.23125
-    },
+      },
       throughput: 168.7,
       latency: 0.46,
       longDescription: "Gemini 2.0 Flash is an experimental model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
       isOpenSource: false,
       isExperimental: true,
       benchmarks: {
-        knowledge: [87],
-        code: [91],
-        math: [90],
-        science: [59]
+        global: 59.26,
+        reason: 59.08,
+        code: 54.36,
+        math: 60.39,
+        science: 61.67,
+        language: 38.22,
+        instruction: 81.86
       }
     },
     capabilities: {
@@ -236,17 +254,20 @@ export const models: Array<Model> = [
         input: 2.00,
         output: 10.00,
         blended: 8.00
-    },
+      },
       throughput: null,
       latency: null,
       longDescription: "Grok-2 is designed with a focus on reasoning and access to up-to-date information, making it ideal for applications that require deep understanding and current data.",
       isOpenSource: false,
       isExperimental: false,
       benchmarks: {
-        knowledge: [87],
-        code: [88],
-        math: [73],
-        science: [56]
+        global: 54.30,
+        reason: 54.83,
+        code: 46.44,
+        math: 54.88,
+        science: 54.45,
+        language: 45.58,
+        instruction: 69.63
       }
     },
     capabilities: {
@@ -271,17 +292,20 @@ export const models: Array<Model> = [
         input: 5.00,
         output: 15.00,
         blended: 12.50
-    },
+      },
       throughput: 66.9,
       latency: 0.35,
       longDescription: "Grok beta is an early version of the Grok model, providing a balance of capabilities suitable for a wide array of tasks and user feedback.",
       isOpenSource: false,
       isExperimental: true,
       benchmarks: {
-        knowledge: [85],
-        code: [87],
-        math: [72],
-        science: [43]
+        global: 49.18,
+        reason: 37.00,
+        code: 45.15,
+        math: 45.84,
+        science: 54.27,
+        language: 43.16,
+        instruction: 69.62
       }
     },
     capabilities: {
@@ -306,17 +330,20 @@ export const models: Array<Model> = [
         input: 0.55,
         output: 2.19,
         blended: 1.7725
-    },
+      },
       throughput: 63,
       latency: 25.03,
       longDescription: "Deepseek Reasoner is tailored for complex reasoning and problem-solving, it is well-suited for tasks requiring deep analysis and logical inference.",
       isOpenSource: true,
       isExperimental: false,
       benchmarks: {
-        knowledge: [91],
-        code: [98],
-        math: [97],
-        science: [70]
+        global: 71.57,
+        reason: 83.17,
+        code: 66.74,
+        math: 80.71,
+        science: 69.78,
+        language: 48.53,
+        instruction: 80.51
       }
     },
     capabilities: {
@@ -341,17 +368,20 @@ export const models: Array<Model> = [
         input: 0.14,
         output: 0.28,
         blended: 0.245
-    },
+      },
       throughput: 50,
       latency: 1.08,
       longDescription: "Deepseek Chat is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
       isOpenSource: true,
       isExperimental: false,
       benchmarks: {
-        knowledge: [87],
-        code: [92],
-        math: [85],
-        science: [53]
+        global: 60.45,
+        reason: 56.75,
+        code: 61.77,
+        math: 60.54,
+        science: 60.94,
+        language: 47.48,
+        instruction: 75.25
       }
     },
     capabilities: {
@@ -376,17 +406,20 @@ export const models: Array<Model> = [
         input: 0.59,
         output: 0.79,
         blended: 0.74
-    },
+      },
       throughput: 275,
       latency: null,
       longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds, and is best for applications needing fast performance with complex reasoning",
       isOpenSource: true,
       isExperimental: false,
       benchmarks: {
-        knowledge: [88],
-        code: null,
-        math: [94],
-        science: [65]
+        global: 49.66,
+        reason: 67.58,
+        code: 50.97,
+        math: 58.11,
+        science: 55.93,
+        language: 23.81,
+        instruction: 41.55
       }
     },
     capabilities: {

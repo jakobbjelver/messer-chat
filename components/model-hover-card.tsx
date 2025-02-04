@@ -1,5 +1,5 @@
 "use client";
-import { CheckIcon, CircleGaugeIcon, FlaskConical, FlaskConicalIcon, ScalingIcon, SparklesIcon, XIcon, ZapIcon } from "lucide-react";
+import { AwardIcon, CheckIcon, CircleGaugeIcon, FlaskConical, FlaskConicalIcon, ScalingIcon, SparklesIcon, XIcon, ZapIcon } from "lucide-react";
 import { Model, models as originalModels, ModelStats } from "@/lib/ai/models";
 import { Badge } from "./ui/badge";
 import { ProviderLogo } from "./icons";
@@ -16,6 +16,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
 
 
     const badgeStats = useMemo(() => ['throughput', 'latency', 'context_window_tokens'], [])
+    const benchmarkStats = useMemo(() => ['reason', 'code', 'science', 'language', 'instruction'], [])
 
     const thresholds = useMemo(() => {
 
@@ -23,22 +24,39 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
 
         const thresholds: { [key: string]: number[] } = {};
 
-        badgeStats.forEach(key => {
-            const stats = models
-                .map(model => model.stats)
-                .filter(stats => stats && typeof stats[key as keyof ModelStats] === 'number' && badgeStats.includes(key))
-                .map(stats => stats[key as keyof ModelStats] as number);
+        // Collect both badge stats and benchmark keys
+        const allKeys = [...badgeStats, ...Object.keys(models[0]?.stats?.benchmarks || {})];
+
+        allKeys.forEach(key => {
+            let stats: number[] = [];
+
+            if (badgeStats.includes(key)) {
+                stats = models
+                    .map(model => model.stats)
+                    .filter(stats => stats && typeof stats[key as keyof ModelStats] === 'number' && badgeStats.includes(key))
+                    .map(stats => stats[key as keyof ModelStats] as number);
+            } else {
+                // It's a benchmark key
+                stats = models
+                    .map(model => {
+                        const benchmarks = model.stats?.benchmarks;
+                        return benchmarks?.[key as keyof typeof benchmarks];
+                    })
+                    .filter(stat => typeof stat === 'number') as number[];
+            }
 
 
-            // Define the number of quantiles
-            const numQuantiles = 5; // You can adjust the number of quantiles as needed
-            const step = 1 / numQuantiles;
+            if (stats.length > 0) {
+                // Define the number of quantiles
+                const numQuantiles = 5; // Adjustable
+                const step = 1 / numQuantiles;
 
-            const thresholdValues = Array.from({ length: numQuantiles - 1 }, (_, i) => {
-                return quantile(stats.sort((a, b) => a - b), (i + 1) * step);
-            })
-                .filter(value => value !== undefined);
-            thresholds[key] = thresholdValues
+                const thresholdValues = Array.from({ length: numQuantiles - 1 }, (_, i) => {
+                    return quantile(stats.sort((a, b) => a - b), (i + 1) * step);
+                })
+                    .filter(value => value !== undefined) as number[];
+                thresholds[key] = thresholdValues
+            }
         })
 
         if (Object.keys(thresholds).length === 0) {
@@ -48,8 +66,8 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
         return thresholds;
     }, [badgeStats]);
 
-    const getRelativeDescription = (value: number | null, key: string): string => {
-        if (value === null) {
+    const getRelativeDescription = (value: number | null | undefined, key: string): string => {
+        if (value === null || value === undefined) {
             return "-";
         }
 
@@ -57,47 +75,71 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
             return "Not Available"
         }
 
+        const thresholdsForKey = thresholds[key];
+
         if (key === 'throughput') {
-            if (value < thresholds[key][0]) return "Very slow speed";
-            if (value < thresholds[key][1]) return "Slow speed";
-            if (value < thresholds[key][2]) return "Moderate speed";
-            if (value < thresholds[key][3]) return "Fast speed";
+            if (value < thresholdsForKey[0]) return "Very slow speed";
+            if (value < thresholdsForKey[1]) return "Slow speed";
+            if (value < thresholdsForKey[2]) return "Moderate speed";
+            if (value < thresholdsForKey[3]) return "Fast speed";
             return "Extremely fast speed";
         }
         if (key === 'latency') {
-            if (value < thresholds[key][0]) return "Very low latency";
-            if (value < thresholds[key][1]) return "Low latency";
-            if (value < thresholds[key][2]) return "Moderate latency";
-            if (value < thresholds[key][3]) return "High latency";
+            if (value < thresholdsForKey[0]) return "Very low latency";
+            if (value < thresholdsForKey[1]) return "Low latency";
+            if (value < thresholdsForKey[2]) return "Moderate latency";
+            if (value < thresholdsForKey[3]) return "High latency";
             return "Very high latency";
         }
         if (key === 'context_window_tokens') {
-            if (value < thresholds[key][0]) return "Very small context";
-            if (value < thresholds[key][1]) return "Small context";
-            if (value < thresholds[key][2]) return "Moderate context";
-            if (value < thresholds[key][3]) return "Large context";
+            if (value < thresholdsForKey[0]) return "Very small context";
+            if (value < thresholdsForKey[1]) return "Small context";
+            if (value < thresholdsForKey[2]) return "Moderate context";
+            if (value < thresholdsForKey[3]) return "Large context";
             return "Very large context";
+        } else { // Generic, not used but can be used
+            if (value < thresholdsForKey[0]) return "Very low";
+            if (value < thresholdsForKey[1]) return "Low";
+            if (value < thresholdsForKey[2]) return "Moderate";
+            if (value < thresholdsForKey[3]) return "High";
+            return "Very high";
         }
-        return "Unknown";
+
     };
 
-    const getColorForValue = (value: number): string => {
-        if (value < 50) {
-            return cn("bg-red-600"); // Example color for values between 10 and 19
-        } else if (value < 60) {
-            return cn("bg-orange-600"); // Example color for values between 20 and 29
-        } else if (value < 70) {
-            return cn("bg-amber-600"); // Example color for values between 20 and 29
-        } else if (value < 80) {
-            return cn("bg-yellow-600"); // Example color for values between 20 and 29
-        } else if (value < 90) {
-            return cn("bg-lime-600"); // Example color for values between 20 and 29
-        } else if (value < 100) {
-            return cn("bg-green-600"); // Example color for values between 20 and 29
-        } else {
-            return cn("bg-gray-600"); // Example default color for other values
+    const getRelativeColor = (value: number | null | undefined, key: string): string => {
+        if (value === null || value === undefined) {
+            return "bg-gray-600"; // Default color
         }
+
+        if (!thresholds || !thresholds[key]) {
+            return "bg-gray-600"; // Default color
+        }
+
+        const thresholdsForKey = thresholds[key];
+
+        if (value < thresholdsForKey[0]) return "bg-red-600";
+        if (value < thresholdsForKey[1]) return "bg-orange-600";
+        if (value < thresholdsForKey[2]) return "bg-amber-600";
+        if (value < thresholdsForKey[3]) return "bg-lime-600";
+        return "bg-green-600";
     };
+
+    const getGlobalRanking = (model: Model): number => {
+        const sortedModels = [...new Set(originalModels)]
+            .sort((a, b) => {
+                const aGlobal = a.stats?.benchmarks?.global || 0;
+                const bGlobal = b.stats?.benchmarks?.global || 0;
+                return bGlobal - aGlobal; // Sort descending by global benchmark
+            });
+
+        const modelIndex = sortedModels.findIndex(m => m.apiIdentifier === model.apiIdentifier); // Assuming apiIdentifier is unique
+        return modelIndex + 1; // Add 1 to make it a rank (starting from 1)
+    };
+
+
+    const ranking = useMemo(() => getGlobalRanking(model), [model]);
+
 
     return (
         <HoverCard openDelay={0} closeDelay={0}>
@@ -105,26 +147,32 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                 {children}
             </HoverCardTrigger>
             <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={10}>
-                <span className="inline-flex items-center gap-3 max-w-full">
+                <span className="inline-flex justify-between w-full">
+                    <span className="inline-flex items-center gap-2">
                     <ProviderLogo provider={model.provider} />
                     <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
                     <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.apiIdentifier}</p>
+                    </span>
+                    <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
+                    <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {ranking}</p>
+                    <AwardIcon size={12}/>
+                    </Badge>
                 </span>
                 <span className='text-xs flex flex-row items-center mt-1 justify-between'>
                     <span className="flex gap-3">
-                    <span className={cn('flex flex-row items-center gap-1', !model.isAvailable && 'text-muted-foreground/75')}>
-                        {model.isAvailable ? <CheckIcon size={12} /> : <XIcon size={12} />}
-                        <p>{model.isAvailable ? 'Available' : 'Unavailable'}</p>
-                    </span>
-                    {model.stats.isExperimental && <span className='flex flex-row items-center gap-1'>
-                        <FlaskConicalIcon size={10}/>
-                        <p>Experimental</p>
-                    </span>}
+                        <span className={cn('flex flex-row items-center gap-1', !model.isAvailable && 'text-muted-foreground/75')}>
+                            {model.isAvailable ? <CheckIcon size={12} /> : <XIcon size={12} />}
+                            <p>{model.isAvailable ? 'Available' : 'Unavailable'}</p>
+                        </span>
+                        {model.stats.isExperimental && <span className='flex flex-row items-center gap-1'>
+                            <FlaskConicalIcon size={10} />
+                            <p>Experimental</p>
+                        </span>}
                     </span>
                     <span className="text-xs inline-flex items-baseline">
-                        {model.stats.pricing !== 0 ?
+                        {model.stats.pricing.blended !== 0 ?
                             <>
-                                <p className="text-sm font-semibold">${model.stats.pricing}</p>
+                                <p className="text-sm font-semibold">${model.stats.pricing.blended?.toFixed(2)}</p>
                                 /M tokens
                             </> :
                             <p className="text-sm font-semibold">Free</p>
@@ -150,14 +198,14 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         })}
                 </span>
 
-                <span className="grid grid-cols-4 my-6">
+                <span className="grid grid-cols-5 my-6">
                     {Object.entries(model.stats.benchmarks)
-                        .filter(([key, value]) => value && value[0])
+                        .filter(([key, value]) => !!value && benchmarkStats.includes(key))
                         .map(([key, value]) => (
-                            value && value[0] && <span className="flex flex-col justify-center items-center" key={key}>
+                            value && <span className="flex flex-col justify-center items-center" key={key}>
                                 <span className="inline-flex items-center relative">
-                                    <span className={cn('absolute -left-4 size-3 rounded-full', getColorForValue(value[0]))} />
-                                    <p className="text-2xl">{value[0]}</p>
+                                    <span className={cn('absolute -left-4 size-3 rounded-full', getRelativeColor(value, key))} />
+                                    <p className="text-2xl">{value.toFixed(0)}</p>
                                 </span>
                                 <p className="text-xs">
                                     {key.replace(/([A-Z])/g, ' $1')
@@ -167,7 +215,6 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         ))
                     }
                 </span>
-
                 <span className='flex flex-wrap gap-1.5 text-foreground/90 text-xs mt-2'>
                     {Object.entries(model.capabilities)
                         .filter(([key, value]) => typeof value === 'boolean' && value)
