@@ -79,12 +79,12 @@ export function Chat({
 
   let usageData: JSONValue | undefined = undefined
 
-  // Get from db if is loading
-  // Otherwise, get fresh from UI state
-  // Prevents UI from being undefined while loading, instead falls back on db
-  if (isLoading && messages.at(-1)?.data) {
-    usageData = messages.at(-1)?.data
-  } else if (streamingData) {
+  // This is not perfect but it works
+  if (isLoading && (messages.at(-3)?.data || streamingData?.at(-3))) { // When loading, present the last known usage data (last system message that is not streaming)
+    usageData = messages.at(-3)?.data || streamingData?.at(-3)
+  } else if (messages.at(-1)?.data) {
+    usageData = messages.at(-1)?.data // Else try the last system message
+  } else if (streamingData && streamingData[0]) { // When fresh data exists, use that
     usageData = streamingData[0]
   }
 

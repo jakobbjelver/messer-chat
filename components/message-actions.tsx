@@ -27,7 +27,9 @@ import { isEmpty } from 'lodash';
 import { useRef } from 'react';
 import useHotkeys from '@/hooks/use-hotkeys';
 import { Hotkeys } from '@/lib/config/hotkeys-config';
+import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 
+type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
 
 export function MessageActions({
   chatId,
@@ -48,7 +50,7 @@ export function MessageActions({
   const handleRetry = () => {
     const messageId = getMessageIdFromAnnotations(message); // get the DB message id
 
-    retry && retry({ headers: { 'retryMessageId' : messageId } })
+    retry && retry({ headers: { 'retryMessageId': messageId } })
   }
 
   const hotkeys = {
@@ -64,7 +66,11 @@ export function MessageActions({
 
   const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
   const settingsString = getValueFromMessageData(message.data, 'settings') as string | undefined
+  const searchGrounding = getValueFromMessageData(message?.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
+
   let parsedSettings: ParsedSettings = {};
+
+  console.log("searchGrounding", searchGrounding)
 
   try {
     const settings = settingsString && JSON.parse(settingsString) as UISettings
@@ -194,7 +200,7 @@ export function MessageActions({
         </Button>
       </BetterTooltip>
 
-      {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) ? <Popover>
+      {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) || !isEmpty(searchGrounding) ? <Popover>
         <PopoverTrigger asChild>
           <Button
             className='size-8 text-muted-foreground'
@@ -209,6 +215,10 @@ export function MessageActions({
             {(knowledgeBases && knowledgeBases.length) ? <div className='mb-2'>
               <p className='font-bold text-sm'>Knowledge base{(knowledgeBases.length) !== 1 ? 's' : ''}</p>
               <p className='font-extralight text-sm'>{knowledgeBases.join(', ')}</p>
+            </div> : null}
+            {!isEmpty(searchGrounding) ? <div className='mb-2'>
+              <p className='font-bold text-sm'>Web search</p>
+              <p className='font-extralight text-sm'>Looked for {searchGrounding.webSearchQueries?.map(query => `'${query}'`).join(', ')}</p>
             </div> : null}
             {!isEmpty(parsedSettings) && <div className='space-y-2'>
               {Object.entries(parsedSettings).map(([category, items]) => (

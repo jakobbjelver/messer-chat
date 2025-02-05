@@ -44,7 +44,7 @@ export const MessageDetails = ({
             text: !time ? <p>{date}</p> : null
         },
         {
-            text: model ? <p>{model}</p> : null
+            text: model && !time ? <p>{model}</p> : null
         },
         {
             icon: TimerIcon,

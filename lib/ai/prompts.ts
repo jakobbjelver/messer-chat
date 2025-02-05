@@ -164,7 +164,12 @@ export const chatTitlePrompt = `\n
     - do not use quotes or colons`
 
 export const searchGroundingPrompt = `\n
-  
+
+  **Regarding the Use of Search Grounding***
+
+  When asked to search the web, perform research, or if it is implied that you look up external information - even though it is already included in your training - you shall search the web and use your search grounding capabilities.
+  If unsure, do perform a web search/use search grounding. Use your good judgement to determine if it is implied by the user, but you should always lean towards searching the web when unclear.
+
   **Reference style/Citation format**
 
     When using web search to answer questions, you MUST provide citations using footnotes formatted in GitHub Flavored Markdown (GFM).
