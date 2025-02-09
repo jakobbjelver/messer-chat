@@ -1,4 +1,5 @@
 import {
+  type Attachment,
   type Message,
   convertToCoreMessages,
   createDataStreamResponse,
@@ -179,13 +180,6 @@ export async function POST(request: Request) {
 
     const userMessage = getMostRecentUserMessage(messages);
 
-    const latestFileAttachments = messages.at(-1)?.experimental_attachments?.map(attachment => {
-      return {
-        ...attachment,
-        url: '' // No need to have all data, will make it slow
-      };
-    });
-
     if (!userMessage) {
       return new Response('No user message found', { status: 400 });
     }
@@ -200,6 +194,12 @@ export async function POST(request: Request) {
       const title = await generateTitleFromMessages({ messages: messages });
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
+
+    const latestFileAttachments = messages.at(-1)?.experimental_attachments?.map((attachment) => {
+      return {
+        ...attachment,
+      };
+    });
 
     // Do not save last user message if it is a retry (otherwise 2 user messages in a row)
     !retryMessageId && !isErrorRetry && await saveMessages({
