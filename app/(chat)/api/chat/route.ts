@@ -175,7 +175,7 @@ export async function POST(request: Request) {
       return new Response('Model not found', { status: 404 });
     }
 
-    console.log("MESSAGES: ", messages)
+    console.log("MESSAGES: ", JSON.stringify(messages))
 
     const userMessage = getMostRecentUserMessage(messages);
 

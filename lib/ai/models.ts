@@ -3,7 +3,8 @@ export enum ModelProvider {
   OPEN_AI = 'openai',
   X_AI = 'xai',
   DEEP_SEEK = 'deepseek',
-  GROQ = 'groq'
+  GROQ = 'groq',
+  QWEN = 'qwen'
 }
 
 export interface Model {
@@ -38,7 +39,7 @@ export interface ModelStats {
   isExperimental: boolean | null;
   throughput: number | null; // tokens per second
   latency: number | null; // seconds to first chunk
-  benchmarks: { // LiveBench
+  benchmarks: { // LiveBench https://livebench.ai/#/
     global: number | null;
     reason: number | null; // Reasoning
     code: number | null; // Coding
@@ -165,9 +166,9 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gemini-1.5-pro-latest',
-    label: 'Gemini 1.5 Pro',
-    apiIdentifier: 'gemini-1.5-pro-latest',
+    id: 'gemini-2.0-pro-exp-02-05',
+    label: 'Gemini 2.0 Pro',
+    apiIdentifier: 'gemini-2.0-pro-exp-02-05',
     provider: ModelProvider.GOOGLE,
     shortDescription: 'Large context, strong general performance.',
     isAvailable: true,
@@ -181,17 +182,17 @@ export const models: Array<Model> = [
       },
       throughput: 63,
       latency: 0.76,
-      longDescription: "Gemini 1.5 Pro is designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects. With 1 million context window, it’s great for processing long documents.",
+      longDescription: "Gemini 2.0 Pro is an experimental model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.",
       isOpenSource: false,
-      isExperimental: false,
+      isExperimental: true,
       benchmarks: {
-        global: 54.33,
-        reason: 49.08,
-        code: 48.80,
-        math: 59.07,
-        science: 54.97,
-        language: 43.29,
-        instruction: 70.78
+        global: 65.13,
+        reason: 60.08,
+        code: 63.49,
+        math: 70.97,
+        science: 68.02,
+        language: 44.85,
+        instruction: 83.38
       }
     },
     capabilities: {
@@ -203,11 +204,11 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gemini-2.0-flash-exp',
+    id: 'gemini-2.0-flash',
     label: 'Gemini 2.0 Flash',
-    apiIdentifier: 'gemini-2.0-flash-exp',
+    apiIdentifier: 'gemini-2.0-flash',
     provider: ModelProvider.GOOGLE,
-    shortDescription: 'Experimental, cutting-edge, fast and efficient.',
+    shortDescription: 'Flagship, cutting-edge, fast and efficient.',
     isAvailable: true,
     stats: {
       context_window_tokens: 1048576,
@@ -219,17 +220,17 @@ export const models: Array<Model> = [
       },
       throughput: 168.7,
       latency: 0.46,
-      longDescription: "Gemini 2.0 Flash is an experimental model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
+      longDescription: "Gemini 2.0 Flash is a model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
       isOpenSource: false,
-      isExperimental: true,
+      isExperimental: false,
       benchmarks: {
-        global: 59.26,
-        reason: 59.08,
-        code: 54.36,
-        math: 60.39,
-        science: 61.67,
-        language: 38.22,
-        instruction: 81.86
+        global: 61.47,
+        reason: 55.25,
+        code: 53.92,
+        math: 65.62,
+        science: 67.55,
+        language: 40.69,
+        instruction: 85.79
       }
     },
     capabilities: {
@@ -319,17 +320,17 @@ export const models: Array<Model> = [
   {
     id: 'deepseek-reasoner', // R1
     label: 'Deepseek Reasoner',
-    apiIdentifier: 'deepseek-reasoner',
+    apiIdentifier: 'deepseek-r1',
     provider: ModelProvider.DEEP_SEEK,
     shortDescription: 'Specialized for complex reasoning tasks.',
-    isAvailable: false,
+    isAvailable: true,
     stats: {
       context_window_tokens: 128000,
       size: 70,
       pricing: {
-        input: 0.55,
-        output: 2.19,
-        blended: 1.7725
+        input: 3,
+        output: 8,
+        blended: 6.3
       },
       throughput: 63,
       latency: 25.03,
@@ -348,10 +349,10 @@ export const models: Array<Model> = [
     },
     capabilities: {
       imageInput: false,
-      objectGeneration: true,
-      toolUsage: true,
-      toolStreaming: true,
-      other: [],
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: ['Chain of thought'],
     }
   },
   {
@@ -360,14 +361,14 @@ export const models: Array<Model> = [
     apiIdentifier: 'deepseek-chat',
     provider: ModelProvider.DEEP_SEEK,
     shortDescription: 'Great for conversations and coding.',
-    isAvailable: false,
+    isAvailable: true,
     stats: {
       context_window_tokens: 128000,
       size: 70,
       pricing: {
-        input: 0.14,
-        output: 0.28,
-        blended: 0.245
+        input: 0.49,
+        output: 0.89,
+        blended: 0.31
       },
       throughput: 50,
       latency: 1.08,
@@ -386,9 +387,9 @@ export const models: Array<Model> = [
     },
     capabilities: {
       imageInput: false,
-      objectGeneration: true,
-      toolUsage: true,
-      toolStreaming: true,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
       other: [],
     }
   },
@@ -409,7 +410,7 @@ export const models: Array<Model> = [
       },
       throughput: 275,
       latency: null,
-      longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds, and is best for applications needing fast performance with complex reasoning",
+      longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds.",
       isOpenSource: true,
       isExperimental: false,
       benchmarks: {
@@ -428,6 +429,44 @@ export const models: Array<Model> = [
       toolUsage: false,
       toolStreaming: false,
       other: ['Chain of thought'],
+    }
+  },
+  {
+    id: 'qwen-max',
+    label: 'Qwen Max',
+    apiIdentifier: 'qwen-max',
+    provider: ModelProvider.QWEN,
+    shortDescription: 'Suitable for complex multi-step tasks.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 32768,
+      size: 70.6,
+      pricing: {
+        input: 1.6,
+        output: 6.4,
+        blended: 4.8
+      },
+      throughput: 31.23,
+      latency: 1.66,
+      longDescription: "Qwen-Max, based on Qwen2.5, provides the best inference performance among Qwen models, especially for complex multi-step tasks.",
+      isOpenSource: true,
+      isExperimental: false,
+      benchmarks: {
+        global: 62.29,
+        reason: 51.42,
+        code: 64.41,
+        math: 58.35,
+        science: 67.93,
+        language: 56.28,
+        instruction: 75.35
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: [],
     }
   },
 ] as const;

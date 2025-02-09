@@ -11,9 +11,9 @@ import {
     HoverCardContent,
     HoverCardTrigger,
 } from "@/components/ui/hover-card"
+import { useWindowSize } from "usehooks-ts";
 
 export const ModelHoverCard = ({ children, model, contentRef }: { children: React.ReactNode, model: Model, contentRef: MutableRefObject<null> }) => {
-
 
     const badgeStats = useMemo(() => ['throughput', 'latency', 'context_window_tokens'], [])
     const benchmarkStats = useMemo(() => ['reason', 'code', 'science', 'language', 'instruction'], [])
@@ -141,21 +141,25 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
     const ranking = useMemo(() => getGlobalRanking(model), [model]);
 
 
+    const { width: windowWidth } = useWindowSize();
+
+    const isMobile = windowWidth < 768
+
     return (
-        <HoverCard openDelay={0} closeDelay={0}>
+        <HoverCard openDelay={0} closeDelay={0} defaultOpen={isMobile ? false : undefined}>
             <HoverCardTrigger asChild>
                 {children}
             </HoverCardTrigger>
             <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={10}>
                 <span className="inline-flex justify-between w-full">
                     <span className="inline-flex items-center gap-2">
-                    <ProviderLogo provider={model.provider} />
-                    <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
-                    <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.apiIdentifier}</p>
+                        <ProviderLogo provider={model.provider} />
+                        <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
+                        <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.apiIdentifier}</p>
                     </span>
                     <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
-                    <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {ranking}</p>
-                    <AwardIcon size={12}/>
+                        <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {ranking}</p>
+                        <AwardIcon size={12} />
                     </Badge>
                 </span>
                 <span className='text-xs flex flex-row items-center mt-1 justify-between'>

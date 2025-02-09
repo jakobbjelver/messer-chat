@@ -27,7 +27,7 @@ export const MessageDetails = ({
     const modelData = getValueFromMessageData(message?.data, 'model')
 
     // Used to be just label, now also with ID
-    const model = typeof modelData === 'string' ? modelData as string : (modelData as {label: string, id: string} | undefined)?.label ?? ''
+    const model = typeof modelData === 'string' ? modelData as string : (modelData as { label: string, id: string } | undefined)?.label ?? ''
 
     const initialAttachments = getValueFromMessageData(message?.data, 'fileAttachments') as Array<Attachment> || []
 
@@ -35,7 +35,7 @@ export const MessageDetails = ({
 
     const knowledgeBasesText =
         knowledgeBases && knowledgeBases.length !== 0 &&
-        `${knowledgeBases[0].substring(0, 10)}${knowledgeBases[0].length > 10 ? '...' : ''}
+        `${knowledgeBases[0].substring(0, 20)}${knowledgeBases[0].length > 20 ? '...' : ''}
       ${knowledgeBases.length > 1 ? ` and ${knowledgeBases.length - 1} more` : ''}
     `
 
@@ -51,7 +51,7 @@ export const MessageDetails = ({
             text: <span className='font-mono tracking-tighter ml-[1px] inline-flex items-center gap-1'>
                 <p>{(time || timeToRespond)?.split(' ')[0]}</p>
                 <p>{(time || timeToRespond)?.split(' ')[1]}</p> {/* Just an annoying design fix */}
-                </span>
+            </span>
         },
         {
             icon: SearchIcon,
@@ -68,18 +68,19 @@ export const MessageDetails = ({
     ]
 
     // For tools thinking
-    if(!time && !message?.createdAt) return null
+    if (!time && !message?.createdAt) return null
+
+    const validDetails = messageDetails.filter(detail => detail.text);
 
     return (
         <span className='flex flex-wrap gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 text-muted-foreground text-xs'>
-            {messageDetails.map((detail, index) => (
+            {validDetails.map((detail, index) => (
                 <React.Fragment key={index}>
-                    {detail.text && <span className='flex flex-row items-center gap-0.5'>
+                    <span className='flex flex-row items-center gap-0.5'>
                         {detail.icon && <detail.icon size={11} />}
                         {detail.text}
-                    </span>}
-                    {/** Only show separator if: element text exist, and next element text exist */}
-                    {messageDetails[index + 1] && messageDetails[index + 1].text && detail.text && '•'}
+                    </span>
+                    {index < validDetails.length - 1 && '•'}
                 </React.Fragment>
             ))}
         </span>

@@ -31,8 +31,9 @@ export const KnowledgeBase = ({
 
     const { open, toggleDialog } = useDialog('knowledge-base')
 
-    const deselectAllKnowledgeBaseIds = () => {
+    const deselectAllKnowledgeBaseIds = async () => {
         saveSelectedKnowledgeBaseIds([])
+        setInUseIds([])
         toast.success("All knowledge bases deselected")
     }
 
@@ -43,13 +44,9 @@ export const KnowledgeBase = ({
 
     useHotkeys(hotkeys);
 
-    const saveState = (open: boolean) => {
-        !open && saveSelectedKnowledgeBaseIds(inUseIds)
-    }
-
-    const handleOpenChange = (isOpen: boolean) => {
-        saveState(isOpen); // Call saveState with the new open state
-        toggleDialog();    // Toggle the dialog state
+    const handleOpenChange = async (isOpen: boolean) => {
+        !isOpen && saveSelectedKnowledgeBaseIds(inUseIds) // Only save on close
+        toggleDialog();
     };
 
     return (

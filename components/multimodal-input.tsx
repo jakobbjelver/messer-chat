@@ -289,6 +289,7 @@ export function MultimodalInput({
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    disabled: allowedFileTypes.config.length === 0,
     multiple: true,
     accept: allowedFileTypes.config.reduce((acc: { [key: string]: string[] }, type: string) => {
       acc[type] = []; // You might need to adjust this based on your file extensions
@@ -305,6 +306,8 @@ export function MultimodalInput({
   };
 
   useHotkeys(hotkeys);
+
+  console.log("allowedFileTypes", allowedFileTypes)
 
   return (
     <div className="relative w-full flex flex-col">
@@ -346,6 +349,7 @@ export function MultimodalInput({
         type="file"
         className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
         ref={fileInputRef}
+        disabled={allowedFileTypes.config.length === 0}
         accept={allowedFileTypes.config.join(', ')}
         multiple
         onChange={handleFileChange}
@@ -378,12 +382,12 @@ export function MultimodalInput({
       <Textarea
         {...getRootProps()}
         ref={textareaRef}
-        placeholder={!isDragActive ? "Send a message..." : `Drop ${allowedFileTypes.description} here`}
+        placeholder={!isDragActive || allowedFileTypes.config.length === 0 ? "Send a message..." : `Drop ${allowedFileTypes.description} here`}
         value={input}
         onChange={handleInput}
         className={cx(
           'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
-          `rounded-xl ring-1 ring-zinc-600 ${isDragActive ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
+          `rounded-xl ring-1 ring-zinc-600 ${isDragActive && allowedFileTypes.config.length !== 0 ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
           className,
         )}
         rows={1}
@@ -400,7 +404,7 @@ export function MultimodalInput({
           }
         }}
       />
-      <input {...getInputProps()} accept={allowedFileTypes.config.join(', ')} type='hidden' />
+      <input {...getInputProps()} disabled={allowedFileTypes.config.length === 0} accept={allowedFileTypes.config.join(', ')} type='hidden' />
 
       {isLoading ? (
         <Button

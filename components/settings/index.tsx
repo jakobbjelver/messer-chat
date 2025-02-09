@@ -30,6 +30,9 @@ import { toast } from "sonner";
 import useHotkeys from "@/hooks/use-hotkeys";
 import { Hotkeys } from "@/lib/config/hotkeys-config";
 import { LoaderIcon } from "../icons";
+import { isEmpty } from "lodash";
+import { useMemo } from "react";
+import { parseSettings } from "@/lib/utils";
 
 export const Settings = () => {
 
@@ -134,8 +137,8 @@ export const Settings = () => {
     const renderLoading = () => (
         <div className="w-full h-full relative">
             <div className="absolute flex left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/3">
-            <span className="animate-spin">
-                <LoaderIcon size={18}  />
+                <span className="animate-spin">
+                    <LoaderIcon size={18} />
                 </span>
             </div>
         </div>
@@ -192,9 +195,26 @@ export const Settings = () => {
         },
     ]
 
+    const parsedSettings = useMemo(() => parseSettings(settings || undefined), [settings]);
+
+    const renderTooltipContent = () => (
+        !isEmpty(parsedSettings) ? <div className='space-y-2'>
+            {Object.entries(parsedSettings).map(([category, items]) => (
+                !isEmpty(items) && <div key={category}>
+                    <h2 className='font-bold text-xs'>{category}</h2>
+                    {Object.entries(items).map(([key, value]) => (
+                        <p key={key} className='text-xs'>
+                            <span className='font-normal'>{key}:</span><span className='font-extralight'> {typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value}</span>
+                        </p>
+                    ))}
+                </div>
+            ))}
+        </div> : 'Settings'
+    )
+
     return (
         <Dialog onOpenChange={toggleDialog} open={open}>
-            <BetterTooltip content="Settings">
+            <BetterTooltip content={renderTooltipContent()}>
                 <DialogTrigger asChild>
                     <Button
                         variant="outline"
