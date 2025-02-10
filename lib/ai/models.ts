@@ -180,8 +180,8 @@ export const models: Array<Model> = [
         output: 0, // 5.00,
         blended: 0, // 4.0625
       },
-      throughput: 63,
-      latency: 0.76,
+      throughput: 92,
+      latency: 0.89,
       longDescription: "Gemini 2.0 Pro is an experimental model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.",
       isOpenSource: false,
       isExperimental: true,
@@ -218,8 +218,8 @@ export const models: Array<Model> = [
         output: 0, // 0.30,
         blended: 0, // 0.23125
       },
-      throughput: 168.7,
-      latency: 0.46,
+      throughput: 176.2,
+      latency: 0.63,
       longDescription: "Gemini 2.0 Flash is a model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
       isOpenSource: false,
       isExperimental: false,

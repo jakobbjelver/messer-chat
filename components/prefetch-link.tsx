@@ -39,7 +39,7 @@ const PrefetchLink: React.FC<PrefetchLinkProps> = ({ href, children, className }
             <HoverCardContent className="max-w-80 w-fit" side="right" sideOffset={12}>
                 <div className="flex space-x-4">
                     <Avatar> 
-                        <AvatarImage src={metadata?.favicon} className="object-cover"/>
+                        <AvatarImage src={metadata?.favicon} />
                         <AvatarFallback>{metadata?.siteName && metadata?.siteName[0] ? metadata?.siteName[0].toUpperCase() : '?'}</AvatarFallback>
                     </Avatar>
                     <span className="space-y-1">

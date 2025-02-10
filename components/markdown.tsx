@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -19,6 +19,7 @@ import { visit } from "unist-util-visit";
 import { toString } from 'mdast-util-to-string';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { directiveToMarkdown } from 'mdast-util-directive';
+
 
 // Memoize the components object
 const components: Partial<Components & {
@@ -66,14 +67,16 @@ components.sup = memo(({ children, ...props }) => (
 components.sup.displayName = "Superscript";
 
 components.p = memo(({ children, ...props }) => (
-  <div className="mb-1.5" {...props}>{children}</div>
+  <div className="mb-1.5" {...props}>
+    {children}
+  </div>
 ));
 components.p.displayName = "Paragraph";
 
 components.a = memo(({ node, children, ...props }) => {
   if ('data-footnote-ref' in props) {
     return (
-      <span className='size-5 inline-grid items-center justify-center rounded-full bg-muted'>
+      <span className='size-5 inline-grid items-center justify-center rounded-full bg-muted mx-0.5'>
         <a {...props} className='text-sm no-underline'>{children}</a>
       </span>
     );
@@ -96,7 +99,7 @@ components.section = memo(({ node, children, ...props }) => {
             <span className='grow' />
           </AccordionTrigger>
           <AccordionContent>
-            <section {...props} className='bg-muted/20 footnotes py-1 px-3 rounded-md'>
+            <section {...props} className='bg-muted/20 footnotes py-1 px-3 rounded-md text-sm/7'>
               {children}
             </section>
           </AccordionContent>
@@ -188,6 +191,7 @@ function findPenultimateNode(node: any) {
   return lastTextNodeParent;
 }
 
+const FOOTNOTE_REGEX = /\[\^\d+\]/g;
 
 // Memoize the remarkDirectiveComponent plugin
 const remarkDirectiveComponent = () => {
@@ -195,7 +199,34 @@ const remarkDirectiveComponent = () => {
     visit(tree, (node: any, index: number | undefined, parent: any | undefined) => {
       try {
 
-        // Targets the dot directive (:::dot :::)
+        /**
+         This code removes any in-text footnotes that miss a reference definition
+        */
+        if (node.type === 'text' && node.value) {
+          const footnoteMatches = node.value.matchAll(FOOTNOTE_REGEX); // Use matchAll to get all matches
+        
+          if (footnoteMatches) {
+            for (const match of footnoteMatches) {  // Iterate through all matches
+              const footnoteReference = match[0]; // e.g., "[^1]"
+              const footnoteId = footnoteReference.slice(2, -1); // Extract the number, e.g., "1"
+        
+              // Check if a corresponding footnote definition exists
+              const footnoteDefinitionExists = tree.children.some((child: any) => {
+                return (
+                  child.type === 'footnoteDefinition' && child.identifier === footnoteId
+                );
+              });
+        
+              if (!footnoteDefinitionExists) {
+
+                // Remove the reference (remove only the current one!)
+                node.value = node.value.replace(footnoteReference, "");
+              }
+            }
+          }
+        }
+
+        // Targets the dot directive (:::dot :::) and replaces it with a Dot component (loading/streaming dot)
         if (node.name === 'dot' && parent && index !== undefined) {
           // Create a new node for the dot component
           const dotNode = {
@@ -209,8 +240,7 @@ const remarkDirectiveComponent = () => {
           if (!parent.children || parent.children.length === 0) return;
 
           // Find the absolute penultimate child
-          const targetNode = findPenultimateNode(parent); 
-          console.log("targetNode: ", targetNode)
+          const targetNode = findPenultimateNode(parent);
           if (targetNode) {
             targetNode.children = [...(targetNode.children || []), dotNode];
           }
@@ -226,13 +256,12 @@ const remarkDirectiveComponent = () => {
           const processedRawContent = rawContent.replace(":::edited\n", "").replace("\n:::", "");
           const cleanedContent = toString(node)
 
-          // Directly set the hProps for the component, avoiding node.data
           node.tagName = "edited"
           node.data = {
             hName: 'edited',
             hProperties: {
-              rawcontent: processedRawContent,
-              cleanedcontent: cleanedContent,
+              rawcontent: processedRawContent, // For copy raw MD
+              cleanedcontent: cleanedContent, // For copy clean text
             },
           };
         }
@@ -245,7 +274,7 @@ const remarkDirectiveComponent = () => {
           node.data = {
             hName: 'think',
             hProperties: {
-              loading: parent.children.length <= 1 ? true.toString() : undefined,
+              loading: parent.children.length <= 1 ? true.toString() : undefined, // Reasoning is always at top
             },
           };
         }
