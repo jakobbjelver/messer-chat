@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/app/(auth)/auth';
 import { Chat as PreviewChat } from '@/components/chat';
 import { getChatById, getMessagesByChatId } from '@/lib/db/queries';
-import { getModelId, getSelectedKnowledgeBaseIds } from '../../actions';
+import { getChatTools, getModelId, getSelectedKnowledgeBaseIds } from '../../actions';
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -13,11 +13,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     redirect('/');
   }
 
-  const [session, chat, selectedModelId, selectedKnowledgeBaseIds, messagesFromDb] = await Promise.all([
+  const [session, chat, selectedModelId, selectedKnowledgeBaseIds, chatTools, messagesFromDb] = await Promise.all([
     auth(),
     getChatById({ id }),
     getModelId(),
     getSelectedKnowledgeBaseIds(),
+    getChatTools(),
     getMessagesByChatId({ id })
   ]);
 
@@ -36,6 +37,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <PreviewChat
       id={chat.id}
+      chatTools={chatTools}
       dataMessages={messagesFromDb}
       selectedModelId={selectedModelId}
       selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}

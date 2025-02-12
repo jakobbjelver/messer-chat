@@ -45,12 +45,17 @@ export function ChatHeader(
   const { theme, setTheme } = useTheme()
 
   const switchTheme = () => {
-    const [baseTheme, colorTheme] = theme?.split('-')!
-    const validThemes = themes.filter(t => t.startsWith(baseTheme) && !t.endsWith(colorTheme)) // Not current, and same base
-    const index = Math.floor(Math.random() * validThemes.length) // Random index, max is themes length
-    const newTheme = validThemes[index]
-    setTheme(newTheme) // Remain base theme, only switch color theme
-  }
+    const [baseTheme] = theme?.split('-') ?? ['light'];
+
+    const validThemes = themes.filter(t => t.startsWith(baseTheme));
+ 
+    const currentIndex = validThemes.indexOf(theme!);
+   
+    let newIndex = (currentIndex + 1) % validThemes.length;
+    const newTheme = validThemes[newIndex];
+    
+    setTheme(newTheme);
+  };
 
   const hotkeys = {
     [Hotkeys.NEW_CHAT]: () => { router.push('/'); router.refresh(); },

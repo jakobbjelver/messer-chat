@@ -17,17 +17,20 @@ import { unstable_serialize } from 'swr/infinite';
 import useStopwatch from '@/hooks/use-stopwatch';
 import { ArrowDownIcon, ArrowUp01Icon, ArrowUpIcon } from 'lucide-react';
 import { Button } from './ui/button';
+import { ChatTools } from '@/types';
 
 export function Chat({
   id,
   dataMessages,
   selectedModelId,
-  selectedKnowledgeBaseIds
+  selectedKnowledgeBaseIds,
+  chatTools
 }: {
   id: string;
   dataMessages: Array<Message>;
   selectedModelId: string;
-  selectedKnowledgeBaseIds: string[] | []
+  selectedKnowledgeBaseIds: string[] | [];
+  chatTools: ChatTools[]
 }) {
 
 
@@ -49,7 +52,7 @@ export function Chat({
     error,
     data: streamingData,
   } = useChat({
-    body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds },
+    body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds, chatTools},
     initialMessages,
     experimental_throttle: 100,
     maxSteps: 3,
@@ -165,12 +168,13 @@ export function Chat({
           setMessages={setMessages}
           append={append}
           selectedModelId={selectedModelId}
+          selectedChatTools={chatTools}
         />
       </form>
 
       <Button
         className={cn(
-          'absolute bottom-32 left-1/2 -translate-x-1/2 rounded-full shadow-sm z-10 pointer-events-none opacity-0 transition-opacity duration-200',
+          'absolute bottom-36 left-1/2 -translate-x-1/2 rounded-full shadow-sm z-10 pointer-events-none opacity-0 transition-opacity duration-200',
           isScrolledUp && 'opacity-100 pointer-events-auto'
         )}
         size={'icon'}

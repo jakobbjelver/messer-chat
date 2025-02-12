@@ -2,7 +2,7 @@
 
 import { CoreMessage, type CoreUserMessage, cosineSimilarity, embed, generateText, Message } from 'ai';
 import { cookies } from 'next/headers';
-import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME } from '@/lib/ai/models';
+import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME, DEFAULT_MODEL_NAME_LIGHT } from '@/lib/ai/models';
 
 import { customModel } from '@/lib/ai';
 import { z } from 'zod';
@@ -10,7 +10,7 @@ import { auth } from '../(auth)/auth';
 import { deleteKnowledgeBase, getSettingsByUserId, saveKnowledgeBase, upsertSettings, updateUserName, getStatsByUserId, getChunksByFilePaths } from '@/lib/db/queries';
 import urlMetadata from 'url-metadata';
 import { chatTitlePrompt, referenceStyleSystemPrompt } from '@/lib/ai/prompts';
-import { CustomReferenceStyleFile, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
+import { ChatTools, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
 import { DBSettings } from '@/lib/db/schema';
 import { convertToDBSettings, convertToUISettings } from '@/lib/utils';
 import { google } from '@ai-sdk/google';
@@ -45,6 +45,26 @@ export async function getModelId() {
     console.log("getting model cookie: ", selectedModelId)
 
   return selectedModelId
+}
+
+export async function saveChatTools(chatTools: ChatTools[]) {
+  const cookieStore = await cookies();
+  cookieStore.set('chat-tools', JSON.stringify(chatTools));
+}
+
+export async function getChatTools() {
+  const cookieStore = await cookies();
+  const chatToolsFromCookie = cookieStore.get('chat-tools')?.value;
+
+  let chatTools: ChatTools[] = []; // Initialize directly as an empty array
+
+  try {
+    chatTools = chatToolsFromCookie ? JSON.parse(chatToolsFromCookie) as ChatTools[] : []
+  } catch (error) {
+    console.error("Failed to parse knowledge base ids from cookie: ", error)
+  }
+
+  return chatTools
 }
 
 export async function saveSelectedKnowledgeBaseIds(knowledgeBases: string[]) {
@@ -152,7 +172,7 @@ export async function generateTitleFromMessages({
   messages: Message[];
 }) {
   const { text: title } = await generateText({
-    model: customModel(DEFAULT_MODEL_NAME, ModelProvider.GOOGLE),
+    model: customModel(DEFAULT_MODEL_NAME_LIGHT, ModelProvider.GOOGLE),
     system: chatTitlePrompt,
     prompt: JSON.stringify(messages),
   });
@@ -169,7 +189,7 @@ export async function getReferenceStyleContentFromUserMessage(
     // Use hypothetical document embeddings:
     const { text: hypotheticalAnswer } = await generateText({
       // fast model for generating hypothetical answer:
-      model: google(DEFAULT_MODEL_NAME, { structuredOutputs: true }),
+      model: google(DEFAULT_MODEL_NAME_LIGHT, { structuredOutputs: true }),
       system: referenceStyleSystemPrompt,
       prompt: lastUserMessageContent,
     });

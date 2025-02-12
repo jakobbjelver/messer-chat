@@ -66,11 +66,11 @@ export function MessageActions({
 
   const knowledgeBases = getValueFromMessageData(message.data, 'knowledgeBases') as string[] | undefined
   const settingsString = getValueFromMessageData(message.data, 'settings') as string | undefined
-  const searchGrounding = getValueFromMessageData(message?.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
+  const webSearch = getValueFromMessageData(message?.data, 'webSearch') as GoogleGenerativeAIGroundingMetadata | Object | undefined
 
   let parsedSettings: ParsedSettings = {};
 
-  console.log("searchGrounding", searchGrounding)
+  console.log("Web search", webSearch)
 
   try {
     const settings = settingsString && JSON.parse(settingsString) as UISettings
@@ -200,7 +200,7 @@ export function MessageActions({
         </Button>
       </BetterTooltip>
 
-      {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) || !isEmpty(searchGrounding) ? <Popover>
+      {(knowledgeBases && knowledgeBases.length) || !isEmpty(parsedSettings) || (webSearch && "webSearchQueries" in webSearch) ? <Popover>
         <PopoverTrigger asChild>
           <Button
             className='size-8 text-muted-foreground'
@@ -216,9 +216,11 @@ export function MessageActions({
               <p className='font-bold text-sm'>Knowledge base{(knowledgeBases.length) !== 1 ? 's' : ''}</p>
               <p className='font-extralight text-sm'>{knowledgeBases.join(', ')}</p>
             </div> : null}
-            {!isEmpty(searchGrounding) ? <div className='mb-2'>
+            
+            {/* Currently only able to show details about Gemini search grounding */}
+            {webSearch && "webSearchQueries" in webSearch ? <div className='mb-2'>
               <p className='font-bold text-sm'>Web search</p>
-              <p className='font-extralight text-sm'>Looked for {searchGrounding.webSearchQueries?.map(query => `'${query}'`).join(', ')}</p>
+              <p className='font-extralight text-sm'>Looked for {webSearch.webSearchQueries?.map(query => `'${query}'`).join(', ')}</p>
             </div> : null}
             {!isEmpty(parsedSettings) && <div className='space-y-2'>
               {Object.entries(parsedSettings).map(([category, items]) => (

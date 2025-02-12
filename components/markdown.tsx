@@ -84,7 +84,7 @@ components.a = memo(({ node, children, ...props }) => {
   if ('data-footnote-backref' in props) {
     return <a {...props} className='text-sm underline-offset-2 mx-1'>{children}</a>;
   }
-  return <PrefetchLink href={props.href || ''} {...props} className='underline-offset-2'>{children}</PrefetchLink>;
+  return <PrefetchLink href={props.href || ''} target='_blank' {...props} className='underline-offset-2'>{children}</PrefetchLink>;
 });
 components.a.displayName = "Anchor";
 

@@ -22,7 +22,7 @@ export const MessageDetails = ({
     const relativeFormat = formatRelative(message?.createdAt || new Date(), new Date())
     const date = message?.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
     const knowledgeBases = getValueFromMessageData(message?.data, 'knowledgeBases') as string[] | undefined
-    const searchGrounding = getValueFromMessageData(message?.data, 'searchGrounding') as GoogleGenerativeAIGroundingMetadata | undefined
+    const webSearch = getValueFromMessageData(message?.data, 'webSearch') as GoogleGenerativeAIGroundingMetadata | Object | undefined
     const timeToRespond = getValueFromMessageData(message?.data, 'timeToRespond') as string | undefined
     const modelData = getValueFromMessageData(message?.data, 'model')
 
@@ -55,7 +55,7 @@ export const MessageDetails = ({
         },
         {
             icon: SearchIcon,
-            text: !_.isEmpty(searchGrounding) ? <p>Searched</p> : null
+            text: webSearch ? <p>Searched</p> : null
         },
         {
             icon: LibraryBigIcon,

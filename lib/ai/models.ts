@@ -37,6 +37,7 @@ export interface ModelStats {
   longDescription: string | null;
   isOpenSource: boolean | null;
   isExperimental: boolean | null;
+  isOpenRouter: boolean | null;
   throughput: number | null; // tokens per second
   latency: number | null; // seconds to first chunk
   benchmarks: { // LiveBench https://livebench.ai/#/
@@ -69,6 +70,7 @@ export const models: Array<Model> = [
       longDescription: "GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.",
       isOpenSource: false,
       isExperimental: false,
+      isOpenRouter: true,
       throughput: 167,
       latency: 0.38,
       benchmarks: {
@@ -86,7 +88,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: [],
+      other: ["Web search"],
     }
   },
   {
@@ -107,6 +109,7 @@ export const models: Array<Model> = [
       longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
       isOpenSource: false,
       isExperimental: false,
+      isOpenRouter: true,
       throughput: 118,
       latency: 0.37,
       benchmarks: {
@@ -124,7 +127,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: [],
+      other: ["Web search"],
     }
   },
   {
@@ -147,6 +150,7 @@ export const models: Array<Model> = [
       longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
       isOpenSource: false,
       isExperimental: false,
+      isOpenRouter: true,
       benchmarks: {
         global: 57.76,
         reason: 72.33,
@@ -162,7 +166,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [],
+      other: ["Web search"],
     }
   },
   {
@@ -185,6 +189,7 @@ export const models: Array<Model> = [
       longDescription: "Gemini 2.0 Pro is an experimental model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.",
       isOpenSource: false,
       isExperimental: true,
+      isOpenRouter: false,
       benchmarks: {
         global: 65.13,
         reason: 60.08,
@@ -200,7 +205,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: ["Search grounding", "PDF upload"],
+      other: ["Web search", "PDF upload"],
     }
   },
   {
@@ -223,6 +228,7 @@ export const models: Array<Model> = [
       longDescription: "Gemini 2.0 Flash is a model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.",
       isOpenSource: false,
       isExperimental: false,
+      isOpenRouter: false,
       benchmarks: {
         global: 61.47,
         reason: 55.25,
@@ -238,7 +244,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: ["Search grounding", "PDF upload"],
+      other: ["Web search", "PDF upload"],
     }
   },
   {
@@ -261,6 +267,7 @@ export const models: Array<Model> = [
       longDescription: "Grok-2 is designed with a focus on reasoning and access to up-to-date information, making it ideal for applications that require deep understanding and current data.",
       isOpenSource: false,
       isExperimental: false,
+      isOpenRouter: false,
       benchmarks: {
         global: 54.30,
         reason: 54.83,
@@ -299,6 +306,7 @@ export const models: Array<Model> = [
       longDescription: "Grok beta is an early version of the Grok model, providing a balance of capabilities suitable for a wide array of tasks and user feedback.",
       isOpenSource: false,
       isExperimental: true,
+      isOpenRouter: false,
       benchmarks: {
         global: 49.18,
         reason: 37.00,
@@ -337,6 +345,7 @@ export const models: Array<Model> = [
       longDescription: "Deepseek Reasoner is tailored for complex reasoning and problem-solving, it is well-suited for tasks requiring deep analysis and logical inference.",
       isOpenSource: true,
       isExperimental: false,
+      isOpenRouter: true,
       benchmarks: {
         global: 71.57,
         reason: 83.17,
@@ -352,7 +361,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Chain of thought'],
+      other: ['Chain of thought', 'Web search'],
     }
   },
   {
@@ -375,6 +384,7 @@ export const models: Array<Model> = [
       longDescription: "Deepseek Chat is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
       isOpenSource: true,
       isExperimental: false,
+      isOpenRouter: true,
       benchmarks: {
         global: 60.45,
         reason: 56.75,
@@ -390,7 +400,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [],
+      other: ["Web search"],
     }
   },
   {
@@ -413,6 +423,7 @@ export const models: Array<Model> = [
       longDescription: "This distilled model based on Deepseek Reasoner and Meta Llama is designed to run on Groq's LPU, known for fast inference speeds.",
       isOpenSource: true,
       isExperimental: false,
+      isOpenRouter: true,
       benchmarks: {
         global: 49.66,
         reason: 67.58,
@@ -451,6 +462,7 @@ export const models: Array<Model> = [
       longDescription: "Qwen-Max, based on Qwen2.5, provides the best inference performance among Qwen models, especially for complex multi-step tasks.",
       isOpenSource: true,
       isExperimental: false,
+      isOpenRouter: true,
       benchmarks: {
         global: 62.29,
         reason: 51.42,
@@ -466,11 +478,12 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [],
+      other: ["Web search"],
     }
   },
 ] as const;
 
-export const DEFAULT_MODEL_NAME: string = 'gemini-2.0-flash-exp';
+export const DEFAULT_MODEL_NAME: string = 'gemini-2.0-flash';
+export const DEFAULT_MODEL_NAME_LIGHT: string = 'gemini-2.0-flash-lite-preview-02-05'
 export const DEFAULT_MODEL_PROVIDER: ModelProvider = ModelProvider.GOOGLE;
 export const DEFAULT_EMBEDDING_NAME: string = 'text-embedding-004';

@@ -619,3 +619,19 @@ export function getTopPChunks(chunks: SimilarityChunk[], top_p: number, min_p: n
 
   return selectedChunks;
 }
+
+export async function getGenerationCost(generationId: string) {
+
+  const generation = await fetch(
+    'https://openrouter.ai/api/v1/generation?id=$GENERATION_ID',
+    {
+      headers: {
+        Authorization: 'Bearer <OPENROUTER_API_KEY>',
+        'HTTP-Referer': '<YOUR_SITE_URL>', // Optional. Site URL for rankings on openrouter.ai.
+        'X-Title': '<YOUR_SITE_NAME>', // Optional. Site title for rankings on openrouter.ai.
+        'Content-Type': 'application/json',
+      },
+    },
+  );
+  const stats = await generation.json();
+}

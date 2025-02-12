@@ -18,22 +18,27 @@ import {
   type SetStateAction,
   type ChangeEvent,
   useMemo,
+  useOptimistic,
+  startTransition,
 } from 'react';
 import { toast } from 'sonner';
 import { useLocalStorage, useWindowSize } from 'usehooks-ts';
 
-import { sanitizeUIMessages } from '@/lib/utils';
+import { cn, sanitizeUIMessages } from '@/lib/utils';
 
 import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { ArrowUp, Paperclip } from 'lucide-react';
+import { ArrowUp, GlobeIcon, Paperclip } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { models } from '@/lib/ai/models';
 import { BetterTooltip } from './ui/tooltip';
 import { Hotkeys } from '@/lib/config/hotkeys-config';
 import useHotkeys from '@/hooks/use-hotkeys';
+import { Toggle } from './ui/toggle';
+import { ChatTools } from '@/types';
+import { saveChatTools } from '@/app/(chat)/actions';
 
 const suggestedActions = [
   {
@@ -61,7 +66,8 @@ export function MultimodalInput({
   append,
   handleSubmit,
   className,
-  selectedModelId
+  selectedModelId,
+  selectedChatTools,
 }: {
   chatId: string;
   input: string;
@@ -84,10 +90,25 @@ export function MultimodalInput({
   ) => void;
   className?: string;
   selectedModelId: string;
+  selectedChatTools: ChatTools[]
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
 
+  const [optimisticChatTools, setOptimisticChatTools] = useOptimistic(selectedChatTools);
+
+  const handleChatToolChange = useCallback((isActive: boolean, tool: ChatTools) => {
+    startTransition(() => {
+      setOptimisticChatTools((prev) => {
+        const updatedTools = isActive
+          ? [...prev, tool]
+          : prev.filter((t) => t !== tool);
+  
+        saveChatTools(updatedTools);
+        return updatedTools;
+      });
+    });
+  }, [startTransition, setOptimisticChatTools, saveChatTools]); // Dependencies
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -130,6 +151,11 @@ export function MultimodalInput({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
+
+  const canUseSearch = useMemo(() => {
+    const selectedModel = models.find(model => model.id === selectedModelId)
+    return selectedModel?.capabilities.other.includes(ChatTools.WEB_SEARCH)
+  }, [selectedModelId])
 
   const allowedFileTypes = useMemo(() => {
 
@@ -299,7 +325,7 @@ export function MultimodalInput({
 
   const hotkeys = {
     [Hotkeys.ATTACH_FILES]: () => {
-      if(allowedFileTypes.config.length === 0) return
+      if (allowedFileTypes.config.length === 0) return
       fileInputRef.current?.click()
       toast.info(`Attach ${allowedFileTypes.description} to the chat`)
     },
@@ -386,7 +412,7 @@ export function MultimodalInput({
         value={input}
         onChange={handleInput}
         className={cx(
-          'px-4 pt-4 pb-10 min-h-[90px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
+          'px-4 pt-4 pb-12 min-h-[110px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
           `rounded-xl ring-1 ring-zinc-600 ${isDragActive && allowedFileTypes.config.length !== 0 ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
           className,
         )}
@@ -446,6 +472,19 @@ export function MultimodalInput({
             <PaperclipIcon size={10} />
           </Button>
         </BetterTooltip>}
+      {canUseSearch &&
+        <Toggle
+          variant="outline"
+          className={cn('absolute py-1.5 px-2.5 gap-1.5 left-2 m-0.5 bottom-2 h-fit rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200', optimisticChatTools.includes(ChatTools.WEB_SEARCH) && 'ring-1 ring-primary hover:ring-primary !text-primary hover:text-primary brightness-110 !bg-primary/10 hover:brightness-125')}
+          pressed={optimisticChatTools.includes(ChatTools.WEB_SEARCH)}
+          onPressedChange={(pressed) => {
+            handleChatToolChange(pressed, ChatTools.WEB_SEARCH)
+          }}>
+          <GlobeIcon size={18} />
+          Search
+        </Toggle>
+      }
+
     </div>
   );
 }

@@ -6,19 +6,33 @@ import { deepseek } from '@ai-sdk/deepseek';
 import { groq } from '@ai-sdk/groq';
 import { ragMiddleware } from './rag-middleware';
 import { ModelProvider } from './models';
-import { openrouter } from "@openrouter/ai-sdk-provider";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { webSearchPrompt } from './prompts';
 
-export const customModel = (apiIdentifier: string, modelProvider: ModelProvider) => {
+export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, useSearch?: boolean) => {
   let model;
+
+  const searchPlugin = useSearch ?
+    {
+      "id": "web",
+      "max_results": 5, // Defaults to 5
+      "search_prompt": webSearchPrompt
+    } : undefined
+
+  const openrouter = createOpenRouter({
+    extraBody: {
+      "plugins": [searchPlugin].filter(p => p !== undefined),
+    }
+  })
 
   switch (modelProvider) {
     case ModelProvider.OPEN_AI:
-      model = openai(apiIdentifier);
+      model = openrouter('openai/' + apiIdentifier);
       break;
     case ModelProvider.GOOGLE:
       model = google(apiIdentifier, {
         safetySettings: [],
-        useSearchGrounding: true,
+        useSearchGrounding: !!useSearch,
       });
       break;
     case ModelProvider.X_AI:
@@ -36,7 +50,7 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider)
     default:
       model = google(apiIdentifier, {
         safetySettings: [],
-        useSearchGrounding: true,
+        useSearchGrounding: !!useSearch,
       });
   }
 

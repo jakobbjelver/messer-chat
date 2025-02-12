@@ -3,9 +3,8 @@
 import type { Attachment, ChatRequestOptions, Message } from 'ai';
 import cx from 'classnames';
 import { motion } from 'framer-motion';
-
+import { AnimatePresence } from 'framer-motion';
 import type { Vote } from '@/lib/db/schema';
-
 import { LoaderIcon, SparklesIcon } from './icons';
 import { Markdown } from './markdown';
 import { MessageActions } from './message-actions';
@@ -15,9 +14,8 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, ChevronDownIcon, ChevronUp, ChevronUpIcon, RotateCcw } from 'lucide-react';
 import _ from 'lodash';
-
 import {
   Accordion,
   AccordionContent,
@@ -26,9 +24,9 @@ import {
 } from "@/components/ui/accordion"
 import { CallStackFormatter } from './callstack-formater';
 import { formatRelative } from 'date-fns';
-import { getValueFromMessageData } from '@/lib/utils';
+import { cn, getValueFromMessageData } from '@/lib/utils';
 import { Encyclopedia } from './tools/encyclopedia';
-import React from 'react';
+import React, { useState } from 'react';
 import { MessageDetails } from './message-details';
 
 export const DOT = '\n :::dot \n ‣ \n :::'
@@ -96,13 +94,13 @@ export const PreviewMessage = ({
             <SparklesIcon size={14} />
           </div>
         )}
-        <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap overflow-hidden">
+        <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap">
           {message.content && (
             <div className="flex flex-col gap-4">
               {message.role === 'assistant' && <Markdown>{getProcessedContent(message.content)}</Markdown>}
               {message.role === 'user' && (
                 <div className="relative prose prose-default text-primary-foreground">
-                  {message.content}
+                  <UserMessage content={message.content} />
                 </div>
               )}
             </div>
@@ -290,4 +288,41 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
   );
 };
 
+const UserMessage = ({ content }: { content: string }) => {
+  const [expanded, setExpanded] = useState(false);
+  const charLimit = 500;
+  const isLong = content.length > charLimit;
+  const truncatedContent = isLong ? content.substring(0, charLimit) + "..." : content;
+
+  const toggleExpanded = () => {
+    setExpanded(!expanded);
+  };
+
+
+  return (
+    <div
+      className={cn('transition-transform duration-500', isLong && 'p-1')}
+    >
+      {expanded ? content : truncatedContent}
+      {isLong && (
+        <p
+          className='font-semibold inline-flex cursor-pointer hover:underline underline-offset-2 my-0 ml-1'
+          onClick={toggleExpanded}
+        >
+          {expanded ? "See less" : "See more"}
+        </p>
+      )}
+      {isLong && (
+        <Button
+          variant={'secondary'}
+          size={'icon'}
+          className='absolute -top-4 -right-6 size-8 z-50'
+          onClick={toggleExpanded}
+        >
+          {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+        </Button>
+      )}
+    </div>
+  );
+};
 

@@ -85,3 +85,7 @@ export interface ParsedSettings {
       [key: string]: string | number | boolean | undefined;
   };
 }
+
+export enum ChatTools {
+  WEB_SEARCH = "Web search"
+}

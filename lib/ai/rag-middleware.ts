@@ -9,7 +9,7 @@ import {
 import { z } from "zod";
 import { getChunksByKnowledgeBases, getKnowledgeBasesByUserId, getSettingsByUserId } from "../db/queries";
 import { google } from "@ai-sdk/google";
-import { DEFAULT_EMBEDDING_NAME, DEFAULT_MODEL_NAME } from "./models";
+import { DEFAULT_EMBEDDING_NAME, DEFAULT_MODEL_NAME, DEFAULT_MODEL_NAME_LIGHT } from "./models";
 import { classificationPrompt, ragPrompt } from "./prompts";
 import { getTopPChunks, mapSensitivity, SimilarityChunk } from "../utils";
 import { getSettings } from "@/app/(chat)/actions";
@@ -58,7 +58,7 @@ export const ragMiddleware: LanguageModelV1Middleware = {
     // Classify the user prompt as whether it requires more context or not
     const { object: classification } = await generateObject({
       // fast model for classification:
-      model: google(DEFAULT_MODEL_NAME, { structuredOutputs: true }),
+      model: google(DEFAULT_MODEL_NAME_LIGHT, { structuredOutputs: true }),
       output: "enum",
       enum: ["implied", "reference", "other"],
       system: classificationPrompt,
@@ -76,7 +76,7 @@ export const ragMiddleware: LanguageModelV1Middleware = {
     // Use hypothetical document embeddings:
     const { text: hypotheticalAnswer } = await generateText({
       // fast model for generating hypothetical answer:
-      model: google(DEFAULT_MODEL_NAME, { structuredOutputs: true }),
+      model: google(DEFAULT_MODEL_NAME_LIGHT, { structuredOutputs: true }),
       system: "Answer the user's question or follow the instruction:",
       prompt: lastUserMessageContent,
     });

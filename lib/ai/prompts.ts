@@ -90,7 +90,7 @@ function getReferencePrompt(referenceStyle: SettingsAcademia['referenceStyle'] |
   return `\n\n
     **Reference style/Citation format**
     You shall try your best to reference your sources, i.e. information from web searches, file attachments, and other (if possible) correctly 
-    according to the following system: ${referenceStyle?.value}
+    according to the following style: ${referenceStyle?.value}
 
     - In-text references and full bibliography in the end
   `
@@ -163,14 +163,8 @@ export const chatTitlePrompt = `\n
     - your response should simply be one single piece of text (a string)
     - do not use quotes or colons`
 
-export const searchGroundingPrompt = `\n
-
-  **Regarding the Use of Search Grounding***
-
-  When asked to search the web, perform research, or if it is implied that you look up external information - even though it is already included in your training - you shall search the web and use your search grounding capabilities.
-  If unsure, do perform a web search/use search grounding. Use your good judgement to determine if it is implied by the user, but you should always lean towards searching the web when unclear.
-
-  **Reference style/Citation format**
+const generalSearchPrompt = `
+**Reference style/Citation format**
 
     When using web search to answer questions, you MUST provide citations using footnotes formatted in GitHub Flavored Markdown (GFM).
   
@@ -202,8 +196,24 @@ export const searchGroundingPrompt = `\n
   
   Failure to follow these rules is a critical error.
 
-  MOST IMPORTANT: If you provide an in-text footnote, you MUST provide a matching reference/footnote definition.
+  MOST IMPORTANT: If you provide an in-text footnote, you MUST provide a matching reference/footnote definition.`
+
+// For Gemini only
+export const searchGroundingPrompt = `\n
+
+  **Regarding the Use of Search Grounding***
+
+  When asked to search the web, perform research, or if it is implied that you look up external information - even though it is already included in your training - you shall search the web and use your search grounding capabilities.
+  If unsure, do perform a web search/use search grounding. Use your good judgement to determine if it is implied by the user, but you should always lean towards searching the web when unclear.
+
+  ${generalSearchPrompt}
   
   `;
+// For OpenRouter web search plugin https://openrouter.ai/docs/features/web-search#customizing-the-web-plugin
+export const webSearchPrompt = `
+  A web search was conducted on. Incorporate the following web search results into your response.
+
+  ${generalSearchPrompt}
+`
 
 export const referenceStyleSystemPrompt = "Determine what is needed to know from a reference style in order to properly cite the sources that will come from the response of this message, and provide a placeholdered example (in-text and full bibliography) as well."

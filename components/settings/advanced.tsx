@@ -1,9 +1,5 @@
 "use client";
-import {
-    Alert,
-    AlertDescription,
-    AlertTitle,
-} from "@/components/ui/alert"
+
 import { SettingsAdvanced, UISettings } from "@/types";
 import { isEqual } from "lodash";
 import { Info, InfoIcon, RotateCcw } from "lucide-react";

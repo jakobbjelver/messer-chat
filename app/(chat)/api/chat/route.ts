@@ -12,7 +12,7 @@ import * as mathjs from 'mathjs';
 
 import { auth } from '@/app/(auth)/auth';
 import { customModel } from '@/lib/ai';
-import { models } from '@/lib/ai/models';
+import { ModelProvider, models } from '@/lib/ai/models';
 import { getSystemPrompt } from '@/lib/ai/prompts';
 import {
   adminProtect,
@@ -43,7 +43,7 @@ import TurndownService from 'turndown';
 import _ from 'lodash'
 import { Chat } from '@/lib/db/schema';
 import { formatDuration, interval, intervalToDuration } from 'date-fns';
-import { SettingsReferenceStyles } from '@/types';
+import { ChatTools, SettingsReferenceStyles } from '@/types';
 
 export const maxDuration = 60;
 
@@ -145,11 +145,13 @@ export async function POST(request: Request) {
     messages,
     modelId,
     selectedKnowledgeBaseIds,
+    chatTools
   }: {
     id: string;
     messages: Array<Message>;
     modelId: string;
     selectedKnowledgeBaseIds: string[] | [];
+    chatTools: ChatTools[]
   } = await request.json()
     .catch((error) => {
       console.error("Failed parsing request body: ", error)
@@ -245,10 +247,10 @@ export async function POST(request: Request) {
 
     const tools = model.capabilities.toolUsage ? {
       calculate: calculate,
-      browse: browse,
-      ...createAISDKTools(bing) // wikipedia
+      // browse: browse,
     } : undefined
     
+    const useSearch = chatTools.includes(ChatTools.WEB_SEARCH) && model.capabilities.other.includes(ChatTools.WEB_SEARCH)
 
     // immediately start streaming (solves RAG issues with status, etc.)
     return createDataStreamResponse({
@@ -256,7 +258,7 @@ export async function POST(request: Request) {
 
         const result = streamText({
           ...parameters,
-          model: customModel(model.apiIdentifier, model.provider),
+          model: customModel(model.apiIdentifier, model.provider, useSearch),
           system: systemPrompt,
           messages,
           providerOptions: {
@@ -269,13 +271,21 @@ export async function POST(request: Request) {
           maxRetries: 5,
           tools,
           onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
-
             if (session.user?.id) {
+
+              console.log("experimental_providerMetadata", experimental_providerMetadata)
+              console.log("response", response)
+
               try {
                 const responseMessagesWithoutIncompleteToolCalls =
                   sanitizeResponseMessages(response.messages);
 
                 if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
+
+                let cost: number | undefined = undefined
+                if(model.stats.isOpenRouter) {
+                  // const cost = await getGenerationCost()
+                }
 
                 // Save new assistant
                 await saveMessages({
@@ -303,14 +313,17 @@ export async function POST(request: Request) {
                       knowledgeBases: {
                         value: knowledgeBaseValue
                       },
-                      searchGrounding: {
-                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : undefined
+                      webSearch: {
+                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : useSearch ? {} : ''
                       },
                       timeToRespond: {
                         value: formatDuration(duration)
                       },
                       settings: {
                         value: JSON.stringify(settings)
+                      },
+                      cost: {
+                        
                       }
                     }
 
