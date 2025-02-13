@@ -10,12 +10,12 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { webSearchPrompt } from './prompts';
 import { ChatTools } from '@/types';
 
-export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, chatTools: ChatTools[]) => {
+export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, chatTools?: ChatTools[]) => {
   let model;
 
-  const useSearch = chatTools.includes(ChatTools.WEB_SEARCH)
-  const useTurbo = chatTools.includes(ChatTools.TURBO)
-  const usePrice = chatTools.includes(ChatTools.PRICE)
+  const useSearch = chatTools?.includes(ChatTools.WEB_SEARCH)
+  const useTurbo = chatTools?.includes(ChatTools.TURBO)
+  const usePrice = chatTools?.includes(ChatTools.PRICE)
 
   const modelSlug = useTurbo ? ':nitro' : usePrice ? ':floor' : ''
 
