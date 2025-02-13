@@ -622,16 +622,29 @@ export function getTopPChunks(chunks: SimilarityChunk[], top_p: number, min_p: n
 
 export async function getGenerationCost(generationId: string) {
 
-  const generation = await fetch(
-    'https://openrouter.ai/api/v1/generation?id=$GENERATION_ID',
-    {
-      headers: {
-        Authorization: 'Bearer <OPENROUTER_API_KEY>',
-        'HTTP-Referer': '<YOUR_SITE_URL>', // Optional. Site URL for rankings on openrouter.ai.
-        'X-Title': '<YOUR_SITE_NAME>', // Optional. Site title for rankings on openrouter.ai.
-        'Content-Type': 'application/json',
+  let cost: number = 0
+
+  try {
+    const generation = await fetch(
+      `https://openrouter.ai/api/v1/generation?id=${generationId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       },
-    },
-  );
-  const stats = await generation.json();
-}
+    );
+
+    const stats = await generation.json();
+
+    console.log("Generation stats: ", stats)
+
+    if ("total_cost" in stats) {
+      cost = stats.total_cost as number
+    }
+  } catch (error) {
+    console.error("Failed to fetch OpenRouter generation (total_cost)")
+  } finally {
+    return cost
+  }
+} 

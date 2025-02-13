@@ -30,7 +30,7 @@ import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { ArrowUp, GlobeIcon, Paperclip } from 'lucide-react';
+import { ArrowUp, BoltIcon, ChevronRight, CoinsIcon, GlobeIcon, Paperclip, ZapIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { models } from '@/lib/ai/models';
 import { BetterTooltip } from './ui/tooltip';
@@ -39,6 +39,7 @@ import useHotkeys from '@/hooks/use-hotkeys';
 import { Toggle } from './ui/toggle';
 import { ChatTools } from '@/types';
 import { saveChatTools } from '@/app/(chat)/actions';
+import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 
 const suggestedActions = [
   {
@@ -103,7 +104,7 @@ export function MultimodalInput({
         const updatedTools = isActive
           ? [...prev, tool]
           : prev.filter((t) => t !== tool);
-  
+
         saveChatTools(updatedTools);
         return updatedTools;
       });
@@ -151,11 +152,6 @@ export function MultimodalInput({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
-
-  const canUseSearch = useMemo(() => {
-    const selectedModel = models.find(model => model.id === selectedModelId)
-    return selectedModel?.capabilities.other.includes(ChatTools.WEB_SEARCH)
-  }, [selectedModelId])
 
   const allowedFileTypes = useMemo(() => {
 
@@ -472,19 +468,114 @@ export function MultimodalInput({
             <PaperclipIcon size={10} />
           </Button>
         </BetterTooltip>}
+      <ChatToolbar selectedChatTools={selectedChatTools} selectedModelId={selectedModelId} />
+    </div>
+  );
+}
+
+export function ChatToolbar({
+  selectedChatTools,
+  selectedModelId,
+}: {
+  selectedChatTools: ChatTools[],
+  selectedModelId: string
+}) {
+
+  const [isExpanded, setExpanded] = useState(false)
+  const [optimisticChatTools, setOptimisticChatTools] = useOptimistic(selectedChatTools);
+
+  const [canUseSearch, canUseTurbo, canUsePrice] = useMemo(() => {
+    const selectedModel = models.find(model => model.id === selectedModelId)
+    const canUseSearch = selectedModel?.capabilities.other.includes(ChatTools.WEB_SEARCH)
+
+    const canUseTurbo = selectedModel?.stats.isOpenRouter
+    const canUsePrice = selectedModel?.stats.isOpenRouter
+
+    return [canUseSearch, canUseTurbo, canUsePrice]
+  }, [selectedModelId])
+
+  const handleChatToolChange = useCallback((isActive: boolean, tool: ChatTools) => {
+    startTransition(() => {
+      setOptimisticChatTools((prev) => {
+        const updatedTools = isActive
+          ? [...prev, tool]
+          : prev.filter((t) => t !== tool);
+
+        saveChatTools(updatedTools);
+        return updatedTools;
+      });
+    });
+  }, [startTransition, setOptimisticChatTools, saveChatTools]); // Dependencies
+
+  const { width: windowWidth } = useWindowSize();
+
+  const isMobile = windowWidth < 768
+
+  if (!canUsePrice && !canUseSearch && !canUseTurbo) return null
+
+  return (
+    <div className='absolute left-2 bottom-2 grid grid-flow-col gap-1.5 overflow-auto'>
+      <div className='bg-gradient-to-r from-muted via-muted z-[10] '>
+        <Toggle
+          variant="outline"
+          size={'sm'}
+          className={cn(
+            'bg-muted min-w-0 m-0.5 size-8 rounded-full ring-1 ring-foreground/50 text-foreground/50 hover:ring-foreground transition-all duration-200',
+            !isExpanded && 'ring-1 ring-foreground/75 hover:ring-foreground !text-foreground/85 hover:text-foreground hover:brightness-125')}
+          pressed={isExpanded}
+          onPressedChange={(pressed) => setExpanded(pressed)}>
+          <ChevronRight size={18} className='scale-110' />
+        </Toggle>
+      </div>
       {canUseSearch &&
         <Toggle
           variant="outline"
-          className={cn('absolute py-1.5 px-2.5 gap-1.5 left-2 m-0.5 bottom-2 h-fit rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200', optimisticChatTools.includes(ChatTools.WEB_SEARCH) && 'ring-1 ring-primary hover:ring-primary !text-primary hover:text-primary brightness-110 !bg-primary/10 hover:brightness-125')}
+          className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200',
+            optimisticChatTools.includes(ChatTools.WEB_SEARCH) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+            isExpanded ? 'translate-x-0' : '-translate-x-72 static',
+            isMobile && 'w-8')}
           pressed={optimisticChatTools.includes(ChatTools.WEB_SEARCH)}
           onPressedChange={(pressed) => {
             handleChatToolChange(pressed, ChatTools.WEB_SEARCH)
           }}>
           <GlobeIcon size={18} />
-          Search
+          {!isMobile && 'Search'}
         </Toggle>
       }
-
+      <ToggleGroup 
+      type="single"
+      onValueChange={(values) => {
+        handleChatToolChange(values.includes(ChatTools.PRICE), ChatTools.PRICE)
+        handleChatToolChange(values.includes(ChatTools.TURBO), ChatTools.TURBO)
+      }}>
+        {canUseTurbo &&
+          <ToggleGroupItem
+            variant="outline"
+            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200',
+              optimisticChatTools.includes(ChatTools.TURBO) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+              isExpanded ? 'translate-x-0' : '-translate-x-72 static',
+              isMobile && 'w-8')}
+            value={ChatTools.TURBO}
+            >
+            <ZapIcon size={18} />
+            {!isMobile && 'Turbo'}
+          </ToggleGroupItem>
+        }
+        {canUsePrice &&
+          <ToggleGroupItem
+            variant="outline"
+            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200',
+              optimisticChatTools.includes(ChatTools.PRICE) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+              isExpanded ? 'translate-x-0' : '-translate-x-72 static',
+              isMobile && 'w-8')}
+            value={ChatTools.PRICE}
+          >
+            <CoinsIcon size={18} />
+            {!isMobile && 'Price'}
+          </ToggleGroupItem>
+        }
+      </ToggleGroup>
     </div>
   );
 }
+

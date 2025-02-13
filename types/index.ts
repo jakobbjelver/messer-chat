@@ -87,5 +87,7 @@ export interface ParsedSettings {
 }
 
 export enum ChatTools {
-  WEB_SEARCH = "Web search"
+  WEB_SEARCH = "Web search",
+  TURBO = "Turbo",
+  PRICE = "Price"
 }

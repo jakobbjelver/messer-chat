@@ -25,6 +25,7 @@ import {
 } from '@/lib/db/queries';
 import {
   generateUUID,
+  getGenerationCost,
   getKnowledgeBaseNamesFromRequestBody,
   getMostRecentAssistantMessage,
   getMostRecentUserMessage,
@@ -163,7 +164,7 @@ export async function POST(request: Request) {
     const session = await auth();
 
     // Regular/regenerative retry, used to replace/upsert the last assistant message (it did save), should not save the last user message (it is already saved)
-    const retryMessageId = request.headers.get('retryMessageId') !== 'null' ? request.headers.get('retryMessageId') : null; 
+    const retryMessageId = request.headers.get('retryMessageId') !== 'null' ? request.headers.get('retryMessageId') : null;
 
     // Error retry, should not replace the last assistant message (it did not save) NOR save the last user message (it is already saved)
     const isErrorRetry = request.headers.get('retryMessageId') === 'null'
@@ -246,11 +247,10 @@ export async function POST(request: Request) {
     */
 
     const tools = model.capabilities.toolUsage ? {
-      calculate: calculate,
+      // calculate: calculate, // Must fix DB on conflict update and UI (tool getting first in message list)
       // browse: browse,
     } : undefined
-    
-    const useSearch = chatTools.includes(ChatTools.WEB_SEARCH) && model.capabilities.other.includes(ChatTools.WEB_SEARCH)
+
 
     // immediately start streaming (solves RAG issues with status, etc.)
     return createDataStreamResponse({
@@ -258,7 +258,7 @@ export async function POST(request: Request) {
 
         const result = streamText({
           ...parameters,
-          model: customModel(model.apiIdentifier, model.provider, useSearch),
+          model: customModel(model.apiIdentifier, model.provider, chatTools),
           system: systemPrompt,
           messages,
           providerOptions: {
@@ -282,9 +282,9 @@ export async function POST(request: Request) {
 
                 if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
 
-                let cost: number | undefined = undefined
-                if(model.stats.isOpenRouter) {
-                  // const cost = await getGenerationCost()
+                let cost: number = 0
+                if (model.stats.isOpenRouter) {
+                  cost = await getGenerationCost(response.id) // This is OpenRouter generation ID
                 }
 
                 // Save new assistant
@@ -305,6 +305,11 @@ export async function POST(request: Request) {
                     const intervalTime = interval(startTime, endTime)
                     const duration = intervalToDuration(intervalTime)
 
+                    // Only actually used tool if it was activated AND capable by the model
+                    const usedSearch = chatTools.includes(ChatTools.WEB_SEARCH) && model.capabilities.other.includes(ChatTools.WEB_SEARCH)
+                    const usedTurbo = chatTools.includes(ChatTools.TURBO) && model.capabilities.other.includes(ChatTools.TURBO)
+                    const usedPrice = chatTools.includes(ChatTools.PRICE) && model.capabilities.other.includes(ChatTools.PRICE)
+
                     const extraData = {
                       usage,
                       model: {
@@ -314,7 +319,16 @@ export async function POST(request: Request) {
                         value: knowledgeBaseValue
                       },
                       webSearch: {
-                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : useSearch ? {} : ''
+                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : usedSearch ? {} : ''
+                      },
+                      turbo: {
+                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : usedSearch ? {} : ''
+                      },
+                      price: {
+                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : usedSearch ? {} : ''
+                      },
+                      chatTools: {
+                        value: [usedTurbo && ChatTools.TURBO, usedPrice && ChatTools.PRICE].filter(e => e !== undefined)
                       },
                       timeToRespond: {
                         value: formatDuration(duration)
@@ -323,7 +337,7 @@ export async function POST(request: Request) {
                         value: JSON.stringify(settings)
                       },
                       cost: {
-                        
+                        value: cost
                       }
                     }
 

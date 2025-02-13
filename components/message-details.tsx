@@ -1,13 +1,14 @@
 'use client';
 
 import type { Attachment, Message } from 'ai';
-import { FileIcon, LibraryBigIcon, SearchIcon, TimerIcon } from 'lucide-react';
+import { CoinsIcon, FileIcon, LibraryBigIcon, SearchIcon, TimerIcon, ZapIcon } from 'lucide-react';
 import _ from 'lodash';
 import { formatRelative } from 'date-fns';
 import { cn, getValueFromMessageData } from '@/lib/utils';
 import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 import React from 'react';
 import useStopwatch from '@/hooks/use-stopwatch';
+import { ChatTools } from '@/types';
 
 type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
 
@@ -25,6 +26,7 @@ export const MessageDetails = ({
     const webSearch = getValueFromMessageData(message?.data, 'webSearch') as GoogleGenerativeAIGroundingMetadata | Object | undefined
     const timeToRespond = getValueFromMessageData(message?.data, 'timeToRespond') as string | undefined
     const modelData = getValueFromMessageData(message?.data, 'model')
+    const chatTools = getValueFromMessageData(message?.data, 'chatTools') as ChatTools[] | undefined
 
     // Used to be just label, now also with ID
     const model = typeof modelData === 'string' ? modelData as string : (modelData as { label: string, id: string } | undefined)?.label ?? ''
@@ -39,12 +41,14 @@ export const MessageDetails = ({
       ${knowledgeBases.length > 1 ? ` and ${knowledgeBases.length - 1} more` : ''}
     `
 
+    const isLoading = !!time
+
     const messageDetails = [
         {
-            text: !time ? <p>{date}</p> : null
+            text: !isLoading ? <p>{date}</p> : null
         },
         {
-            text: model && !time ? <p>{model}</p> : null
+            text: model && !isLoading ? <p>{model}</p> : null
         },
         {
             icon: TimerIcon,
@@ -56,6 +60,10 @@ export const MessageDetails = ({
         {
             icon: SearchIcon,
             text: webSearch ? <p>Searched</p> : null
+        },
+        {
+            icon: chatTools?.includes(ChatTools.TURBO) ? ZapIcon : CoinsIcon,
+            text: !isLoading && chatTools?.includes(ChatTools.TURBO) ? <p>Turbo</p> : !isLoading && chatTools?.includes(ChatTools.PRICE) ? <p>Price</p> : null
         },
         {
             icon: LibraryBigIcon,

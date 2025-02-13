@@ -28,6 +28,7 @@ import { SearchResult } from '@/components/app-sidebar';
 import { format } from 'date-fns';
 import { LanguageModelUsage } from 'ai';
 import { Model, models } from '../ai/models';
+import { isNumber } from 'lodash';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -721,6 +722,7 @@ export const getUsageByUserId = async (
   messages.map((messageRow) => {
 
     const usageData = getValueFromMessageData(messageRow.data, 'usage') as LanguageModelUsage | undefined
+    const costData = getValueFromMessageData(messageRow.data, 'cost') as number | undefined
     const modelData = getValueFromMessageData(messageRow.data, 'model') as any | undefined
     const timeToRespond = getValueFromMessageData(messageRow.data, 'timeToRespond') as string | undefined
 
@@ -739,7 +741,9 @@ export const getUsageByUserId = async (
     const inputSpend = model && model.stats.pricing.input && usageData?.promptTokens ? model.stats.pricing.input * (usageData.promptTokens / 1000000) : 0
     const outputSpend = model && model.stats.pricing.output && usageData?.promptTokens ? model.stats.pricing.output * usageData.completionTokens / 1000000 : 0
 
-    spent += (inputSpend + outputSpend)
+    console.log("costData", costData)
+
+    spent += isNumber(costData) && costData || (inputSpend + outputSpend)
 
     tokens += usageData?.totalTokens || 0
 

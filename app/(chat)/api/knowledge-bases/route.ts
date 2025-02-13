@@ -9,6 +9,8 @@ export async function GET() {
   }
 
   // biome-ignore lint: Forbidden non-null assertion.
-  const chats = await getKnowledgeBasesByUserId({ id: session.user.id! });
-  return Response.json(chats);
+  const knowledgeBases = await getKnowledgeBasesByUserId({ id: session.user.id! });
+
+  const publicKnowledgBases = knowledgeBases.filter(knowledgBase => knowledgBase.name !== 'READ_ONLY')
+  return Response.json(publicKnowledgBases);
 }

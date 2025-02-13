@@ -1,3 +1,5 @@
+import { ChatTools } from "@/types";
+
 export enum ModelProvider {
   GOOGLE = 'google',
   OPEN_AI = 'openai',
@@ -88,7 +90,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: ["Web search"],
+      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
     }
   },
   {
@@ -127,7 +129,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: ["Web search"],
+      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
     }
   },
   {
@@ -166,7 +168,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ["Web search"],
+      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
     }
   },
   {
@@ -361,7 +363,8 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Chain of thought', 'Web search'],
+      other: ['Chain of thought', ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
+
     }
   },
   {
@@ -400,7 +403,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ["Web search"],
+      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
     }
   },
   {
@@ -478,7 +481,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ["Web search"],
+      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
     }
   },
 ] as const;

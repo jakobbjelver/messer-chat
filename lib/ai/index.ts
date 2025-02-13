@@ -8,9 +8,16 @@ import { ragMiddleware } from './rag-middleware';
 import { ModelProvider } from './models';
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { webSearchPrompt } from './prompts';
+import { ChatTools } from '@/types';
 
-export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, useSearch?: boolean) => {
+export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, chatTools: ChatTools[]) => {
   let model;
+
+  const useSearch = chatTools.includes(ChatTools.WEB_SEARCH)
+  const useTurbo = chatTools.includes(ChatTools.TURBO)
+  const usePrice = chatTools.includes(ChatTools.PRICE)
+
+  const modelSlug = useTurbo ? ':nitro' : usePrice ? ':floor' : ''
 
   const searchPlugin = useSearch ?
     {
@@ -27,7 +34,7 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
 
   switch (modelProvider) {
     case ModelProvider.OPEN_AI:
-      model = openrouter('openai/' + apiIdentifier);
+      model = openrouter('openai/' + apiIdentifier + modelSlug);
       break;
     case ModelProvider.GOOGLE:
       model = google(apiIdentifier, {
@@ -42,10 +49,10 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
       model = groq(apiIdentifier);
       break;
     case ModelProvider.DEEP_SEEK:
-      model = openrouter('deepseek/' + apiIdentifier);
+      model = openrouter('deepseek/' + apiIdentifier + modelSlug);
       break;
     case ModelProvider.QWEN:
-      model = openrouter('qwen/' + apiIdentifier);
+      model = openrouter('qwen/' + apiIdentifier + modelSlug);
       break;
     default:
       model = google(apiIdentifier, {
