@@ -30,7 +30,7 @@ import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { ArrowUp, BoltIcon, ChevronRight, CoinsIcon, GlobeIcon, Paperclip, ZapIcon } from 'lucide-react';
+import { ArrowUp, BoltIcon, ChevronLeft, ChevronRight, CoinsIcon, GlobeIcon, Paperclip, WrenchIcon, ZapIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { models } from '@/lib/ai/models';
 import { BetterTooltip } from './ui/tooltip';
@@ -517,14 +517,11 @@ export function ChatToolbar({
     <div className='absolute left-2 bottom-2 grid grid-flow-col gap-1.5 overflow-auto'>
       <div className='bg-gradient-to-r from-muted via-muted z-[10] '>
         <Toggle
-          variant="outline"
           size={'sm'}
-          className={cn(
-            'bg-muted min-w-0 m-0.5 size-8 rounded-full ring-1 ring-foreground/50 text-foreground/50 hover:ring-foreground transition-all duration-200',
-            !isExpanded && 'ring-1 ring-foreground/75 hover:ring-foreground !text-foreground/85 hover:text-foreground hover:brightness-125')}
+          className='min-w-0 m-0.5 size-8 rounded-full !bg-zinc-700 ring-1 ring-zinc-500'
           pressed={isExpanded}
           onPressedChange={(pressed) => setExpanded(pressed)}>
-          <ChevronRight size={18} className='scale-110' />
+          {!isExpanded ? <ChevronRight size={18} className='scale-110' /> : <ChevronLeft size={18} className='scale-110' />}
         </Toggle>
       </div>
       {canUseSearch &&
