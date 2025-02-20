@@ -22,7 +22,7 @@ import { useActionState, useState } from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { createShareAction, deleteSharesAction, getShareByChatIdAction, updateShareAction } from "@/app/(share)/actions";
 import { useServerAction } from "@/hooks/use-server-action";
-import { getShareUrl } from "@/lib/utils";
+import { getShareUrl, isValidUUID } from "@/lib/utils";
 import { ShareChat } from "./settings/columns";
 import { Hotkeys } from "@/lib/config/hotkeys-config";
 import useHotkeys from "@/hooks/use-hotkeys";
@@ -149,7 +149,7 @@ export function ShareDialog({
 
     useHotkeys(hotkeys);
 
-    if (!chatId) return null
+    if (!chatId || !isValidUUID(chatId)) return null
 
     return (
         <Dialog onOpenChange={toggleDialog} open={open}>

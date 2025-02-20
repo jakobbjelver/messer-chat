@@ -21,7 +21,7 @@ export const defaultParameterValues = {
 }
 
 const parameterInfos = {
-    temperature: <p className="text-sm">Controls the <strong>creativity</strong> of the AI&apos;s responses. \n Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.</p>,
+    temperature: <p className="text-sm">Controls the <strong>creativity</strong> of the AI&apos;s responses. Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.</p>,
     maxTokens: <p className="text-sm">Sets the <strong>maximum length</strong> of the AI&apos;s response, measured in tokens (pieces of words). Higher values mean longer responses.</p>,
     frequencyPenalty: <p className="text-sm">Discourages the AI from <strong>repeating words or phrases</strong> within the same response. Higher values promote more varied language.</p>,
     presencePenalty: <p className="text-sm">Influences the AI&apos;s <strong>tendency to introduce new topics</strong>. Higher values encourage more deviation from the current topic.</p>,

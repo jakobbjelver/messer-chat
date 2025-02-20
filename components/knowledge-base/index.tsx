@@ -45,8 +45,8 @@ export const KnowledgeBase = ({
     useHotkeys(hotkeys);
 
     const handleOpenChange = async (isOpen: boolean) => {
-        !isOpen && saveSelectedKnowledgeBaseIds(inUseIds) // Only save on close
         toggleDialog();
+        !isOpen && await saveSelectedKnowledgeBaseIds(inUseIds) // Only save on close
     };
 
     return (

@@ -94,73 +94,34 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gpt-4o',
-    label: 'GPT-4o',
-    apiIdentifier: 'gpt-4o',
-    provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Top-tier multimodal model for diverse tasks.',
-    isAvailable: true,
-    stats: {
-      context_window_tokens: 128000,
-      size: null,
-      pricing: {
-        input: 2.50,
-        output: 10.00,
-        blended: 8.125
-      },
-      longDescription: "GPT-4o is OpenAI's flagship model, known for its advanced capabilities in text, image and audio processing. It excels in complex reasoning and creative tasks.",
-      isOpenSource: false,
-      isExperimental: false,
-      isOpenRouter: true,
-      throughput: 118,
-      latency: 0.37,
-      benchmarks: {
-        global: 52.19,
-        reason: 55.79,
-        code: 46.01,
-        math: 42.87,
-        science: 56.15,
-        language: 47.37,
-        instruction: 64.94
-      }
-    },
-    capabilities: {
-      imageInput: true,
-      objectGeneration: true,
-      toolUsage: true,
-      toolStreaming: true,
-      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
-    }
-  },
-  {
-    id: 'o1-mini',
-    label: 'OpenAI o1-mini',
-    apiIdentifier: 'o1-mini',
+    id: 'o3-mini',
+    label: 'OpenAI o3-mini',
+    apiIdentifier: 'o3-mini',
     provider: ModelProvider.OPEN_AI,
     shortDescription: 'Optimized for speed and efficiency.',
     isAvailable: true,
     stats: {
-      context_window_tokens: 128000,
+      context_window_tokens: 200000,
       size: null,
       pricing: {
         input: 1.10,
         output: 4.40,
         blended: 3.575
       },
-      throughput: 155,
-      latency: 12,
-      longDescription: "The o1-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
+      throughput: 105,
+      latency: 6,
+      longDescription: "The o3-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.",
       isOpenSource: false,
       isExperimental: false,
       isOpenRouter: true,
       benchmarks: {
-        global: 57.76,
-        reason: 72.33,
-        code: 48.05,
-        math: 61.99,
-        science: 57.92,
-        language: 40.89,
-        instruction: 65.40
+        global: 70.01,
+        reason: 86.33,
+        code: 65.38,
+        math: 72.37,
+        science: 66.56,
+        language: 46.26,
+        instruction: 83.16
       }
     },
     capabilities: {
@@ -278,45 +239,6 @@ export const models: Array<Model> = [
         science: 54.45,
         language: 45.58,
         instruction: 69.63
-      }
-    },
-    capabilities: {
-      imageInput: false,
-      objectGeneration: true,
-      toolUsage: true,
-      toolStreaming: true,
-      other: [],
-    }
-  },
-  {
-    id: 'grok-beta',
-    label: 'xAI Grok Beta',
-    apiIdentifier: 'grok-beta',
-    provider: ModelProvider.X_AI,
-    shortDescription: 'Early access, good for general use.',
-    isAvailable: true,
-    stats: {
-      context_window_tokens: 131072,
-      size: null,
-      pricing: {
-        input: 5.00,
-        output: 15.00,
-        blended: 12.50
-      },
-      throughput: 66.9,
-      latency: 0.35,
-      longDescription: "Grok beta is an early version of the Grok model, providing a balance of capabilities suitable for a wide array of tasks and user feedback.",
-      isOpenSource: false,
-      isExperimental: true,
-      isOpenRouter: false,
-      benchmarks: {
-        global: 49.18,
-        reason: 37.00,
-        code: 45.15,
-        math: 45.84,
-        science: 54.27,
-        language: 43.16,
-        instruction: 69.62
       }
     },
     capabilities: {

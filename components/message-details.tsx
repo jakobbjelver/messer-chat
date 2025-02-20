@@ -67,7 +67,7 @@ export const MessageDetails = ({
         },
         {
             icon: LibraryBigIcon,
-            text: knowledgeBasesText || ''
+            text: !isLoading ? knowledgeBasesText || '' : null
         },
         {
             icon: FileIcon,

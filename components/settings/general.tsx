@@ -73,14 +73,12 @@ export const GeneralSettings = () => {
 
     const isEditing = form.getValues('name') !== user?.name
 
-    const baseTheme = (theme?.split('-')[1] ? theme?.split('-')[0] : theme) || 'light'
-    const colorTheme = theme?.split('-')[1]
+    const [baseTheme, colorTheme] = theme?.split('-') ?? ['light', ''];
 
     const toggleTheme = () => {
-        const nextTheme = baseTheme === 'dark' ? 'light' : 'dark'
-        const fullTheme = colorTheme ? `${nextTheme}-${colorTheme}` : nextTheme
-        setTheme(fullTheme)
-    }
+        const newBaseTheme = baseTheme === 'light' ? 'dark' : 'light';
+        setTheme(`${newBaseTheme}${colorTheme ? `-${colorTheme}` : ''}`);
+      };
 
     // Helper function outside your component:
     function renderHotkey(hotkey: string) {

@@ -27,6 +27,12 @@ export function SidebarUserNav({ user }: { user: User }) {
 
   const { data: dataUser, error, isLoading } = useSWR<User | null>('/api/user', getCurrentDataUser);
 
+  const toggleTheme = () => {
+    const [baseTheme, colorTheme] = theme?.split('-') ?? ['light', null];
+    const newBaseTheme = baseTheme === 'light' ? 'dark' : 'light';
+    setTheme(`${newBaseTheme}${colorTheme ? `-${colorTheme}` : ''}`);
+  };
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -60,10 +66,10 @@ export function SidebarUserNav({ user }: { user: User }) {
 
             <DropdownMenuItem
               className="cursor-pointer justify-between"
-              onSelect={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onSelect={toggleTheme}
             >
-              {`Toggle ${theme === 'light' ? 'dark' : 'light'} mode`}
-              {theme === 'light' ? <Moon /> : <Sun />}
+              {`Toggle ${theme?.startsWith('light' ) ? 'dark' : 'light'} mode`}
+              {theme?.startsWith('light' ) ? <Moon /> : <Sun />}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

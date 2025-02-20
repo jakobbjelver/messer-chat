@@ -518,7 +518,7 @@ export function ChatToolbar({
       <div className='bg-gradient-to-r from-muted via-muted z-[10] '>
         <Toggle
           size={'sm'}
-          className='min-w-0 m-0.5 size-8 rounded-full !bg-zinc-700 ring-1 ring-zinc-500'
+          className='min-w-0 m-0.5 size-8 rounded-full !bg-muted-foreground/20 ring-1 ring-muted-foreground/50'
           pressed={isExpanded}
           onPressedChange={(pressed) => setExpanded(pressed)}>
           {!isExpanded ? <ChevronRight size={18} className='scale-110' /> : <ChevronLeft size={18} className='scale-110' />}

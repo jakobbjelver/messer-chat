@@ -125,12 +125,16 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
         return "bg-green-600";
     };
 
-    const getGlobalRanking = (model: Model): number => {
+    const getRanking = (benchmark: string): number => {
         const sortedModels = [...new Set(originalModels)]
             .sort((a, b) => {
-                const aGlobal = a.stats?.benchmarks?.global || 0;
-                const bGlobal = b.stats?.benchmarks?.global || 0;
-                return bGlobal - aGlobal; // Sort descending by global benchmark
+                if (benchmark in a.stats.benchmarks && benchmark in b.stats.benchmarks) {
+                    const aBenchmark = a.stats?.benchmarks?.[benchmark as keyof typeof a.stats.benchmarks] || 0;
+                    const bBenchmark = b.stats?.benchmarks?.[benchmark as keyof typeof b.stats.benchmarks] || 0;
+                    return bBenchmark - aBenchmark; // Sort descending by global benchmark
+                } else {
+                    return 0;
+                }
             });
 
         const modelIndex = sortedModels.findIndex(m => m.apiIdentifier === model.apiIdentifier); // Assuming apiIdentifier is unique
@@ -138,8 +142,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
     };
 
 
-    const ranking = useMemo(() => getGlobalRanking(model), [model]);
-
+    const globalRanking = useMemo(() => getRanking('global'), [model]);
 
     const { width: windowWidth } = useWindowSize();
 
@@ -158,7 +161,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.apiIdentifier}</p>
                     </span>
                     <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
-                        <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {ranking}</p>
+                        <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {globalRanking}</p>
                         <AwardIcon size={12} />
                     </Badge>
                 </span>
@@ -206,7 +209,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                     {Object.entries(model.stats.benchmarks)
                         .filter(([key, value]) => !!value && benchmarkStats.includes(key))
                         .map(([key, value]) => (
-                            value && <span className="flex flex-col justify-center items-center" key={key}>
+                            value && <span className="flex flex-col justify-center items-center relative" key={key}>
                                 <span className="inline-flex items-center relative">
                                     <span className={cn('absolute -left-4 size-3 rounded-full', getRelativeColor(value, key))} />
                                     <p className="text-2xl">{value.toFixed(0)}</p>
@@ -215,6 +218,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                                     {key.replace(/([A-Z])/g, ' $1')
                                         .replace(/^./, str => str.toUpperCase())}
                                 </p>
+                                <span className="absolute right-1 -top-1 text-[0.65rem] bg-muted rounded-full px-1 font-mono">#{getRanking(key)}</span>
                             </span>
                         ))
                     }
@@ -234,7 +238,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
 
                     {model.capabilities.other && model.capabilities.other.map((item, index, arr) => (
                         <React.Fragment key={index}>
-                            {Object.entries(model.capabilities).filter(([key, value]) => typeof value === 'boolean' && value).length > 0 && '•'}
+                            {(index !== 0 || Object.entries(model.capabilities).filter(([key, value]) => typeof value === 'boolean' && value).length !== 0) && '•'}
                             <span className='flex flex-row items-center gap-0.5'>{item}</span>
                         </React.Fragment>
                     ))}
