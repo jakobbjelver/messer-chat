@@ -1,6 +1,6 @@
 import { openai } from '@ai-sdk/openai';
 import { google } from '@ai-sdk/google';
-import { wrapLanguageModel } from 'ai';
+import { extractReasoningMiddleware, wrapLanguageModel } from 'ai';
 import { xai } from '@ai-sdk/xai';
 import { deepseek } from '@ai-sdk/deepseek';
 import { groq } from '@ai-sdk/groq';
@@ -8,14 +8,14 @@ import { ragMiddleware } from './rag-middleware';
 import { ModelProvider } from './models';
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { webSearchPrompt } from './prompts';
-import { ChatTools } from '@/types';
+import { ChatTool, ChatToolTypes } from '@/types';
 
-export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, chatTools?: ChatTools[]) => {
+export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, chatTools?: ChatTool[]) => {
   let model;
 
-  const useSearch = chatTools?.includes(ChatTools.WEB_SEARCH)
-  const useTurbo = chatTools?.includes(ChatTools.TURBO)
-  const usePrice = chatTools?.includes(ChatTools.PRICE)
+  const useSearch = chatTools?.includes(ChatToolTypes.WEB_SEARCH)
+  const useTurbo = chatTools?.includes(ChatToolTypes.TURBO)
+  const usePrice = chatTools?.includes(ChatToolTypes.PRICE)
 
   const modelSlug = useTurbo ? ':nitro' : usePrice ? ':floor' : ''
 
@@ -63,6 +63,6 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
 
   return wrapLanguageModel({
     model,
-    middleware: ragMiddleware,
+    middleware: [ragMiddleware, extractReasoningMiddleware({ tagName: 'think' })],
   });
 };

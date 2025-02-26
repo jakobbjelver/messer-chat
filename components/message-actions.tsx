@@ -15,7 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from './ui/tooltip';
-import { Info, RotateCcw } from 'lucide-react';
+import { ArrowUpIcon, Info, PenBoxIcon, RotateCcw, XIcon } from 'lucide-react';
 import { CopyButton } from './copy-button';
 import {
   Popover,
@@ -31,7 +31,7 @@ import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 
 type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
 
-export function MessageActions({
+export function AssistantMessageActions({
   chatId,
   message,
   vote,
@@ -60,7 +60,6 @@ export function MessageActions({
   useHotkeys(hotkeys);
 
   if (isLoading) return null;
-  if (message.role === 'user') return null;
   if (message.toolInvocations && message.toolInvocations.length > 0)
     return null;
 
@@ -69,8 +68,6 @@ export function MessageActions({
   const webSearch = getValueFromMessageData(message?.data, 'webSearch') as GoogleGenerativeAIGroundingMetadata | Object | undefined
 
   let parsedSettings: ParsedSettings = {};
-
-  console.log("Web search", webSearch)
 
   try {
     const settings = settingsString && JSON.parse(settingsString) as UISettings
@@ -216,7 +213,7 @@ export function MessageActions({
               <p className='font-bold text-sm'>Knowledge base{(knowledgeBases.length) !== 1 ? 's' : ''}</p>
               <p className='font-extralight text-sm'>{knowledgeBases.join(', ')}</p>
             </div> : null}
-            
+
             {/* Currently only able to show details about Gemini search grounding */}
             {webSearch && "webSearchQueries" in webSearch ? <div className='mb-2'>
               <p className='font-bold text-sm'>Web search</p>
@@ -238,6 +235,61 @@ export function MessageActions({
         </PopoverContent>
       </Popover>
         : null}
+    </div>
+  );
+}
+
+export function UserMessageActions({
+  message,
+  isLoading,
+  setEditing,
+  isEditing,
+  onEdit,
+}: {
+  message: Message;
+  isLoading: boolean;
+  setEditing: ((isEditing: boolean) => void),
+  isEditing: boolean
+  onEdit: (() => void) | null
+}) {
+  const ref = useRef(null)
+
+  const hotkeys = {
+    [Hotkeys.EDIT_MESSAGE]: () => setEditing(!isEditing),
+  };
+
+  useHotkeys(hotkeys);
+
+  if (isLoading) return null;
+
+  return (
+    <div className="flex flex-row-reverse gap-1 absolute -right-4 -bottom-12" ref={ref}>
+      {!isEditing ?
+        <CopyButton content={message.content} />
+        :
+        <BetterTooltip content="Cancel">
+          <Button
+            disabled={isLoading}
+            className='size-8 text-muted-foreground !pointer-events-auto'
+            variant="outline"
+            size={'icon'}
+            onClick={() => setEditing(false)}
+          >
+            <XIcon />
+          </Button>
+        </BetterTooltip>}
+
+      {onEdit && <BetterTooltip content={!isEditing ? "Edit" : "Send"}>
+        <Button
+          disabled={isLoading}
+          className='size-8 text-muted-foreground !pointer-events-auto'
+          variant="outline"
+          size={'icon'}
+          onClick={!isEditing ? () => setEditing(true) : () => onEdit()}
+        >
+          {!isEditing ? <PenBoxIcon /> : <ArrowUpIcon />}
+        </Button>
+      </BetterTooltip>}
     </div>
   );
 }

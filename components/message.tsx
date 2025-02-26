@@ -7,7 +7,7 @@ import { AnimatePresence } from 'framer-motion';
 import type { Vote } from '@/lib/db/schema';
 import { LoaderIcon, SparklesIcon } from './icons';
 import { Markdown } from './markdown';
-import { MessageActions } from './message-actions';
+import { AssistantMessageActions, UserMessageActions } from './message-actions';
 import { PreviewAttachment } from './preview-attachment';
 import { Calculate } from './tools/calculate';
 import { Search } from './tools/search';
@@ -26,16 +26,16 @@ import { CallStackFormatter } from './callstack-formater';
 import { formatRelative } from 'date-fns';
 import { cn, getValueFromMessageData } from '@/lib/utils';
 import { Encyclopedia } from './tools/encyclopedia';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageDetails } from './message-details';
+import { Textarea } from './ui/textarea';
 
 export const DOT = '\n :::dot \n ‣ \n :::'
-export const THINK_START = ':::think\n '
-export const THINK_END = ' \n :::'
 
 export const PreviewMessage = ({
   chatId,
   message,
+  setMessages,
   vote,
   isLoading,
   retry,
@@ -43,17 +43,21 @@ export const PreviewMessage = ({
 }: {
   chatId: string;
   message: Message;
+  setMessages: (messages: Message[] | ((messages: Message[]) => Message[])) => void;
   vote: Vote | undefined;
   isLoading: boolean;
   retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null,
   time: string | null
 }) => {
 
+  const [isEditing, setEditing] = useState(false);
+  const [editedContent, setEditedContent] = useState(message.content);
+
   const initialAttachments = getValueFromMessageData(message.data, 'fileAttachments') as Array<Attachment> || []
 
   const attachments = message.experimental_attachments || initialAttachments
 
-  const isLastSystemMessage = !!retry
+  const isLastSystemMessage = !!retry && message.role !== 'user'
 
   function injectLoadingDot(content: string) {
     if (isLoading && isLastSystemMessage) {
@@ -63,19 +67,31 @@ export const PreviewMessage = ({
     }
   }
 
-  function parseReasoningPart(content: string) {
-    return content.replace('<think>', THINK_START).replace('</think>', THINK_END)
-  }
-
   function getProcessedContent(content: string) {
     let processedContent = content
 
     processedContent = injectLoadingDot(processedContent)
 
-    processedContent = parseReasoningPart(processedContent)
+    // Ability to add more processing here
 
     return processedContent
   }
+
+  // Edits the last message and sends it
+  async function onEdit() {
+    setEditing(false)
+    setMessages((messages) => {
+      const index = messages.findIndex((m) => m.id === message.id);
+      if (index === -1) return messages;
+      const newMessages = [...messages];
+      newMessages[index] = { ...newMessages[index], content: editedContent };
+      return newMessages;
+    });
+
+    retry && retry({ headers: { 'retryMessageId': message.id } })
+  }
+
+  console.log("MESSAGE PARTS: ", message.parts)
 
   return (
     <motion.div
@@ -87,6 +103,7 @@ export const PreviewMessage = ({
       <div
         className={cx(
           'group-data-[role=user]/message:bg-gradient-to-t from-primary-variant to-primary-alternative group-data-[role=user]/message:selection:bg-primary-foreground group-data-[role=user]/message:selection:text-primary group-data-[role=user]/message:text-primary-foreground flex gap-4 group-data-[role=user]/message:px-4 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-s-3xl rounded-tr-3xl rounded-br-sm',
+          message.role === 'user' && 'mb-6' // Leave room for floating user message actions
         )}
       >
         {message.role === 'assistant' && (
@@ -94,70 +111,37 @@ export const PreviewMessage = ({
             <SparklesIcon size={14} />
           </div>
         )}
-        <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap">
+        <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap relative">
           {message.content && (
             <div className="flex flex-col gap-4">
-              {message.role === 'assistant' && <Markdown>{getProcessedContent(message.content)}</Markdown>}
+              {message.role === 'assistant' && (
+                <>{message.parts?.map((part, index) => {
+                  switch (part.type) {
+                    case 'reasoning':
+                      return (
+                        <ReasoningMessage
+                          key={index}
+                          content={part.reasoning}
+                          isLoading={isLoading} />
+                      )
+                    case 'text':
+                      return (
+                        <Markdown key={index}>
+                          {getProcessedContent(part.text)}
+                        </Markdown>
+                      )
+                }
+                })}
+                </>)}
               {message.role === 'user' && (
                 <div className="relative prose prose-default text-primary-foreground">
-                  <UserMessage content={message.content} />
+                  <UserMessage content={editedContent} isEditing={isEditing} setEditedContent={setEditedContent} onEdit={onEdit} />
                 </div>
               )}
             </div>
           )}
 
-          {message.toolInvocations && message.toolInvocations.length > 0 && (
-            <div className="flex flex-col gap-4">
-              {message.toolInvocations.map((toolInvocation) => {
-                const { toolName, toolCallId, state, args } = toolInvocation;
-
-                console.log("toolName", toolName)
-
-                if (state === 'result') {
-                  const { result } = toolInvocation;
-
-                  return (
-                    <div key={toolCallId}>
-                      {toolName === 'calculate' ? (
-                        <Calculate content={result} time={time} />
-                      ) : toolName === 'bing_web_search' ? (
-                        <Search content={result} time={time} />
-                      ) :
-                        toolName === 'browse' ? (
-                          <Browse content={result} time={time} />
-                        ) :
-                          toolName === 'wikipedia' ? (
-                            <Encyclopedia content={result} time={time} />
-                          )
-                            : (
-                              <pre>{JSON.stringify(result, null, 2)}</pre>
-                            )}
-                    </div>
-                  );
-                }
-                return (
-                  <div
-                    key={toolCallId}
-                  >
-                    {toolName === 'calculate' ? (
-                      <Calculate time={time} />
-                    ) : toolName === 'bing_web_search' ? (
-                      <Search time={time} />
-                    ) :
-                      toolName === 'browse' ? (
-                        <Browse time={time} />
-                      ) :
-                        toolName === 'wikipedia' ? (
-                          <Encyclopedia time={time} />
-                        )
-                          : null}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {attachments && attachments.length > 0 && !(message.toolInvocations && message.toolInvocations.length > 0) && (
+          {attachments && attachments.length > 0 && (
             <div className="flex flex-row flex-wrap gap-1 pb-2">
               {attachments.map((attachment, index) => (
                 <PreviewAttachment
@@ -169,7 +153,7 @@ export const PreviewMessage = ({
             </div>
           )}
 
-          <MessageActions
+          {message.role !== 'user' ? <AssistantMessageActions
             key={`action-${message.id}`}
             chatId={chatId}
             message={message}
@@ -177,6 +161,14 @@ export const PreviewMessage = ({
             isLoading={isLoading}
             retry={retry}
           />
+            : <UserMessageActions
+              key={`action-${message.id}`}
+              message={message}
+              isLoading={isLoading}
+              isEditing={isEditing}
+              setEditing={setEditing}
+              onEdit={retry ? onEdit : null}
+            />}
 
           {message.role === 'assistant' && !(message.toolInvocations && message.toolInvocations.length > 0) && (
             <MessageDetails
@@ -288,19 +280,58 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
   );
 };
 
-const UserMessage = ({ content }: { content: string }) => {
+const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content: string, isEditing: boolean, setEditedContent: (content: string) => void, onEdit: () => void }) => {
   const [expanded, setExpanded] = useState(false);
   const charLimit = 500;
   const isLong = content.length > charLimit;
   const truncatedContent = isLong ? content.substring(0, charLimit) + "..." : content;
+
+  const messageRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  //Adjust height on mount, so we do not cut off any text.
+  useEffect(() => {
+    if (textareaRef.current) {
+      adjustHeight();
+    }
+  }, [isEditing]);
+
+  const adjustHeight = () => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  };
 
   const toggleExpanded = () => {
     setExpanded(!expanded);
   };
 
 
+  if (isEditing) {
+    return (
+      <Textarea
+        ref={textareaRef}
+        value={content}
+        onChange={(event) => {
+          setEditedContent(event.target.value);
+        }}
+        rows={1}
+        autoFocus
+        className="border-0 resize-none text-base w-[70dvw] md:w-[640px] -mx-2 !rounded-s-2xl rounded-tr-2xl !ring-0"
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            onEdit();
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <div
+      ref={messageRef}
       className={cn('transition-transform duration-500', isLong && 'p-1')}
     >
       {expanded ? content : truncatedContent}
@@ -325,4 +356,38 @@ const UserMessage = ({ content }: { content: string }) => {
     </div>
   );
 };
+
+const ReasoningMessage = ({ content, isLoading }: { content: string, isLoading: boolean }) => {
+  if (!content || content === '') return null
+
+  return (
+    <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
+      <AccordionItem value="item-1">
+        <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4 underline-offset-2">
+          <span className="relative w-6">
+            {isLoading ? (
+              <span className="absolute flex top-1/2 -translate-y-1/2">
+                <span className="animate-spin">
+                  <LoaderIcon size={14} />
+                </span>
+              </span>
+            ) : (
+              <SparklesIcon size={14} />
+            )}
+          </span>
+          Reasoning
+          <span className='grow' />
+        </AccordionTrigger>
+        <AccordionContent>
+          <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
+            <span className="prose prose-default prose-sm">
+              {content}
+            </span>
+          </section>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
 

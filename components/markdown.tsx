@@ -23,7 +23,6 @@ import { directiveToMarkdown } from 'mdast-util-directive';
 
 // Memoize the components object
 const components: Partial<Components & {
-  think: React.ComponentPropsWithoutRef<any>
   edited: React.ComponentPropsWithoutRef<any>
   dot: React.ComponentPropsWithoutRef<any>
 }> = {
@@ -118,35 +117,6 @@ components.table = memo(({ node, children, ...props }) => (
 ));
 components.table.displayName = "Table";
 
-components.think = memo(({ loading, children }: { loading: boolean, children: React.ReactNode }) => (
-  <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
-    <AccordionItem value="item-1">
-      <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4 underline-offset-2">
-        <span className="relative w-6">
-          {loading ? (
-            <span className="absolute flex top-1/2 -translate-y-1/2">
-              <span className="animate-spin">
-                <LoaderIcon size={14} />
-              </span>
-            </span>
-          ) : (
-            <SparklesIcon size={14} />
-          )}
-        </span>
-        Reasoning
-        <span className='grow' />
-      </AccordionTrigger>
-      <AccordionContent>
-        <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
-          <span className="prose prose-default prose-sm">
-            {children}
-          </span>
-        </section>
-      </AccordionContent>
-    </AccordionItem>
-  </Accordion>
-));
-components.think.displayName = "ThinkComponent";
 
 components.dot = memo(() => (
   <span className="animate-pulse size-4 bg-foreground rounded-full inline-block align-middle ml-1 mb-0.5" />
@@ -266,18 +236,6 @@ const remarkDirectiveComponent = () => {
           };
         }
 
-        if (
-          node.type === 'containerDirective' && node.name === 'think'
-        ) {
-
-          node.tagName = "think"
-          node.data = {
-            hName: 'think',
-            hProperties: {
-              loading: parent.children.length <= 1 ? true.toString() : undefined, // Reasoning is always at top
-            },
-          };
-        }
       } catch (error) {
         console.error("Error parsing directives: ", error)
       }

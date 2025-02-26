@@ -86,8 +86,13 @@ export interface ParsedSettings {
   };
 }
 
-export enum ChatTools {
+export enum ChatToolTypes {
   WEB_SEARCH = "Web search",
   TURBO = "Turbo",
-  PRICE = "Price"
+  PRICE = "Price",
+  EFFORT = "Effort",
 }
+
+export type ChatTool = ChatToolTypes | Partial<Record<ChatToolTypes, string>>;
+
+// ChatTool[] should be able to look like this: [ChatToolType.WEB_SEARCH, ChatToolType.EFFORT: 'custom value']

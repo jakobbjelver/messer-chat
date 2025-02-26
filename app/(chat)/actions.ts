@@ -10,7 +10,7 @@ import { auth } from '../(auth)/auth';
 import { deleteKnowledgeBase, getSettingsByUserId, saveKnowledgeBase, upsertSettings, updateUserName, getStatsByUserId, getChunksByFilePaths } from '@/lib/db/queries';
 import urlMetadata from 'url-metadata';
 import { chatTitlePrompt, referenceStyleSystemPrompt } from '@/lib/ai/prompts';
-import { ChatTools, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
+import { ChatTool, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
 import { DBSettings } from '@/lib/db/schema';
 import { convertToDBSettings, convertToUISettings } from '@/lib/utils';
 import { google } from '@ai-sdk/google';
@@ -47,7 +47,7 @@ export async function getModelId() {
   return selectedModelId
 }
 
-export async function saveChatTools(chatTools: ChatTools[]) {
+export async function saveChatTools(chatTools: ChatTool[]) {
   const cookieStore = await cookies();
   cookieStore.set('chat-tools', JSON.stringify(chatTools));
 }
@@ -56,10 +56,10 @@ export async function getChatTools() {
   const cookieStore = await cookies();
   const chatToolsFromCookie = cookieStore.get('chat-tools')?.value;
 
-  let chatTools: ChatTools[] = []; // Initialize directly as an empty array
+  let chatTools: ChatTool[] = []; // Initialize directly as an empty array
 
   try {
-    chatTools = chatToolsFromCookie ? JSON.parse(chatToolsFromCookie) as ChatTools[] : []
+    chatTools = chatToolsFromCookie ? JSON.parse(chatToolsFromCookie) as ChatTool[] : []
   } catch (error) {
     console.error("Failed to parse knowledge base ids from cookie: ", error)
   }

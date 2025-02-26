@@ -14,6 +14,7 @@ export default async function Page() {
   return (
     <Chat
       id={id}
+      key={id || 'no-chat'} // This makes it possible to reset the chat error when there is no ID (on first message)
       dataMessages={[]}
       selectedModelId={selectedModelId}
       selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}

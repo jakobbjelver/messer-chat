@@ -80,7 +80,8 @@ export const message = pgTable('Message', {
     .notNull()
     .references(() => chat.id, { onDelete: 'cascade' }),
   role: varchar('role').notNull(),
-  content: json('content').notNull(),
+  content: text('content').notNull(),
+  parts: json('parts').array().notNull(),
   createdAt: timestamp('createdAt').notNull(),
   data: json('data').$type<Record<string, Record<string, JSONValue>>>(),
 });
@@ -118,3 +119,6 @@ export const vote = pgTable(
 );
 
 export type Vote = InferSelectModel<typeof vote>;
+
+// Change type from json to string for content column
+// Add parts column

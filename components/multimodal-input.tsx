@@ -24,22 +24,23 @@ import {
 import { toast } from 'sonner';
 import { useLocalStorage, useWindowSize } from 'usehooks-ts';
 
-import { cn, sanitizeUIMessages } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { ArrowUp, BoltIcon, ChevronLeft, ChevronRight, CoinsIcon, GlobeIcon, Paperclip, WrenchIcon, ZapIcon } from 'lucide-react';
+import { ArrowUp, BoltIcon, ChevronLeft, ChevronRight, CoinsIcon, GlobeIcon, LightbulbIcon, Paperclip, WrenchIcon, ZapIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { models } from '@/lib/ai/models';
 import { BetterTooltip } from './ui/tooltip';
 import { Hotkeys } from '@/lib/config/hotkeys-config';
 import useHotkeys from '@/hooks/use-hotkeys';
 import { Toggle } from './ui/toggle';
-import { ChatTools } from '@/types';
+import { ChatTool, ChatToolTypes } from '@/types';
 import { saveChatTools } from '@/app/(chat)/actions';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 const suggestedActions = [
   {
@@ -91,25 +92,10 @@ export function MultimodalInput({
   ) => void;
   className?: string;
   selectedModelId: string;
-  selectedChatTools: ChatTools[]
+  selectedChatTools: ChatTool[]
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
-
-  const [optimisticChatTools, setOptimisticChatTools] = useOptimistic(selectedChatTools);
-
-  const handleChatToolChange = useCallback((isActive: boolean, tool: ChatTools) => {
-    startTransition(() => {
-      setOptimisticChatTools((prev) => {
-        const updatedTools = isActive
-          ? [...prev, tool]
-          : prev.filter((t) => t !== tool);
-
-        saveChatTools(updatedTools);
-        return updatedTools;
-      });
-    });
-  }, [startTransition, setOptimisticChatTools, saveChatTools]); // Dependencies
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -435,7 +421,6 @@ export function MultimodalInput({
           onClick={(event) => {
             event.preventDefault();
             stop();
-            setMessages((messages) => sanitizeUIMessages(messages));
           }}
         >
           <StopIcon size={14} />
@@ -477,41 +462,47 @@ export function ChatToolbar({
   selectedChatTools,
   selectedModelId,
 }: {
-  selectedChatTools: ChatTools[],
+  selectedChatTools: ChatTool[],
   selectedModelId: string
 }) {
 
   const [isExpanded, setExpanded] = useState(false)
   const [optimisticChatTools, setOptimisticChatTools] = useOptimistic(selectedChatTools);
 
-  const [canUseSearch, canUseTurbo, canUsePrice] = useMemo(() => {
+  const [canUseSearch, canUseTurbo, canUsePrice, canUseEffort] = useMemo(() => {
     const selectedModel = models.find(model => model.id === selectedModelId)
-    const canUseSearch = selectedModel?.capabilities.other.includes(ChatTools.WEB_SEARCH)
 
+    const canUseSearch = selectedModel?.capabilities.other.includes(ChatToolTypes.WEB_SEARCH)
     const canUseTurbo = selectedModel?.stats.isOpenRouter
     const canUsePrice = selectedModel?.stats.isOpenRouter
+    const canUseEffort = selectedModel?.capabilities.other.includes(ChatToolTypes.EFFORT)
 
-    return [canUseSearch, canUseTurbo, canUsePrice]
+    return [canUseSearch, canUseTurbo, canUsePrice, canUseEffort]
   }, [selectedModelId])
 
-  const handleChatToolChange = useCallback((isActive: boolean, tool: ChatTools) => {
+  const handleChatToolChange = (isActive: boolean, tool: ChatTool) => {
     startTransition(() => {
+      let updatedTools: ChatTool[] = []
       setOptimisticChatTools((prev) => {
-        const updatedTools = isActive
+        updatedTools = isActive
           ? [...prev, tool]
           : prev.filter((t) => t !== tool);
 
-        saveChatTools(updatedTools);
         return updatedTools;
       });
+      saveChatTools(updatedTools);
     });
-  }, [startTransition, setOptimisticChatTools, saveChatTools]); // Dependencies
+  }
 
   const { width: windowWidth } = useWindowSize();
 
   const isMobile = windowWidth < 768
 
-  if (!canUsePrice && !canUseSearch && !canUseTurbo) return null
+  const effortValue = optimisticChatTools.find(
+    tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
+  ) as Record<ChatToolTypes, string> | undefined;
+
+  if (!canUsePrice && !canUseSearch && !canUseTurbo && !canUseEffort) return null
 
   return (
     <div className='absolute left-2 bottom-2 grid grid-flow-col gap-1.5 overflow-auto'>
@@ -527,33 +518,33 @@ export function ChatToolbar({
       {canUseSearch &&
         <Toggle
           variant="outline"
-          className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200',
-            optimisticChatTools.includes(ChatTools.WEB_SEARCH) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-            isExpanded ? 'translate-x-0' : '-translate-x-72 static',
+          className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
+            optimisticChatTools.includes(ChatToolTypes.WEB_SEARCH) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+            isExpanded ? 'translate-x-0' : '-translate-x-80 static',
             isMobile && 'w-8')}
-          pressed={optimisticChatTools.includes(ChatTools.WEB_SEARCH)}
+          pressed={optimisticChatTools.includes(ChatToolTypes.WEB_SEARCH)}
           onPressedChange={(pressed) => {
-            handleChatToolChange(pressed, ChatTools.WEB_SEARCH)
+            handleChatToolChange(pressed, ChatToolTypes.WEB_SEARCH)
           }}>
           <GlobeIcon size={18} />
           {!isMobile && 'Search'}
         </Toggle>
       }
-      <ToggleGroup 
-      type="single"
-      onValueChange={(values) => {
-        handleChatToolChange(values.includes(ChatTools.PRICE), ChatTools.PRICE)
-        handleChatToolChange(values.includes(ChatTools.TURBO), ChatTools.TURBO)
-      }}>
+      <ToggleGroup
+        type="single"
+        onValueChange={(values) => {
+          handleChatToolChange(values.includes(ChatToolTypes.PRICE), ChatToolTypes.PRICE)
+          handleChatToolChange(values.includes(ChatToolTypes.TURBO), ChatToolTypes.TURBO)
+        }}>
         {canUseTurbo &&
           <ToggleGroupItem
             variant="outline"
-            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200',
-              optimisticChatTools.includes(ChatTools.TURBO) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-              isExpanded ? 'translate-x-0' : '-translate-x-72 static',
+            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
+              optimisticChatTools.includes(ChatToolTypes.TURBO) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+              isExpanded ? 'translate-x-0' : '-translate-x-96 static',
               isMobile && 'w-8')}
-            value={ChatTools.TURBO}
-            >
+            value={ChatToolTypes.TURBO}
+          >
             <ZapIcon size={18} />
             {!isMobile && 'Turbo'}
           </ToggleGroupItem>
@@ -561,17 +552,49 @@ export function ChatToolbar({
         {canUsePrice &&
           <ToggleGroupItem
             variant="outline"
-            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground transition-all duration-200',
-              optimisticChatTools.includes(ChatTools.PRICE) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-              isExpanded ? 'translate-x-0' : '-translate-x-72 static',
+            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
+              optimisticChatTools.includes(ChatToolTypes.PRICE) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+              isExpanded ? 'translate-x-0' : '-translate-x-96 static',
               isMobile && 'w-8')}
-            value={ChatTools.PRICE}
+            value={ChatToolTypes.PRICE}
           >
             <CoinsIcon size={18} />
             {!isMobile && 'Price'}
           </ToggleGroupItem>
         }
       </ToggleGroup>
+      {canUseEffort &&
+
+        <DropdownMenu >
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full bg-transparent ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
+                isExpanded ? 'translate-x-0' : '-translate-x-96 static',
+                isMobile && 'w-8')}
+            >
+              <LightbulbIcon size={18} />
+              {!isMobile && 'Effort'}
+              {!isMobile && <span className="text-xs font-mono font-semibold bg-card rounded-lg px-1.5 py-0.5">
+                {(effortValue?.[ChatToolTypes.EFFORT] || 'mid').toUpperCase()}
+              </span>}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-fit">
+            <DropdownMenuLabel>Reasoning effort</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioGroup
+              value={effortValue?.[ChatToolTypes.EFFORT] || 'mid'}
+              onValueChange={(value) => {
+                handleChatToolChange(true, { [ChatToolTypes.EFFORT]: value })
+              }}>
+              <DropdownMenuRadioItem value="high">High</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="mid">Mid</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="low">Low</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
     </div>
   );
 }

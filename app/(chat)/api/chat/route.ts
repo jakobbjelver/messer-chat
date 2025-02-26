@@ -44,7 +44,7 @@ import TurndownService from 'turndown';
 import _ from 'lodash'
 import { Chat } from '@/lib/db/schema';
 import { formatDuration, interval, intervalToDuration } from 'date-fns';
-import { ChatTools, SettingsReferenceStyles } from '@/types';
+import { ChatTool, ChatToolTypes, SettingsReferenceStyles } from '@/types';
 
 export const maxDuration = 60;
 
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
     messages: Array<Message>;
     modelId: string;
     selectedKnowledgeBaseIds: string[] | [];
-    chatTools: ChatTools[]
+    chatTools: ChatTool[]
   } = await request.json()
     .catch((error) => {
       console.error("Failed parsing request body: ", error)
@@ -212,6 +212,7 @@ export async function POST(request: Request) {
           id: generateUUID(),
           createdAt: new Date(),
           chatId: id,
+          parts: [{type: "text", text: userMessage.content}],
           data: {
             fileAttachments: {
               value: latestFileAttachments || ''
@@ -267,20 +268,21 @@ export async function POST(request: Request) {
             },
           },
           experimental_transform: smoothStream({ chunking: 'word' }),
+          experimental_generateMessageId: generateUUID,
           maxSteps: 4,
           maxRetries: 5,
           tools,
-          onFinish: async ({ response, usage, experimental_providerMetadata, request }) => {
+          onFinish: async ({ response, usage, reasoning, providerMetadata, request }) => {
             if (session.user?.id) {
 
-              console.log("experimental_providerMetadata", experimental_providerMetadata)
-              console.log("response", response)
+              console.log("reasoning", reasoning)
 
               try {
-                const responseMessagesWithoutIncompleteToolCalls =
-                  sanitizeResponseMessages(response.messages);
-
-                if (responseMessagesWithoutIncompleteToolCalls.length === 0) return
+                const sanitizedResponseMessages = sanitizeResponseMessages({
+                  messages: response.messages,
+                  reasoning,
+                });
+                if (sanitizedResponseMessages.length === 0) return
 
                 let cost: number = 0
                 if (model.stats.isOpenRouter) {
@@ -289,7 +291,8 @@ export async function POST(request: Request) {
 
                 // Save new assistant
                 await saveMessages({
-                  messages: responseMessagesWithoutIncompleteToolCalls.map((message) => {
+                  messages: sanitizedResponseMessages.map((message) => {
+
                     const messageId = retryMessageId || generateUUID();
 
                     if (message.role === 'assistant') {
@@ -298,7 +301,7 @@ export async function POST(request: Request) {
                       });
                     }
 
-                    const searchGroundingValue = getValueFromProviderMetadata('groundingMetadata', experimental_providerMetadata)
+                    const searchGroundingValue = getValueFromProviderMetadata('groundingMetadata', providerMetadata)
                     const knowledgeBaseValue = getKnowledgeBaseNamesFromRequestBody(request.body || '')
 
                     const endTime = new Date()
@@ -306,9 +309,9 @@ export async function POST(request: Request) {
                     const duration = intervalToDuration(intervalTime)
 
                     // Only actually used tool if it was activated AND capable by the model
-                    const usedSearch = chatTools.includes(ChatTools.WEB_SEARCH) && model.capabilities.other.includes(ChatTools.WEB_SEARCH)
-                    const usedTurbo = chatTools.includes(ChatTools.TURBO) && model.capabilities.other.includes(ChatTools.TURBO)
-                    const usedPrice = chatTools.includes(ChatTools.PRICE) && model.capabilities.other.includes(ChatTools.PRICE)
+                    const usedSearch = chatTools.includes(ChatToolTypes.WEB_SEARCH) && model.capabilities.other.includes(ChatToolTypes.WEB_SEARCH)
+                    const usedTurbo = chatTools.includes(ChatToolTypes.TURBO) && model.capabilities.other.includes(ChatToolTypes.TURBO)
+                    const usedPrice = chatTools.includes(ChatToolTypes.PRICE) && model.capabilities.other.includes(ChatToolTypes.PRICE)
 
                     const extraData = {
                       usage,
@@ -321,14 +324,8 @@ export async function POST(request: Request) {
                       webSearch: {
                         value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : usedSearch ? {} : ''
                       },
-                      turbo: {
-                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : usedSearch ? {} : ''
-                      },
-                      price: {
-                        value: !_.isEmpty(searchGroundingValue) ? searchGroundingValue : usedSearch ? {} : ''
-                      },
                       chatTools: {
-                        value: [usedTurbo && ChatTools.TURBO, usedPrice && ChatTools.PRICE].filter(e => e !== undefined)
+                        value: [usedTurbo && ChatToolTypes.TURBO, usedPrice && ChatToolTypes.PRICE].filter(e => e !== false) as ChatTool[]
                       },
                       timeToRespond: {
                         value: formatDuration(duration)
@@ -351,6 +348,7 @@ export async function POST(request: Request) {
                       chatId: id,
                       role: message.role,
                       content: message.content,
+                      parts: message.parts ?? [],
                       createdAt: new Date(),
                       data: extraData // Add to persistant storage (DB)
                     };

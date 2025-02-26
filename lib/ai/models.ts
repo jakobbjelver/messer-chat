@@ -1,4 +1,4 @@
-import { ChatTools } from "@/types";
+import { ChatToolTypes } from "@/types";
 
 export enum ModelProvider {
   GOOGLE = 'google',
@@ -90,7 +90,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
+      other: [ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
     }
   },
   {
@@ -129,7 +129,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
+      other: [ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
     }
   },
   {
@@ -285,7 +285,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Chain of thought', ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
+      other: ['Chain of thought', ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
 
     }
   },
@@ -325,7 +325,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
+      other: [ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
     }
   },
   {
@@ -403,12 +403,12 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [ChatTools.WEB_SEARCH, ChatTools.TURBO, ChatTools.PRICE],
+      other: [ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
     }
   },
 ] as const;
 
 export const DEFAULT_MODEL_NAME: string = 'gemini-2.0-flash';
-export const DEFAULT_MODEL_NAME_LIGHT: string = 'gemini-2.0-flash-lite-preview-02-05'
+export const DEFAULT_MODEL_NAME_LIGHT: string = 'gemini-2.0-flash-lite'
 export const DEFAULT_MODEL_PROVIDER: ModelProvider = ModelProvider.GOOGLE;
 export const DEFAULT_EMBEDDING_NAME: string = 'text-embedding-004';

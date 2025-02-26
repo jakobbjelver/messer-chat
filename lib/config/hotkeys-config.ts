@@ -14,6 +14,7 @@ export enum Hotkeys {
     UPDATE_SHARED_CHAT = 'mod+alt+shift+s', //
     ATTACH_FILES = 'mod+alt+shift+a',  //
     RETRY_MESSAGE = 'mod+alt+r', //
+    EDIT_MESSAGE = 'mod+alt+e', //
     DESELECT_KNOWLEDGE_BASES = 'mod+alt+shift+k' //
 }
 
@@ -23,6 +24,7 @@ export const HotkeyCategories = {
         SELECT_MODEL: Hotkeys.SELECT_MODEL,
         ATTACH_FILES: Hotkeys.ATTACH_FILES,
         RETRY_MESSAGE: Hotkeys.RETRY_MESSAGE,
+        EDIT_MESSAGE: Hotkeys.EDIT_MESSAGE,
     },
     interface: {
         TOGGLE_SETTINGS: Hotkeys.TOGGLE_SETTINGS,

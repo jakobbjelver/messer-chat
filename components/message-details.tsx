@@ -8,7 +8,7 @@ import { cn, getValueFromMessageData } from '@/lib/utils';
 import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 import React from 'react';
 import useStopwatch from '@/hooks/use-stopwatch';
-import { ChatTools } from '@/types';
+import { ChatTool, ChatToolTypes } from '@/types';
 
 type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
 
@@ -26,7 +26,7 @@ export const MessageDetails = ({
     const webSearch = getValueFromMessageData(message?.data, 'webSearch') as GoogleGenerativeAIGroundingMetadata | Object | undefined
     const timeToRespond = getValueFromMessageData(message?.data, 'timeToRespond') as string | undefined
     const modelData = getValueFromMessageData(message?.data, 'model')
-    const chatTools = getValueFromMessageData(message?.data, 'chatTools') as ChatTools[] | undefined
+    const chatTools = getValueFromMessageData(message?.data, 'chatTools') as ChatTool[] | undefined
 
     // Used to be just label, now also with ID
     const model = typeof modelData === 'string' ? modelData as string : (modelData as { label: string, id: string } | undefined)?.label ?? ''
@@ -62,8 +62,8 @@ export const MessageDetails = ({
             text: webSearch ? <p>Searched</p> : null
         },
         {
-            icon: chatTools?.includes(ChatTools.TURBO) ? ZapIcon : CoinsIcon,
-            text: !isLoading && chatTools?.includes(ChatTools.TURBO) ? <p>Turbo</p> : !isLoading && chatTools?.includes(ChatTools.PRICE) ? <p>Price</p> : null
+            icon: chatTools?.includes(ChatToolTypes.TURBO) ? ZapIcon : CoinsIcon,
+            text: !isLoading && chatTools?.includes(ChatToolTypes.TURBO) ? <p>Turbo</p> : !isLoading && chatTools?.includes(ChatToolTypes.PRICE) ? <p>Price</p> : null
         },
         {
             icon: LibraryBigIcon,

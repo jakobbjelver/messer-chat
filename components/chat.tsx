@@ -1,8 +1,8 @@
 'use client';
 
 import type { Attachment, ChatRequestOptions, JSONValue, LanguageModelUsage } from 'ai';
-import { useChat } from 'ai/react';
-import React, { ReactNode, useState } from 'react';
+import { useChat } from '@ai-sdk/react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 
 import { ChatHeader } from '@/components/chat-header';
@@ -17,7 +17,7 @@ import { unstable_serialize } from 'swr/infinite';
 import useStopwatch from '@/hooks/use-stopwatch';
 import { ArrowDownIcon, ArrowUp01Icon, ArrowUpIcon } from 'lucide-react';
 import { Button } from './ui/button';
-import { ChatTools } from '@/types';
+import { ChatTool } from '@/types';
 
 export function Chat({
   id,
@@ -30,7 +30,7 @@ export function Chat({
   dataMessages: Array<Message>;
   selectedModelId: string;
   selectedKnowledgeBaseIds: string[] | [];
-  chatTools: ChatTools[]
+  chatTools: ChatTool[]
 }) {
 
 
@@ -47,14 +47,15 @@ export function Chat({
     reload,
     setInput,
     append,
-    isLoading,
+    status,
     stop,
     error,
     data: streamingData,
   } = useChat({
-    body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds, chatTools},
+    body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds, chatTools },
     initialMessages,
     experimental_throttle: 100,
+    sendExtraMessageFields: true,
     maxSteps: 3,
     onFinish: () => {
       mutate(
@@ -71,6 +72,15 @@ export function Chat({
       revalidateOnFocus: false,
     }
   );
+
+  // Clear messages if error on first render (to be able to navigate to / when no id is present)
+  useEffect(() => {
+    if (error) {
+      setMessages([])
+    }
+  }, []);
+
+  const isLoading = status === 'streaming' || status === 'submitted';
 
   const { time: stopwatchTime } = useStopwatch(isLoading);
 
@@ -110,8 +120,10 @@ export function Chat({
 
         {messages.length === 0 && <Overview />}
 
-        {messages.map((message, index) => {
-          const isLastMessage = messages.length - 1 === index;
+        {messages.map((message, index, arr) => {
+          const isLastMessage = arr.length - 1 === index;
+          const lastUserMessage = [...arr].reverse().find(msg => msg.role === 'user');
+          const isLastUserMessage = message.id === lastUserMessage?.id;
           const isUserMessage = message.role === 'user';
 
           return (
@@ -119,13 +131,14 @@ export function Chat({
               <PreviewMessage
                 chatId={id}
                 message={message}
+                setMessages={setMessages}
                 isLoading={isLoading && isLastMessage}
                 vote={
                   votes
                     ? votes.find((vote) => vote.messageId === message.id)
                     : undefined
                 }
-                retry={isLastMessage && !isUserMessage ? reload : null}
+                retry={isLastMessage || isLastUserMessage ? reload : null}
                 time={isLastMessage && !isUserMessage ? stopwatchTime : null}
               />
             </ErrorBoundary>
