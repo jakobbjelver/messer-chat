@@ -43,7 +43,7 @@ export const PreviewMessage = ({
 }: {
   chatId: string;
   message: Message;
-  setMessages: (messages: Message[] | ((messages: Message[]) => Message[])) => void;
+  setMessages: ((messages: Message[] | ((messages: Message[]) => Message[])) => void) | null;
   vote: Vote | undefined;
   isLoading: boolean;
   retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null,
@@ -80,7 +80,7 @@ export const PreviewMessage = ({
   // Edits the last message and sends it
   async function onEdit() {
     setEditing(false)
-    setMessages((messages) => {
+    setMessages && setMessages((messages) => {
       const index = messages.findIndex((m) => m.id === message.id);
       if (index === -1) return messages;
       const newMessages = [...messages];

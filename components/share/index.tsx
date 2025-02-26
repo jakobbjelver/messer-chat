@@ -65,6 +65,7 @@ export function Share({
                         key={message.id}
                         chatId={chat.id}
                         message={message}
+                        setMessages={null}
                         isLoading={false}
                         vote={undefined} // No vote (should disable)
                         retry={null} // No retry
