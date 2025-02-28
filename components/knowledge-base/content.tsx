@@ -18,13 +18,14 @@ import { columns } from "./columns";
 import { KnowledgeBase as KnowledgeBaseType } from "@/lib/db/schema";
 import { Dispatch, Key, SetStateAction, useActionState, useEffect, useState } from "react";
 import { Input } from "../ui/input";
-import { addKnowledgeBase, KnowledgeBaseActionState, removeKnowledgeBase, saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions";
+import { addKnowledgeBase, KnowledgeBaseActionState, removeKnowledgeBase } from "@/app/(chat)/actions";
 import { toast } from "sonner";
 import Form from "next/form";
 import { LoaderIcon } from "../icons";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import { ListBlobResultBlob } from "@vercel/blob";
+import { useLocalStorage } from "usehooks-ts";
 
 export const KnowledgeBaseContent = ({
     onSelect,
@@ -48,6 +49,7 @@ export const KnowledgeBaseContent = ({
 
     const [isNew, setIsNew] = useState<boolean>(false)
     const [isDeleting, setDeleting] = useState<boolean>(false)
+    const [_, saveSelectedKnowledgeBaseIds] = useLocalStorage<string[]>('knowledge-base-ids', [])
 
     const [state, formAction] = useActionState<KnowledgeBaseActionState, FormData>(
         addKnowledgeBase,

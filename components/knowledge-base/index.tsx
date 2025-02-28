@@ -14,11 +14,11 @@ import { Badge } from "../ui/badge";
 import { KnowledgeBaseContent } from "./content";
 import { FilesContent } from "./files";
 import { useDialog } from "@/hooks/use-dialog";
-import { saveSelectedKnowledgeBaseIds } from "@/app/(chat)/actions";
 import { BetterTooltip } from "../ui/tooltip";
 import useHotkeys from "@/hooks/use-hotkeys";
 import { Hotkeys } from "@/lib/config/hotkeys-config";
 import { toast } from "sonner";
+import { useLocalStorage } from "usehooks-ts";
 
 export const KnowledgeBase = ({
     selectedKnowledgeBaseIds,
@@ -27,12 +27,11 @@ export const KnowledgeBase = ({
 }) => {
 
     const [selectedKnowledgeBase, setSelectedKnowledgeBase] = useState<KnowledgeBaseType | null>(null)
-    const [inUseIds, setInUseIds] = useState<string[]>(selectedKnowledgeBaseIds)
+    const [inUseIds, setInUseIds] = useLocalStorage<string[]>('knowledge-base-ids', [])
 
     const { open, toggleDialog } = useDialog('knowledge-base')
 
     const deselectAllKnowledgeBaseIds = async () => {
-        saveSelectedKnowledgeBaseIds([])
         setInUseIds([])
         toast.success("All knowledge bases deselected")
     }
@@ -44,13 +43,8 @@ export const KnowledgeBase = ({
 
     useHotkeys(hotkeys);
 
-    const handleOpenChange = async (isOpen: boolean) => {
-        toggleDialog();
-        !isOpen && await saveSelectedKnowledgeBaseIds(inUseIds) // Only save on close
-    };
-
     return (
-        <Dialog onOpenChange={handleOpenChange} defaultOpen={open} open={open}>
+        <Dialog onOpenChange={() => toggleDialog()} defaultOpen={open} open={open}>
             <BetterTooltip content="Knowledge bases">
                 <DialogTrigger asChild>
                     <Button
@@ -59,9 +53,9 @@ export const KnowledgeBase = ({
                         className="relative md:size-8 size-10"
                     >
                         <LibraryBig />
-                        {selectedKnowledgeBaseIds?.length ?
+                        {inUseIds?.length ?
                             <Badge variant={'secondary'} className="absolute -top-2 -right-2 px-2 scale-75 font-mono">
-                                {selectedKnowledgeBaseIds.length}
+                                {inUseIds.length}
                             </Badge> : null}
                     </Button>
                 </DialogTrigger>

@@ -6,7 +6,8 @@ export enum ModelProvider {
   X_AI = 'xai',
   DEEP_SEEK = 'deepseek',
   GROQ = 'groq',
-  QWEN = 'qwen'
+  QWEN = 'qwen',
+  ANTHROPIC = 'anthropic'
 }
 
 export interface Model {
@@ -129,7 +130,46 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: ['Reasoning', ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+    }
+  },
+  {
+    id: 'claude-3.7-sonnet',
+    label: 'Claude 3.7 Sonnet Thinking',
+    apiIdentifier: 'claude-3.7-sonnet',
+    provider: ModelProvider.OPEN_AI,
+    shortDescription: 'Best-in-class for advanced reasoning use cases.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 200000,
+      size: null,
+      pricing: {
+        input: 3,
+        output: 15,
+        blended: 9
+      },
+      throughput: 60.27,
+      latency: 1.26,
+      longDescription: "Claude 3.7 Sonnet is an advanced large language model with improved reasoning, coding, and problem-solving capabilities.",
+      isOpenSource: false,
+      isExperimental: false,
+      isOpenRouter: true,
+      benchmarks: {
+        global: 76.10,
+        reason: 87.83,
+        code: 74.54,
+        math: 79.00,
+        science: 74.05,
+        language: 59.93,
+        instruction: 81.25
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: ['Reasoning', ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
     }
   },
   {
@@ -285,7 +325,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Chain of thought', ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: ['Reasoning', ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
 
     }
   },
@@ -364,7 +404,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Chain of thought'],
+      other: ['Reasoning'],
     }
   },
   {

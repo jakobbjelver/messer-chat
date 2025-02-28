@@ -38,7 +38,6 @@ import { Hotkeys } from '@/lib/config/hotkeys-config';
 import useHotkeys from '@/hooks/use-hotkeys';
 import { Toggle } from './ui/toggle';
 import { ChatTool, ChatToolTypes } from '@/types';
-import { saveChatTools } from '@/app/(chat)/actions';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
@@ -467,7 +466,7 @@ export function ChatToolbar({
 }) {
 
   const [isExpanded, setExpanded] = useState(false)
-  const [optimisticChatTools, setOptimisticChatTools] = useOptimistic(selectedChatTools);
+  const [chatTools, setChatTools] = useLocalStorage<ChatTool[]>('chat-tools', []); // Use useLocalStorage
 
   const [canUseSearch, canUseTurbo, canUsePrice, canUseEffort] = useMemo(() => {
     const selectedModel = models.find(model => model.id === selectedModelId)
@@ -480,25 +479,51 @@ export function ChatToolbar({
     return [canUseSearch, canUseTurbo, canUsePrice, canUseEffort]
   }, [selectedModelId])
 
-  const handleChatToolChange = (isActive: boolean, tool: ChatTool) => {
-    startTransition(() => {
-      let updatedTools: ChatTool[] = []
-      setOptimisticChatTools((prev) => {
-        updatedTools = isActive
-          ? [...prev, tool]
-          : prev.filter((t) => t !== tool);
+  const handleActiveChatToolChange = (isActive: boolean, tool: ChatTool) => {
+    setChatTools((prev) => {
+      const updatedTools = isActive
+        ? [...prev, tool]
+        : prev.filter((t) => t !== tool);
 
-        return updatedTools;
-      });
-      saveChatTools(updatedTools);
+      return updatedTools;
     });
-  }
+  };
+
+  const handleValueChatToolChange = (tool: ChatTool) => {
+    setChatTools((prev) => {
+      // 1. Get the *type* of the incoming tool.  We assume the tool
+      //    is an object with a *single* key (e.g., { [ChatToolTypes.EFFORT]: 'high' }).
+      const toolType = Object.keys(tool)[0] as ChatToolTypes;
+
+      // 2. Check if a tool of the same type already exists.
+      const existingToolIndex = prev.findIndex(
+        (existingTool) =>
+          typeof existingTool === 'object' &&
+          Object.keys(existingTool)[0] === toolType
+      );
+
+      // 3. Create a copy of the previous tools array.  We *must* create a new
+      //    array for React to detect the state change.
+      const updatedTools = [...prev];
+
+      // 4. If the tool exists, replace it.  Otherwise, add it.
+      if (existingToolIndex !== -1) {
+        // Replace the existing tool at the found index.
+        updatedTools[existingToolIndex] = tool;
+      } else {
+        // Add the new tool to the end of the array.
+        updatedTools.push(tool);
+      }
+
+      return updatedTools;
+    });
+  };
 
   const { width: windowWidth } = useWindowSize();
 
   const isMobile = windowWidth < 768
 
-  const effortValue = optimisticChatTools.find(
+  const effortValue = chatTools.find(
     tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
   ) as Record<ChatToolTypes, string> | undefined;
 
@@ -519,12 +544,12 @@ export function ChatToolbar({
         <Toggle
           variant="outline"
           className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-            optimisticChatTools.includes(ChatToolTypes.WEB_SEARCH) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-            isExpanded ? 'translate-x-0' : '-translate-x-80 static',
+            chatTools.includes(ChatToolTypes.WEB_SEARCH) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+            isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
             isMobile && 'w-8')}
-          pressed={optimisticChatTools.includes(ChatToolTypes.WEB_SEARCH)}
+          pressed={chatTools.includes(ChatToolTypes.WEB_SEARCH)}
           onPressedChange={(pressed) => {
-            handleChatToolChange(pressed, ChatToolTypes.WEB_SEARCH)
+            handleActiveChatToolChange(pressed, ChatToolTypes.WEB_SEARCH)
           }}>
           <GlobeIcon size={18} />
           {!isMobile && 'Search'}
@@ -533,15 +558,15 @@ export function ChatToolbar({
       <ToggleGroup
         type="single"
         onValueChange={(values) => {
-          handleChatToolChange(values.includes(ChatToolTypes.PRICE), ChatToolTypes.PRICE)
-          handleChatToolChange(values.includes(ChatToolTypes.TURBO), ChatToolTypes.TURBO)
+          handleActiveChatToolChange(values.includes(ChatToolTypes.PRICE), ChatToolTypes.PRICE)
+          handleActiveChatToolChange(values.includes(ChatToolTypes.TURBO), ChatToolTypes.TURBO)
         }}>
         {canUseTurbo &&
           <ToggleGroupItem
             variant="outline"
             className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-              optimisticChatTools.includes(ChatToolTypes.TURBO) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-              isExpanded ? 'translate-x-0' : '-translate-x-96 static',
+              chatTools.includes(ChatToolTypes.TURBO) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+              isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
               isMobile && 'w-8')}
             value={ChatToolTypes.TURBO}
           >
@@ -553,8 +578,8 @@ export function ChatToolbar({
           <ToggleGroupItem
             variant="outline"
             className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-              optimisticChatTools.includes(ChatToolTypes.PRICE) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-              isExpanded ? 'translate-x-0' : '-translate-x-96 static',
+              chatTools.includes(ChatToolTypes.PRICE) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+              isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
               isMobile && 'w-8')}
             value={ChatToolTypes.PRICE}
           >
@@ -570,23 +595,22 @@ export function ChatToolbar({
             <Button
               variant="outline"
               className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full bg-transparent ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-                isExpanded ? 'translate-x-0' : '-translate-x-96 static',
+                (effortValue?.[ChatToolTypes.EFFORT] !== 'mid' && !!effortValue?.[ChatToolTypes.EFFORT]) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
+                isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
                 isMobile && 'w-8')}
             >
               <LightbulbIcon size={18} />
               {!isMobile && 'Effort'}
-              {!isMobile && <span className="text-xs font-mono font-semibold bg-card rounded-lg px-1.5 py-0.5">
+              {!isMobile && <span className="text-[0.65rem] font-mono font-bold  bg-card/70 rounded-lg px-1.5 py-0">
                 {(effortValue?.[ChatToolTypes.EFFORT] || 'mid').toUpperCase()}
               </span>}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-fit">
-            <DropdownMenuLabel>Reasoning effort</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             <DropdownMenuRadioGroup
               value={effortValue?.[ChatToolTypes.EFFORT] || 'mid'}
               onValueChange={(value) => {
-                handleChatToolChange(true, { [ChatToolTypes.EFFORT]: value })
+                handleValueChatToolChange({ [ChatToolTypes.EFFORT]: value });
               }}>
               <DropdownMenuRadioItem value="high">High</DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="mid">Mid</DropdownMenuRadioItem>

@@ -253,7 +253,12 @@ export async function POST(request: Request) {
     } : undefined
 
 
-    // immediately start streaming (solves RAG issues with status, etc.)
+  const reasoningEffort = chatTools.find(
+    tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
+  ) as Record<ChatToolTypes, string> | undefined;
+
+  const reasoningEffortValue = reasoningEffort?.[ChatToolTypes.EFFORT] === 'mid' ? 'medium' : reasoningEffort?.[ChatToolTypes.EFFORT] ?? 'medium';
+
     return createDataStreamResponse({
       execute: async dataStream => {
 
@@ -275,12 +280,11 @@ export async function POST(request: Request) {
           onFinish: async ({ response, usage, reasoning, providerMetadata, request }) => {
             if (session.user?.id) {
 
-              console.log("reasoning", reasoning)
+              console.log("RESPONSE MESSAGES CONTENT", response.messages.map(message => message.content))
 
               try {
                 const sanitizedResponseMessages = sanitizeResponseMessages({
                   messages: response.messages,
-                  reasoning,
                 });
                 if (sanitizedResponseMessages.length === 0) return
 
@@ -375,7 +379,9 @@ export async function POST(request: Request) {
           */
 
         result.mergeIntoDataStream(dataStream, {
-          sendReasoning: true
+          sendReasoning: true,
+          sendSources: true,
+          sendUsage: false,
         });
 
       },

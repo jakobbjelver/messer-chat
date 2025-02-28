@@ -15,19 +15,6 @@ import { DBSettings } from '@/lib/db/schema';
 import { convertToDBSettings, convertToUISettings } from '@/lib/utils';
 import { google } from '@ai-sdk/google';
 
-const DIALOG_COOKIE_NAME = 'dialog:state';
-
-export async function saveDialogState(open: boolean) {
-  const cookieStore = await cookies();
-  cookieStore.set(DIALOG_COOKIE_NAME, open.toString(), { path: '/', maxAge: 60 * 60 * 24 * 7 }); // 1 week
-}
-
-export async function getDialogState() {
-  const cookieStore = await cookies();
-  const savedState = cookieStore.get(DIALOG_COOKIE_NAME)?.value;
-  return savedState === 'true';
-}
-
 export async function saveModelId(model: string) {
   const cookieStore = await cookies();
   console.log("setting model cookie: ", model)
@@ -45,47 +32,6 @@ export async function getModelId() {
     console.log("getting model cookie: ", selectedModelId)
 
   return selectedModelId
-}
-
-export async function saveChatTools(chatTools: ChatTool[]) {
-  const cookieStore = await cookies();
-  cookieStore.set('chat-tools', JSON.stringify(chatTools));
-}
-
-export async function getChatTools() {
-  const cookieStore = await cookies();
-  const chatToolsFromCookie = cookieStore.get('chat-tools')?.value;
-
-  let chatTools: ChatTool[] = []; // Initialize directly as an empty array
-
-  try {
-    chatTools = chatToolsFromCookie ? JSON.parse(chatToolsFromCookie) as ChatTool[] : []
-  } catch (error) {
-    console.error("Failed to parse knowledge base ids from cookie: ", error)
-  }
-
-  return chatTools
-}
-
-export async function saveSelectedKnowledgeBaseIds(knowledgeBases: string[]) {
-  const cookieStore = await cookies();
-  cookieStore.set('knowledge-base-ids', JSON.stringify(knowledgeBases));
-}
-
-export async function getSelectedKnowledgeBaseIds() {
-  const cookieStore = await cookies();
-  const knowledgeBaseIdsFromCookie = cookieStore.get('knowledge-base-ids')?.value;
-
-  let selectedKnowledgeBaseIds: string[] = []; // Initialize directly as an empty array
-
-  try {
-    selectedKnowledgeBaseIds = knowledgeBaseIdsFromCookie ? JSON.parse(knowledgeBaseIdsFromCookie) as string[] : []
-  } catch (error) {
-    selectedKnowledgeBaseIds = []
-    console.error("Failed to parse knowledge base ids from cookie: ", error)
-  }
-
-  return selectedKnowledgeBaseIds
 }
 
 export interface KnowledgeBaseActionState {

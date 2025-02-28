@@ -16,19 +16,27 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
   const useSearch = chatTools?.includes(ChatToolTypes.WEB_SEARCH)
   const useTurbo = chatTools?.includes(ChatToolTypes.TURBO)
   const usePrice = chatTools?.includes(ChatToolTypes.PRICE)
+  const reasoningEffort = chatTools?.find(
+    tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
+  ) as Record<ChatToolTypes, string> | undefined;  
+  const reasoningEffortValue = reasoningEffort?.[ChatToolTypes.EFFORT] === 'mid' ? 'medium' : reasoningEffort?.[ChatToolTypes.EFFORT] ?? 'medium';
 
   const modelSlug = useTurbo ? ':nitro' : usePrice ? ':floor' : ''
 
   const searchPlugin = useSearch ?
     {
-      "id": "web",
-      "max_results": 5, // Defaults to 5
-      "search_prompt": webSearchPrompt
+      id: "web",
+      max_results: 5, // Defaults to 5 // TODO: Make customizable
+      search_prompt: webSearchPrompt
     } : undefined
 
   const openrouter = createOpenRouter({
     extraBody: {
-      "plugins": [searchPlugin].filter(p => p !== undefined),
+      plugins: [searchPlugin].filter(p => p !== undefined),
+      includeReasoning: true,
+      reasoning: {
+        effort: reasoningEffortValue,
+      },
     }
   })
 

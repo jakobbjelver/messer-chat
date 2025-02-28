@@ -19,7 +19,11 @@ export function getSystemPrompt(
 
   const referencePrompt = getReferencePrompt(referenceStyle, provider, customReferenceStyleGuide)
 
-  const mainPrompt = customPrompt || regularPrompt
+  let mainPrompt = customPrompt || regularPrompt
+
+  if(provider === ModelProvider.OPEN_AI) {
+    mainPrompt += "\n Use the GitHub Flavored Markdown Spec to format your answer. Do NOT put everything in a code block. \n" // Fixes o3-mini formatting flaws
+  }
 
   return mainPrompt + specialModePrompt + referencePrompt
 }

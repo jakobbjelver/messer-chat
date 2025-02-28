@@ -121,7 +121,7 @@ export const PreviewMessage = ({
                       return (
                         <ReasoningMessage
                           key={index}
-                          content={part.reasoning}
+                          reasoning={part.reasoning}
                           isLoading={isLoading} />
                       )
                     case 'text':
@@ -357,8 +357,8 @@ const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content
   );
 };
 
-const ReasoningMessage = ({ content, isLoading }: { content: string, isLoading: boolean }) => {
-  if (!content || content === '') return null
+const ReasoningMessage = ({ reasoning, isLoading }: { reasoning: string, isLoading: boolean }) => {
+  if (!reasoning || reasoning === '') return null
 
   return (
     <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
@@ -381,7 +381,7 @@ const ReasoningMessage = ({ content, isLoading }: { content: string, isLoading: 
         <AccordionContent>
           <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
             <span className="prose prose-default prose-sm">
-              {content}
+              {reasoning}
             </span>
           </section>
         </AccordionContent>

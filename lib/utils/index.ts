@@ -103,34 +103,41 @@ type ResponseMessage = ResponseMessageWithoutId & { id: string };
 // NOTE: Only returns assistant messages (used in onFinish)
 export function sanitizeResponseMessages({
   messages,
-  reasoning,
 }: {
   messages: Array<ResponseMessage>;
-  reasoning: string | undefined;
-}){
+}) {
 
   const messagesBySanitizedContentAndParts = messages
-  .filter((message) => message.role === 'assistant')
-  .map((message) => {
+    .filter((message) => message.role === 'assistant')
+    .map((message) => {
 
-    const sanitizedContent = typeof message.content === 'string' ? message.content : message.content.map((content) => content.type === 'text' && content.text).join('\n');
+      // Collect all text content and joins it
+      const sanitizedContent = typeof message.content === 'string'
+        ? message.content
+        : message.content.map((content) => content.type === 'text' && content.text).join('\n');
 
-    const sanitizedParts: Message['parts'] = []
+      const sanitizedParts: Message['parts'] = []
 
-    if (reasoning) {
-      sanitizedParts.push({ type: 'reasoning', reasoning });
-    }
+      for (const content of message.content) {
+        if (typeof content !== 'string' && (content.type === "reasoning" || content.type === "redacted-reasoning")) {
+          sanitizedParts.push({
+            type: 'reasoning',
+            reasoning: content.type === "reasoning" ? content.text : content.data,
+            details: []
+          });
+        }
+      }
 
-    if (sanitizedContent) {
-      sanitizedParts.push({ type: 'text', text: sanitizedContent });
-    }
+      if (sanitizedContent) {
+        sanitizedParts.push({ type: 'text', text: sanitizedContent });
+      }
 
-    return {
-      ...message,
-      content: sanitizedContent,
-      parts: sanitizedParts
-    };
-  });
+      return {
+        ...message,
+        content: sanitizedContent,
+        parts: sanitizedParts
+      };
+    });
 
   return messagesBySanitizedContentAndParts.filter(
     (message) => message !== null && message.content.length > 0,

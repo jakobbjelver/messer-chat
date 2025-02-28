@@ -9,7 +9,7 @@ import { ChatHeader } from '@/components/chat-header';
 import { ErrorMessage, PreviewMessage, ThinkingMessage } from '@/components/message';
 import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
 import { Message, type Vote } from '@/lib/db/schema';
-import { cn, convertToUIMessages, fetcher, getKey, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
+import { cn, convertToUIMessages, fetcher, generateUUID, getKey, getValueFromMessageData, mapStreamingDataToMessages } from '@/lib/utils';
 import { MultimodalInput } from './multimodal-input';
 import { Overview } from './overview';
 import { useRouter } from 'next/navigation';
@@ -18,19 +18,16 @@ import useStopwatch from '@/hooks/use-stopwatch';
 import { ArrowDownIcon, ArrowUp01Icon, ArrowUpIcon } from 'lucide-react';
 import { Button } from './ui/button';
 import { ChatTool } from '@/types';
+import { useReadLocalStorage } from 'usehooks-ts';
 
 export function Chat({
   id,
   dataMessages,
   selectedModelId,
-  selectedKnowledgeBaseIds,
-  chatTools
 }: {
   id: string;
   dataMessages: Array<Message>;
   selectedModelId: string;
-  selectedKnowledgeBaseIds: string[] | [];
-  chatTools: ChatTool[]
 }) {
 
 
@@ -38,6 +35,11 @@ export function Chat({
   const router = useRouter();
 
   const { mutate } = useSWRConfig()
+
+  const chatTools = useReadLocalStorage('chat-tools') as ChatTool[]
+  const selectedKnowledgeBaseIds = useReadLocalStorage('knowledge-base-ids') as string[]
+
+  console.log("chatTools: ", chatTools)
 
   const {
     messages,
@@ -56,6 +58,7 @@ export function Chat({
     initialMessages,
     experimental_throttle: 100,
     sendExtraMessageFields: true,
+    generateId: generateUUID,
     maxSteps: 3,
     onFinish: () => {
       mutate(
@@ -89,6 +92,7 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   // If chat is not loaded from db, get from streaming data
+  setMessages(mapStreamingDataToMessages(streamingData, messages))
 
   let usageData: JSONValue | undefined = undefined
 
@@ -102,8 +106,6 @@ export function Chat({
   }
 
   const usage = getValueFromMessageData(usageData, 'usage') as LanguageModelUsage
-
-  setMessages(mapStreamingDataToMessages(streamingData, messages))
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background max-w-full">
