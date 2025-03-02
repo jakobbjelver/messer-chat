@@ -59,7 +59,7 @@ export function ModelSelector({
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent ref={contentRef} align="start" className="min-w-[300px]">
+      <DropdownMenuContent ref={contentRef} align="start" className="w-[360px]">
         {models.map((model) => (
           <ModelHoverCard contentRef={contentRef} model={model} key={model.id}>
             <DropdownMenuItem

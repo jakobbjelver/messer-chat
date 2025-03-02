@@ -148,6 +148,9 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
 
     const isMobile = windowWidth < 768
 
+    // Blended 1:3
+    const price = (((model.stats.pricing.input ?? 0) + (model.stats.pricing.output ?? 0) * 3) / 4).toFixed(2);
+
     return (
         <HoverCard openDelay={0} closeDelay={0} defaultOpen={isMobile ? false : undefined}>
             <HoverCardTrigger asChild>
@@ -179,7 +182,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                     <span className="text-xs inline-flex items-baseline">
                         {model.stats.pricing.blended !== 0 ?
                             <>
-                                <p className="text-sm font-semibold">${model.stats.pricing.blended?.toFixed(2)}</p>
+                                <p className="text-sm font-semibold">${price}</p>
                                 /M tokens
                             </> :
                             <p className="text-sm font-semibold">Free</p>

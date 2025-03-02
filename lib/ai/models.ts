@@ -7,7 +7,8 @@ export enum ModelProvider {
   DEEP_SEEK = 'deepseek',
   GROQ = 'groq',
   QWEN = 'qwen',
-  ANTHROPIC = 'anthropic'
+  ANTHROPIC = 'anthropic',
+  PERPLEXITY = 'perplexity'
 }
 
 export interface Model {
@@ -105,8 +106,8 @@ export const models: Array<Model> = [
       context_window_tokens: 200000,
       size: null,
       pricing: {
-        input: 1.10,
-        output: 4.40,
+        input: 1.1,
+        output: 4.4,
         blended: 3.575
       },
       throughput: 105,
@@ -135,9 +136,9 @@ export const models: Array<Model> = [
   },
   {
     id: 'claude-3.7-sonnet',
-    label: 'Claude 3.7 Sonnet Thinking',
+    label: 'Claude 3.7 Sonnet',
     apiIdentifier: 'claude-3.7-sonnet',
-    provider: ModelProvider.OPEN_AI,
+    provider: ModelProvider.ANTHROPIC,
     shortDescription: 'Best-in-class for advanced reasoning use cases.',
     isAvailable: true,
     stats: {
@@ -146,7 +147,7 @@ export const models: Array<Model> = [
       pricing: {
         input: 3,
         output: 15,
-        blended: 9
+        blended: 12
       },
       throughput: 60.27,
       latency: 1.26,
@@ -170,6 +171,45 @@ export const models: Array<Model> = [
       toolUsage: false,
       toolStreaming: false,
       other: ['Reasoning', ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+    }
+  },
+  {
+    id: 'sonar-reasoning',
+    label: 'Sonar Reasoning',
+    apiIdentifier: 'sonar-reasoning',
+    provider: ModelProvider.PERPLEXITY,
+    shortDescription: 'Uncensored reasoning with research capabilities.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 127000,
+      size: null,
+      pricing: {
+        input: 1,
+        output: 5,
+        blended: 3.66
+      },
+      throughput: 93.53,
+      latency: 2.87,
+      longDescription: "Anthropic's Sonar Reasoning is a reasoning model provided by Perplexity based on DeepSeek R1. It allows for utilization of long chain of thought with built-in web search.",
+      isOpenSource: false,
+      isExperimental: false,
+      isOpenRouter: true,
+      benchmarks: {
+        global: 71.57,
+        reason: 83.17,
+        code: 66.74,
+        math: 80.71,
+        science: 69.78,
+        language: 48.53,
+        instruction: 80.51
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: ['Reasoning', ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
     }
   },
   {

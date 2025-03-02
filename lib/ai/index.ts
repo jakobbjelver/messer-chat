@@ -18,7 +18,7 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
   const usePrice = chatTools?.includes(ChatToolTypes.PRICE)
   const reasoningEffort = chatTools?.find(
     tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
-  ) as Record<ChatToolTypes, string> | undefined;  
+  ) as Record<ChatToolTypes, string> | undefined;
   const reasoningEffortValue = reasoningEffort?.[ChatToolTypes.EFFORT] === 'mid' ? 'medium' : reasoningEffort?.[ChatToolTypes.EFFORT] ?? 'medium';
 
   const modelSlug = useTurbo ? ':nitro' : usePrice ? ':floor' : ''
@@ -61,6 +61,12 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
       break;
     case ModelProvider.QWEN:
       model = openrouter('qwen/' + apiIdentifier + modelSlug);
+      break;
+    case ModelProvider.ANTHROPIC:
+      model = openrouter('anthropic/' + apiIdentifier + modelSlug);
+      break;
+    case ModelProvider.PERPLEXITY:
+      model = openrouter('perplexity/' + apiIdentifier + modelSlug);
       break;
     default:
       model = google(apiIdentifier, {
