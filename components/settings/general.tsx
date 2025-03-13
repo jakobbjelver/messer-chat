@@ -36,6 +36,7 @@ import { themes } from "../theme-provider";
 import { LoadingButton } from "../ui/loading-button";
 import { HotkeyCategories, Hotkeys } from "@/lib/config/hotkeys-config";
 import { useOs, OSes } from "@/hooks/use-os";
+import { useHasNewDeploy } from "next-deploy-notifications";
 
 export const UserNameFormSchema = z.object({
     name: z.string()
@@ -52,6 +53,7 @@ export const GeneralSettings = () => {
     const [isLoading, setLoading] = useState(false)
     const { data: user, error, isLoading: isInitializing, mutate } = useSWR<User | null>('/api/user', getCurrentDataUser);
     const os = useOs()
+    let { version } = useHasNewDeploy({ interval: 1200 });
 
     const form = useForm<z.infer<typeof UserNameFormSchema>>({
         resolver: zodResolver(UserNameFormSchema),
@@ -216,6 +218,7 @@ export const GeneralSettings = () => {
                     ))
                 }
             </div>
+            <p className="pt-4 text-sm text-muted-foreground text-center">Version: <span className="font-mono">{version}</span></p>
         </div>
     );
 };

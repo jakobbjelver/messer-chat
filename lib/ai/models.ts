@@ -131,13 +131,91 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Reasoning', ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: ['Reasoning', ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH], // only one provider
+    }
+  },
+  {
+    id: 'gpt-4.5-preview',
+    label: 'OpenAI GPT-4.5 Preview',
+    apiIdentifier: 'gpt-4.5-preview',
+    provider: ModelProvider.OPEN_AI,
+    shortDescription: 'Contextual coherence and nuanced conversations.',
+    isAvailable: false,
+    stats: {
+      context_window_tokens: 128000,
+      size: null,
+      pricing: {
+        input: 75,
+        output: 150,
+        blended: 131
+      },
+      throughput: 8.25,
+      latency: 2.45,
+      longDescription: "A research preview of OpenAI’s latest language model, building on previous iterations with improvements in world knowledge, contextual coherence, and the ability to follow user intent more effectively.",
+      isOpenSource: false,
+      isExperimental: true,
+      isOpenRouter: true,
+      benchmarks: {
+        global: 68.95,
+        reason: 71.08,
+        code: 75.18,
+        math: 69.33,
+        science: 64.33,
+        language: 61.45,
+        instruction: 72.33
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: ['Reasoning', ChatToolTypes.WEB_SEARCH], // only one provider
+    }
+  },
+  {
+    id: 'o1',
+    label: 'OpenAI o1',
+    apiIdentifier: 'o1',
+    provider: ModelProvider.OPEN_AI,
+    shortDescription: 'Optimized for math, science, programming, etc.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 200000,
+      size: null,
+      pricing: {
+        input: 15,
+        output: 60,
+        blended: 48.75
+      },
+      throughput: 39.12,
+      latency: 11.24,
+      longDescription: "The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding.",
+      isOpenSource: false,
+      isExperimental: false,
+      isOpenRouter: true,
+      benchmarks: {
+        global: 75.67	,
+        reason: 91.58,
+        code: 69.69,
+        math: 80.32,
+        science: 65.47,
+        language: 65.39,
+        instruction: 81.55
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: ['Reasoning', ChatToolTypes.WEB_SEARCH], // only one provider
     }
   },
   {
     id: 'claude-3.7-sonnet',
     label: 'Claude 3.7 Sonnet',
-    apiIdentifier: 'claude-3.7-sonnet',
+    apiIdentifier: 'claude-3.7-sonnet:thinking',
     provider: ModelProvider.ANTHROPIC,
     shortDescription: 'Best-in-class for advanced reasoning use cases.',
     isAvailable: true,
@@ -170,13 +248,13 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Reasoning', ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: ['Reasoning', "PDF upload", ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH], 
     }
   },
   {
-    id: 'sonar-reasoning',
-    label: 'Sonar Reasoning',
-    apiIdentifier: 'sonar-reasoning',
+    id: 'sonar-reasoning-pro',
+    label: 'Sonar Reasoning Pro',
+    apiIdentifier: 'sonar-reasoning-pro',
     provider: ModelProvider.PERPLEXITY,
     shortDescription: 'Uncensored reasoning with research capabilities.',
     isAvailable: true,
@@ -190,18 +268,18 @@ export const models: Array<Model> = [
       },
       throughput: 93.53,
       latency: 2.87,
-      longDescription: "Anthropic's Sonar Reasoning is a reasoning model provided by Perplexity based on DeepSeek R1. It allows for utilization of long chain of thought with built-in web search.",
+      longDescription: "Sonar Reasoning Pro is a reasoning model provided by Perplexity based on DeepSeek R1. It allows for utilization of long chain of thought with built-in web search.",
       isOpenSource: false,
       isExperimental: false,
       isOpenRouter: true,
       benchmarks: {
-        global: 71.57,
-        reason: 83.17,
-        code: 66.74,
-        math: 80.71,
-        science: 69.78,
-        language: 48.53,
-        instruction: 80.51
+        global: null,
+        reason: null,
+        code: null,
+        math: null,
+        science: null,
+        language: null,
+        instruction: null
       }
     },
     capabilities: {
@@ -209,7 +287,46 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Reasoning', ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: ['Reasoning', 'Built-in web research'], // Only one provider
+    }
+  },
+  {
+    id: 'sonar-deep-research',
+    label: 'Sonar Deep Research',
+    apiIdentifier: 'sonar-deep-research',
+    provider: ModelProvider.PERPLEXITY,
+    shortDescription: 'Deep research and expert-level analysis.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 200000,
+      size: null,
+      pricing: {
+        input: 2,
+        output: 8,
+        blended: 6.5
+      },
+      throughput: 59.64,
+      latency: 17.5,
+      longDescription: "Sonar Deep Research by Perplexity conducts comprehensive, expert-level research and synthesizes it into accessible, actionable reports.",
+      isOpenSource: false,
+      isExperimental: false,
+      isOpenRouter: true,
+      benchmarks: {
+        global: null,
+        reason: null,
+        code: null,
+        math: null,
+        science: null,
+        language: null,
+        instruction: null
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: ['Built-in web research'], // Only one provider
     }
   },
   {

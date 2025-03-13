@@ -98,7 +98,6 @@ export function convertToUIMessages(
 type ResponseMessageWithoutId = CoreToolMessage | CoreAssistantMessage;
 type ResponseMessage = ResponseMessageWithoutId & { id: string };
 
-
 // TODO: Add sources (when launched) and tool invocations
 // NOTE: Only returns assistant messages (used in onFinish)
 export function sanitizeResponseMessages({
@@ -110,8 +109,6 @@ export function sanitizeResponseMessages({
   const messagesBySanitizedContentAndParts = messages
     .filter((message) => message.role === 'assistant')
     .map((message) => {
-
-      console.log("SANITIZING MESSAGE CONTENT: ", JSON.stringify(message.content, null, 2));
 
       // Collect all text content and joins it
       const sanitizedContent = typeof message.content === 'string'
@@ -126,7 +123,6 @@ export function sanitizeResponseMessages({
 
       for (const content of message.content) {
         if (typeof content !== 'string' && (content.type === "reasoning" || content.type === "redacted-reasoning")) {
-          console.log("SANITIZING REASONING PART: ", JSON.stringify(content, null, 2));
           sanitizedParts.push({
             type: 'reasoning',
             reasoning: content.type === "reasoning" ? content.text : content.data,
@@ -136,7 +132,6 @@ export function sanitizeResponseMessages({
       }
 
       if (sanitizedContent) {
-        console.log("SANITIZED TEXT PART ", JSON.stringify(sanitizedContent, null, 2));
         sanitizedParts.push({ type: 'text', text: sanitizedContent });
       }
 

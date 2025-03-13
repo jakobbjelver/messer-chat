@@ -19,6 +19,7 @@ import { visit } from "unist-util-visit";
 import { toString } from 'mdast-util-to-string';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { directiveToMarkdown } from 'mdast-util-directive';
+import { cn } from '@/lib/utils';
 
 
 // Memoize the components object
@@ -75,9 +76,9 @@ components.p.displayName = "Paragraph";
 components.a = memo(({ node, children, ...props }) => {
   if ('data-footnote-ref' in props) {
     return (
-      <span className='size-5 inline-grid items-center justify-center rounded-full bg-muted mx-0.5'>
-        <a {...props} className='text-sm no-underline'>{children}</a>
-      </span>
+      <a {...props} className='size-5 no-underline inline-grid items-center justify-center rounded-full bg-muted hover:opacity-70 mx-0.5'>
+        <span  className='text-sm'>{children}</span>
+      </a>
     );
   }
   if ('data-footnote-backref' in props) {
@@ -161,7 +162,7 @@ function findPenultimateNode(node: any) {
   return lastTextNodeParent;
 }
 
-const FOOTNOTE_REGEX = /\[\^\d+\]/g;
+const FOOTNOTE_REGEX = /\[\^?\d+\]/g;
 
 // Memoize the remarkDirectiveComponent plugin
 const remarkDirectiveComponent = () => {
@@ -174,19 +175,24 @@ const remarkDirectiveComponent = () => {
         */
         if (node.type === 'text' && node.value) {
           const footnoteMatches = node.value.matchAll(FOOTNOTE_REGEX); // Use matchAll to get all matches
-        
+
           if (footnoteMatches) {
             for (const match of footnoteMatches) {  // Iterate through all matches
               const footnoteReference = match[0]; // e.g., "[^1]"
-              const footnoteId = footnoteReference.slice(2, -1); // Extract the number, e.g., "1"
-        
+              let footnoteId;
+
+              if (footnoteReference.includes('^')) {
+                footnoteId = footnoteReference.slice(2, -1);
+              } else {
+                footnoteId = footnoteReference.slice(1, -1);
+              }
               // Check if a corresponding footnote definition exists
               const footnoteDefinitionExists = tree.children.some((child: any) => {
                 return (
                   child.type === 'footnoteDefinition' && child.identifier === footnoteId
                 );
               });
-        
+
               if (!footnoteDefinitionExists) {
 
                 // Remove the reference (remove only the current one!)
@@ -252,14 +258,15 @@ const patchPlugin = () => (tree: any) => {
   });
 };
 
-const NonMemoizedMarkdown = ({ children }: { children: string }) => {
+const NonMemoizedMarkdown = ({ children, className }: { children: string, className?: string }) => {
 
   const memoizedPlugins = useMemo(() => [remarkDirective, remarkDirectiveComponent, remarkGfm, patchPlugin], []);
 
-  console.log("WEIRD MESSAGE OBJECT: ", children)
-
   return (
-    <div className="relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">
+    <div className={cn(
+      "relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent",
+      className
+    )}>
       <ReactMarkdown
         remarkPlugins={memoizedPlugins}
         components={components}

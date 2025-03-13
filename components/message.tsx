@@ -59,7 +59,7 @@ export const PreviewMessage = ({
 
   const isLastSystemMessage = !!retry && message.role !== 'user'
 
-  function injectLoadingDot(content: string) {
+  function injectLoadingDot(content: string, isLoading: boolean) {
     if (isLoading && isLastSystemMessage) {
       return content + DOT
     } else {
@@ -67,10 +67,10 @@ export const PreviewMessage = ({
     }
   }
 
-  function getProcessedContent(content: string) {
+  function getProcessedContent(content: string, isLoading: boolean) {
     let processedContent = content
 
-    processedContent = injectLoadingDot(processedContent)
+    processedContent = injectLoadingDot(processedContent, isLoading)
 
     // Ability to add more processing here
 
@@ -91,6 +91,8 @@ export const PreviewMessage = ({
     retry && retry({ headers: { 'retryMessageId': message.id } })
   }
 
+  const isReasoning = (message.parts?.length || 0) < 2
+
   return (
     <motion.div
       className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message group"
@@ -110,36 +112,32 @@ export const PreviewMessage = ({
           </div>
         )}
         <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap relative">
-          {message.content && (
-            <div className="flex flex-col gap-4">
-              {message.role === 'assistant' && (
-                <>
-                  {message.parts?.map((part, index) => {
-                    switch (part.type) {
-                      case 'reasoning':
-                        return (
-                          <ReasoningMessage
-                            key={index}
-                            reasoning={part.reasoning}
-                            isLoading={isLoading} />
-                        )
-                      case 'text':
-                        return (
-                          <Markdown key={index}>
-                            {getProcessedContent(part.text)}
-                          </Markdown>
-                        )
-                      default:
-                        console.log("Unknown part type: ", part)
-                        return null
-                    }
-                  })}
-                </>)}
-              {message.role === 'user' && (
-                <div className="relative prose prose-default text-primary-foreground">
-                  <UserMessage content={editedContent} isEditing={isEditing} setEditedContent={setEditedContent} onEdit={onEdit} />
-                </div>
-              )}
+          {message.role === 'assistant' && (
+            <>
+              {message.parts?.map((part, index) => {
+                switch (part.type) {
+                  case 'reasoning':
+                    return (
+                      <ReasoningMessage
+                        key={index}
+                        reasoning={getProcessedContent(part.reasoning, isReasoning)}
+                        isLoading={isReasoning} />
+                    )
+                  case 'text':
+                    return (
+                      <Markdown key={index}>
+                        {getProcessedContent(part.text, isLoading)}
+                      </Markdown>
+                    )
+                  default:
+                    console.log("Unknown part type: ", part)
+                    return null
+                }
+              })}
+            </>)}
+          {message.role === 'user' && (
+            <div className="relative prose prose-default text-primary-foreground">
+              <UserMessage content={editedContent} isEditing={isEditing} setEditedContent={setEditedContent} onEdit={onEdit} />
             </div>
           )}
 
@@ -155,14 +153,15 @@ export const PreviewMessage = ({
             </div>
           )}
 
-          {message.role !== 'user' ? <AssistantMessageActions
-            key={`action-${message.id}`}
-            chatId={chatId}
-            message={message}
-            vote={vote}
-            isLoading={isLoading}
-            retry={retry}
-          />
+          {message.role !== 'user' ?
+            <AssistantMessageActions
+              key={`action-${message.id}`}
+              chatId={chatId}
+              message={message}
+              vote={vote}
+              isLoading={isLoading}
+              retry={retry}
+            />
             : <UserMessageActions
               key={`action-${message.id}`}
               message={message}
@@ -361,21 +360,20 @@ const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content
 
 const ReasoningMessage = ({ reasoning, isLoading }: { reasoning: string, isLoading: boolean }) => {
 
-  console.log("Reasoning: ", reasoning)
-
-  if(!reasoning || reasoning.replace(/\s/g, "") === '') return null
+  if (!reasoning || reasoning.replace(/\s/g, "") === '') return null
 
   return (
-    <Accordion type="single" collapsible className="w-[70dvw] md:w-[700px]">
+    <Accordion type="single" defaultValue={isLoading ? "reasoning" : undefined} collapsible className="w-[70dvw] md:w-[700px]">
       <AccordionItem value="reasoning" className="w-full">
-        <AccordionTrigger className={cn('hover:no-underline w-full pt-0 gap-4 justify-start', isLoading && 'animate-pulse')}>
-          <span>
-          <LightbulbIcon size={14}/>
-          </span>
-            Reasoning
+        <AccordionTrigger className={cn('hover:no-underline font-normal w-full pt-0 gap-1.5 justify-start', isLoading && 'animate-pulse')}>
+          Reasoning
         </AccordionTrigger>
-        <AccordionContent className="prose prose-default prose-sm prose-blockquote:text-sm/7 prose-blockquote:decoration-1 prose-blockquote:not-italic prose-blockquote:text-foreground/80 prose-blockquote:font-light">
-          <blockquote className='!border-l-[1px] border-muted-foreground'>{reasoning}</blockquote>
+        <AccordionContent>
+          <blockquote className='!border-l-[1px] border-muted-foreground'>
+            <Markdown className='prose-sm pl-4'>
+              {reasoning}
+            </Markdown>
+          </blockquote>
         </AccordionContent>
       </AccordionItem>
     </Accordion>

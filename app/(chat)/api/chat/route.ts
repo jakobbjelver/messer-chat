@@ -212,7 +212,7 @@ export async function POST(request: Request) {
           id: generateUUID(),
           createdAt: new Date(),
           chatId: id,
-          parts: [{type: "text", text: userMessage.content}],
+          parts: [{ type: "text", text: userMessage.content }],
           data: {
             fileAttachments: {
               value: latestFileAttachments || ''
@@ -252,13 +252,6 @@ export async function POST(request: Request) {
       // browse: browse,
     } : undefined
 
-
-  const reasoningEffort = chatTools.find(
-    tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
-  ) as Record<ChatToolTypes, string> | undefined;
-
-  const reasoningEffortValue = reasoningEffort?.[ChatToolTypes.EFFORT] === 'mid' ? 'medium' : reasoningEffort?.[ChatToolTypes.EFFORT] ?? 'medium';
-
     return createDataStreamResponse({
       execute: async dataStream => {
 
@@ -274,18 +267,18 @@ export async function POST(request: Request) {
           },
           experimental_transform: smoothStream({ chunking: 'word' }),
           experimental_generateMessageId: generateUUID,
-          maxSteps: 4,
-          maxRetries: 5,
+          maxSteps: 5, // enable multi-step calls
+          experimental_continueSteps: true,
+          maxRetries: 3,
           tools,
-          onFinish: async ({ response, usage, reasoning, providerMetadata, request }) => {
+          onFinish: async ({ response, usage, reasoning, reasoningDetails, sources, providerMetadata, request }) => {
             if (session.user?.id) {
-
-              console.log("RESPONSE MESSAGES CONTENT", response.messages.map(message => message.content))
 
               try {
                 const sanitizedResponseMessages = sanitizeResponseMessages({
                   messages: response.messages,
                 });
+
                 if (sanitizedResponseMessages.length === 0) return
 
                 let cost: number = 0

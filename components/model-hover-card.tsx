@@ -156,17 +156,17 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
             <HoverCardTrigger asChild>
                 {children}
             </HoverCardTrigger>
-            <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={10}>
+            <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={45}>
                 <span className="inline-flex justify-between w-full">
                     <span className="inline-flex items-center gap-2">
                         <ProviderLogo provider={model.provider} />
                         <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
-                        <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.apiIdentifier}</p>
+                        <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.id}</p>
                     </span>
-                    <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
+                    {model.stats.benchmarks.global && <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
                         <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {globalRanking}</p>
                         <AwardIcon size={12} />
-                    </Badge>
+                    </Badge>}
                 </span>
                 <span className='text-xs flex flex-row items-center mt-1 justify-between'>
                     <span className="flex gap-3">
@@ -208,7 +208,8 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         })}
                 </span>
 
-                <span className="grid grid-cols-5 my-6">
+                {model.stats.benchmarks.global && 
+                    <span className="grid grid-cols-5 my-6">
                     {Object.entries(model.stats.benchmarks)
                         .filter(([key, value]) => !!value && benchmarkStats.includes(key))
                         .map(([key, value]) => (
@@ -225,7 +226,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                             </span>
                         ))
                     }
-                </span>
+                </span>}
                 <span className='flex flex-wrap gap-1.5 text-foreground/90 text-xs mt-2'>
                     {Object.entries(model.capabilities)
                         .filter(([key, value]) => typeof value === 'boolean' && value)

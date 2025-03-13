@@ -75,8 +75,13 @@ function getSpecialModePrompt(specialModes: SettingsAdvanced['specialModes'] | u
 function getReferencePrompt(referenceStyle: SettingsAcademia['referenceStyle'] | undefined | null, provider: ModelProvider, customReferenceStyleGuide?: string | null) {
 
   // Unset or default
+  // 
   if (referenceStyle?.value === SettingsReferenceStyles.DEFAULT || !referenceStyle?.value) {
-    return provider === ModelProvider.GOOGLE ? searchGroundingPrompt : ''
+    return provider === ModelProvider.GOOGLE 
+      ? searchGroundingPrompt 
+      : provider === ModelProvider.PERPLEXITY 
+      ? webSearchPrompt
+      : ''
   }
 
   if (referenceStyle?.value === SettingsReferenceStyles.CUSTOM && customReferenceStyleGuide) {
@@ -168,7 +173,7 @@ export const chatTitlePrompt = `\n
     - do not use quotes or colons`
 
 const generalSearchPrompt = `
-**Reference style/Citation format**
+**Reference style/Citation format for External Information (eg. Web searches)**
 
     When using web search to answer questions, you MUST provide citations using footnotes formatted in GitHub Flavored Markdown (GFM).
   
@@ -215,7 +220,7 @@ export const searchGroundingPrompt = `\n
   `;
 // For OpenRouter web search plugin https://openrouter.ai/docs/features/web-search#customizing-the-web-plugin
 export const webSearchPrompt = `
-  A web search was conducted on. Incorporate the following web search results into your response.
+  A web search was conducted. Incorporate the following web search results into your response.
 
   ${generalSearchPrompt}
 `

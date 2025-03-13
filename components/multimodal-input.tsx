@@ -470,8 +470,8 @@ export function ChatToolbar({
     const selectedModel = models.find(model => model.id === selectedModelId)
 
     const canUseSearch = selectedModel?.capabilities.other.includes(ChatToolTypes.WEB_SEARCH)
-    const canUseTurbo = selectedModel?.stats.isOpenRouter
-    const canUsePrice = selectedModel?.stats.isOpenRouter
+    const canUseTurbo = selectedModel?.capabilities.other.includes(ChatToolTypes.TURBO)
+    const canUsePrice = selectedModel?.capabilities.other.includes(ChatToolTypes.PRICE)
     const canUseEffort = selectedModel?.capabilities.other.includes(ChatToolTypes.EFFORT)
 
     return [canUseSearch, canUseTurbo, canUsePrice, canUseEffort]

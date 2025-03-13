@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import './globals.css';
 
 import 'tailwind-scrollbar'
+import { VersionChecker } from '@/components/version-checker';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
@@ -50,7 +51,8 @@ export default async function RootLayout({
               color={`hsl(var(--primary))`}
               showSpinner={false}
             />
-            <Toaster position="top-center" />
+            <Toaster position="bottom-right" closeButton/>
+            <VersionChecker/>
             {children}
           </ThemeProvider>
       </body>
