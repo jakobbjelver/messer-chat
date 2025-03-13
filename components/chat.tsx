@@ -36,10 +36,8 @@ export function Chat({
 
   const { mutate } = useSWRConfig()
 
-  const chatTools = useReadLocalStorage('chat-tools') as ChatTool[]
-  const selectedKnowledgeBaseIds = useReadLocalStorage('knowledge-base-ids') as string[]
-
-  console.log("chatTools: ", chatTools)
+  const chatTools = useReadLocalStorage('chat-tools') as ChatTool[] || []
+  const selectedKnowledgeBaseIds = useReadLocalStorage('knowledge-base-ids') as string[] || []
 
   const {
     messages,

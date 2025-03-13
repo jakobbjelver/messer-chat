@@ -111,15 +111,22 @@ export function sanitizeResponseMessages({
     .filter((message) => message.role === 'assistant')
     .map((message) => {
 
+      console.log("SANITIZING MESSAGE CONTENT: ", JSON.stringify(message.content, null, 2));
+
       // Collect all text content and joins it
       const sanitizedContent = typeof message.content === 'string'
         ? message.content
-        : message.content.map((content) => content.type === 'text' && content.text).join('\n');
+        : message.content
+          .filter((content): content is { type: 'text'; text: string } =>
+            content.type === 'text' && content.text !== undefined)
+          .map((content) => content.text)
+          .join('\n');
 
       const sanitizedParts: Message['parts'] = []
 
       for (const content of message.content) {
         if (typeof content !== 'string' && (content.type === "reasoning" || content.type === "redacted-reasoning")) {
+          console.log("SANITIZING REASONING PART: ", JSON.stringify(content, null, 2));
           sanitizedParts.push({
             type: 'reasoning',
             reasoning: content.type === "reasoning" ? content.text : content.data,
@@ -129,6 +136,7 @@ export function sanitizeResponseMessages({
       }
 
       if (sanitizedContent) {
+        console.log("SANITIZED TEXT PART ", JSON.stringify(sanitizedContent, null, 2));
         sanitizedParts.push({ type: 'text', text: sanitizedContent });
       }
 

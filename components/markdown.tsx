@@ -10,7 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Newspaper, DraftingCompass, RemoveFormatting, SparkleIcon, SparklesIcon } from 'lucide-react';
+import { Newspaper, DraftingCompass, RemoveFormatting, SparkleIcon, SparklesIcon, RemoveFormattingIcon, DraftingCompassIcon } from 'lucide-react';
 import PrefetchLink from './prefetch-link';
 import { DOT } from './message';
 import { LoaderIcon } from './icons';
@@ -127,13 +127,13 @@ components.edited = memo(({ rawcontent, cleanedcontent, children }: { rawcontent
   <span className="bg-muted/50 rounded-lg pb-3 relative block my-3">
     <span className="flex flex-row justify-end items-center w-full bg-muted/80 py-2 px-4 rounded-t-lg gap-2">
       <CopyButton content={cleanedcontent} hint="Copy cleaned" className="z-10 text-foreground">
-        <RemoveFormatting />
+        <RemoveFormattingIcon />
       </CopyButton>
       <CopyButton content={rawcontent} hint="Copy raw" className="z-10 text-foreground">
-        <DraftingCompass />
+        <DraftingCompassIcon />
       </CopyButton>
     </span>
-    <span className="p-5 block">{children}</span>
+    <span className="p-5 block break-words">{children}</span>
   </span>
 ));
 components.edited.displayName = "EditedComponent";
@@ -255,6 +255,8 @@ const patchPlugin = () => (tree: any) => {
 const NonMemoizedMarkdown = ({ children }: { children: string }) => {
 
   const memoizedPlugins = useMemo(() => [remarkDirective, remarkDirectiveComponent, remarkGfm, patchPlugin], []);
+
+  console.log("WEIRD MESSAGE OBJECT: ", children)
 
   return (
     <div className="relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent">

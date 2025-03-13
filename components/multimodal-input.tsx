@@ -146,7 +146,6 @@ export function MultimodalInput({
     };
 
     const selectedModel = models.find(model => model.id === selectedModelId)
-    console.log("selected model: ", selectedModel)
 
     let config: string[] = []
     let types = []
@@ -214,7 +213,7 @@ export function MultimodalInput({
       const { error } = await response.json();
       toast.error(error);
     } catch (error) {
-      console.log("Error uploading file: ", error)
+      console.error("Error uploading file: ", error)
       toast.error('Failed to upload file, please try again!');
     }
   };
@@ -314,7 +313,6 @@ export function MultimodalInput({
 
   useHotkeys(hotkeys);
 
-  console.log("allowedFileTypes", allowedFileTypes)
 
   return (
     <div className="relative w-full flex flex-col">

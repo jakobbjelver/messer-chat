@@ -14,7 +14,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, ChevronDownIcon, ChevronUp, ChevronUpIcon, RotateCcw } from 'lucide-react';
+import { AlertCircle, ChevronDownIcon, ChevronUp, ChevronUpIcon, LightbulbIcon, RotateCcw } from 'lucide-react';
 import _ from 'lodash';
 import {
   Accordion,
@@ -91,8 +91,6 @@ export const PreviewMessage = ({
     retry && retry({ headers: { 'retryMessageId': message.id } })
   }
 
-  console.log("MESSAGE PARTS: ", message.parts)
-
   return (
     <motion.div
       className="w-full mx-auto md:max-w-3xl max-w-full px-4 group/message group"
@@ -115,23 +113,27 @@ export const PreviewMessage = ({
           {message.content && (
             <div className="flex flex-col gap-4">
               {message.role === 'assistant' && (
-                <>{message.parts?.map((part, index) => {
-                  switch (part.type) {
-                    case 'reasoning':
-                      return (
-                        <ReasoningMessage
-                          key={index}
-                          reasoning={part.reasoning}
-                          isLoading={isLoading} />
-                      )
-                    case 'text':
-                      return (
-                        <Markdown key={index}>
-                          {getProcessedContent(part.text)}
-                        </Markdown>
-                      )
-                }
-                })}
+                <>
+                  {message.parts?.map((part, index) => {
+                    switch (part.type) {
+                      case 'reasoning':
+                        return (
+                          <ReasoningMessage
+                            key={index}
+                            reasoning={part.reasoning}
+                            isLoading={isLoading} />
+                        )
+                      case 'text':
+                        return (
+                          <Markdown key={index}>
+                            {getProcessedContent(part.text)}
+                          </Markdown>
+                        )
+                      default:
+                        console.log("Unknown part type: ", part)
+                        return null
+                    }
+                  })}
                 </>)}
               {message.role === 'user' && (
                 <div className="relative prose prose-default text-primary-foreground">
@@ -358,35 +360,26 @@ const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content
 };
 
 const ReasoningMessage = ({ reasoning, isLoading }: { reasoning: string, isLoading: boolean }) => {
-  if (!reasoning || reasoning === '') return null
+
+  console.log("Reasoning: ", reasoning)
+
+  if(!reasoning || reasoning.replace(/\s/g, "") === '') return null
 
   return (
-    <Accordion type="single" collapsible className="pt-0 pb-4 not-prose md:w-[680px] w-full">
-      <AccordionItem value="item-1">
-        <AccordionTrigger className="text-sm px-5 bg-muted/50 rounded-md mb-4 underline-offset-2">
-          <span className="relative w-6">
-            {isLoading ? (
-              <span className="absolute flex top-1/2 -translate-y-1/2">
-                <span className="animate-spin">
-                  <LoaderIcon size={14} />
-                </span>
-              </span>
-            ) : (
-              <SparklesIcon size={14} />
-            )}
+    <Accordion type="single" collapsible className="w-[70dvw] md:w-[700px]">
+      <AccordionItem value="reasoning" className="w-full">
+        <AccordionTrigger className={cn('hover:no-underline w-full pt-0 gap-4 justify-start', isLoading && 'animate-pulse')}>
+          <span>
+          <LightbulbIcon size={14}/>
           </span>
-          Reasoning
-          <span className='grow' />
+            Reasoning
         </AccordionTrigger>
-        <AccordionContent>
-          <section className="bg-muted/20 p-5 rounded-md text-foreground/90">
-            <span className="prose prose-default prose-sm">
-              {reasoning}
-            </span>
-          </section>
+        <AccordionContent className="prose prose-default prose-sm prose-blockquote:text-sm/7 prose-blockquote:decoration-1 prose-blockquote:not-italic prose-blockquote:text-foreground/80 prose-blockquote:font-light">
+          <blockquote className='!border-l-[1px] border-muted-foreground'>{reasoning}</blockquote>
         </AccordionContent>
       </AccordionItem>
     </Accordion>
+
   );
 }
 
