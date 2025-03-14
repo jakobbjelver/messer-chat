@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { getChatUrl } from "@/lib/utils";
-import { useWindowSize } from "usehooks-ts";
+import { useToggle, useWindowSize } from "usehooks-ts";
 import { Separator } from "@/components/ui/separator";
 import { HeatmapCalendar } from "@/components/ui/heatmap-calendar";
 import { BetterTooltip } from "@/components/ui/tooltip";
@@ -15,6 +15,8 @@ import { LoaderIcon, ProviderLogo } from "@/components/icons";
 import { getAdminStats } from "../actions";
 import Image from "next/image";
 import { ModelProvider, models } from "@/lib/ai/models";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 export const Stats = () => {
 
@@ -27,6 +29,10 @@ export const Stats = () => {
     });
 
     const { width: windowWidth } = useWindowSize();
+
+    const [showAllModels, toggleShowAllModels] = useToggle(false)
+
+    console.log("showAllModels", showAllModels)
 
     const isMobile = windowWidth < 768
 
@@ -47,11 +53,7 @@ export const Stats = () => {
         </div>
     )
 
-    console.log("Error loading stats: ", error)
-
     const formatter = new Intl.NumberFormat('fr-FR'); // 'fr-FR' uses space as a thousands separator
-
-    console.log("Most popular models: ", stats?.features.popularModels)
 
     const findModelProvider = ({ id, label, provider }: { id?: string, label: string, provider?: ModelProvider }) => {
 
@@ -72,12 +74,21 @@ export const Stats = () => {
         return modelProvider
     }
 
+    const filteredModels = stats?.features.popularModels.filter((model) => {
+        if (showAllModels) {
+            return true;
+        } else {
+           // Use some() instead of find().  Also check label.
+           return models.some(m => m.id === model.id || m.label === model.label);
+        }
+    })
+
     return (
         <div className="flex flex-col gap-2 pb-8 md:pb-0 px-1">
             <div className="flex md:flex-row flex-col md:items-start items-center justify-between">
-                <p className="text-lg mb-5 md:hidden">Total</p>
+                <p className="text-lg mb-5 md:hidden">Totals</p>
                 <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
-                    <p className="text-lg mb-5 hidden md:block">Total</p>
+                    <p className="text-lg mb-5 hidden md:block">Totals</p>
                     <span className="col-span-2">
                         <p className="font-mono text-4xl text-right md:text-left">{stats?.usage.totalChats}</p>
                         <p className="font-extralight text-xl text-right md:text-left">Chats</p>
@@ -140,9 +151,9 @@ export const Stats = () => {
                     <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{(stats?.usage.averageResponseTime)?.toFixed(2)}s</p>
                 </span>
             </div>
-            <div className="grid md:grid-cols-2 grid-cols-1 gap-4 mt-4">
+            <div className="grid md:grid-cols-2 grid-cols-1 md:gap-4 gap-10 mt-4">
                 <div className="space-y-4">
-                    <p className="text-lg">Active users today</p>
+                    <p className="text-lg ml-10 md:ml-0">Active users today</p>
                     {stats?.users.activeUsersToday && stats?.users.activeUsersToday.length > 0 ?
                         stats?.users.activeUsersToday.map(({ user: { id, name }, messageCount }, index) => (
                             <span key={id} className="flex flex-row items-center justify-evenly">
@@ -176,7 +187,7 @@ export const Stats = () => {
                             <InfoIcon size={16} />
                             <p className="text-sm">No chats exist yet</p>
                         </div>}
-                    <p className="text-lg">Most active users</p>
+                    <p className="text-lg ml-10 md:ml-0">Most active users</p>
                     {stats?.users.mostActiveUsers && stats?.users.mostActiveUsers.length > 0 ?
                         stats?.users.mostActiveUsers.map(({ user: { id, name }, messageCount }, index) => (
                             <span key={id} className="flex flex-row items-center justify-evenly">
@@ -212,9 +223,15 @@ export const Stats = () => {
                         </div>}
                 </div>
                 <div className="space-y-4">
-                    <p className="text-lg">Most popular models</p>
-                    {stats?.features.popularModels && stats?.features.popularModels.length > 0 ?
-                        stats?.features.popularModels.map(({ id, provider, label, count }, index) => {
+                    <div className="flex md:flex-row flex-col justify-between md:items-center">
+                        <p className="text-lg ml-10 md:ml-0">Most popular models</p>
+                        <div className="flex items-center space-x-2 w-full md:w-fit justify-end mr-2">
+                            <Switch onCheckedChange={toggleShowAllModels} id="show-all-models" />
+                            <Label htmlFor="show-all-models">Show all</Label>
+                        </div>
+                    </div>
+                    {filteredModels && filteredModels.length > 0 ?
+                        filteredModels.map(({ id, provider, label, count }, index) => {
                             const modelProvider = findModelProvider({ id, provider, label })
                             return (
                                 <span key={id || label || index} className="flex flex-row items-center justify-evenly">

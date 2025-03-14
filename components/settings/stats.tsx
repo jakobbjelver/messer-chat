@@ -51,9 +51,9 @@ export const StatsSettings = () => {
     return (
         <div className="flex flex-col gap-2 pb-8 md:pb-0 px-1">
             <div className="flex md:flex-row flex-col md:items-start items-center justify-between">
-                <p className="text-lg mb-5 md:hidden">Total</p>
+                <p className="text-lg mb-5 md:hidden">Totals</p>
                 <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
-                    <p className="text-lg mb-5 hidden md:block">Total</p>
+                    <p className="text-lg mb-5 hidden md:block">Totals</p>
                     <span className="col-span-2">
                         <p className="font-mono text-4xl text-right md:text-left">{stats?.summaryData.totalChats}</p>
                         <p className="font-extralight text-xl text-right md:text-left">Chats</p>
