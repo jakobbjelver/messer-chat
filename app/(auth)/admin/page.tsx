@@ -20,8 +20,7 @@ export default async function AdminPage() {
   if (currentUser?.role !== UserRole.ADMIN) {
     return notFound()
   }
-
-
+  
   return (
     <div className="container mx-auto my-12 md:max-w-3xl px-6">
       <Breadcrumb />

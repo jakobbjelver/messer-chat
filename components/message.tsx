@@ -205,8 +205,8 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
           <SparklesIcon size={14} />
         </div>}
         <div className='space-y-2.5'>
-          <div className="inline-flex w-full items-center gap-1.5 text-muted-foreground pr-6">
-            {children || 'Thinking'}
+          <div className="inline-flex w-full items-center gap-1.5 text-foreground pr-6">
+            {children || <p className="animate-pulse">Thinking</p>}
             <span className='relative size-4'>
               <span className="animate-spin absolute">
                 <LoaderIcon size={16} />
@@ -365,8 +365,13 @@ const ReasoningMessage = ({ reasoning, isLoading }: { reasoning: string, isLoadi
   return (
     <Accordion type="single" defaultValue={isLoading ? "reasoning" : undefined} collapsible className="w-[70dvw] md:w-[700px]">
       <AccordionItem value="reasoning" className="w-full">
-        <AccordionTrigger className={cn('hover:no-underline font-normal w-full pt-0 gap-1.5 justify-start', isLoading && 'animate-pulse')}>
+        <AccordionTrigger showArrow={!isLoading} className={cn('hover:no-underline font-normal w-full pt-0 gap-1.5 justify-start', isLoading && 'animate-pulse gap-0')}>
           Reasoning
+          {isLoading && <span className='relative size-4'>
+            <span className="animate-spin absolute">
+              <LoaderIcon size={16} />
+            </span>
+          </span>}
         </AccordionTrigger>
         <AccordionContent>
           <blockquote className='!border-l-2 border-muted-foreground'>

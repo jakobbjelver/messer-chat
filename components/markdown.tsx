@@ -52,7 +52,7 @@ const components: Partial<Components & {
       </pre>
     ) : (
       <code className={`${className} text-sm bg-muted text-foreground py-0.5 px-1 rounded-md`} {...props}>
-        {children}
+        {content}
       </code>
     );
   },
