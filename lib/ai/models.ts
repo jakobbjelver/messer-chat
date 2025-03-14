@@ -172,13 +172,13 @@ export const models: Array<Model> = [
       toolStreaming: false,
       other: ['Reasoning', ChatToolTypes.WEB_SEARCH], // only one provider
     }
-  },
+  },  
   {
     id: 'o1',
     label: 'OpenAI o1',
     apiIdentifier: 'o1',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Expert reasoning & scientific tasks.',
+    shortDescription: 'Expert reasoning in scientific tasks.',
     isAvailable: true,
     stats: {
       context_window_tokens: 200000,
@@ -582,7 +582,7 @@ export const models: Array<Model> = [
       throughput: 31.23,
       latency: 1.66,
       longDescription: "Qwen-Max, based on Qwen2.5, provides the best inference performance among Qwen models, especially for complex multi-step tasks.",
-      isOpenSource: true,
+      isOpenSource: false,
       isExperimental: false,
       isOpenRouter: true,
       benchmarks: {
@@ -593,6 +593,45 @@ export const models: Array<Model> = [
         science: 67.93,
         language: 56.28,
         instruction: 75.35
+      }
+    },
+    capabilities: {
+      imageInput: false,
+      objectGeneration: false,
+      toolUsage: false,
+      toolStreaming: false,
+      other: [ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+    }
+  },
+  {
+    id: 'qwq-32b',
+    label: 'Qwen QwQ',
+    apiIdentifier: 'qwq-32b',
+    provider: ModelProvider.QWEN,
+    shortDescription: 'Enhanced performance in downstream tasks.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 131072,
+      size: 32,
+      pricing: {
+        input: 0.12,
+        output: 0.165,
+        blended: 4.8
+      },
+      throughput: 41.58,
+      latency: 0.45,
+      longDescription: "QwQ is the reasoning model of the Qwen series. Compared with conventional instruction-tuned models, QwQ, which is capable of thinking and reasoning, can achieve significantly enhanced performance in downstream tasks, especially hard problems.",
+      isOpenSource: false,
+      isExperimental: false,
+      isOpenRouter: true,
+      benchmarks: {
+        global: 71.96,
+        reason: 83.50,
+        code: 72.23,
+        math: 77.82,
+        science: 65.03,
+        language: 51.35,
+        instruction: 81.83
       }
     },
     capabilities: {

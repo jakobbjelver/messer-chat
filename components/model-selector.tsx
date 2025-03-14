@@ -19,6 +19,7 @@ import { ModelHoverCard } from './model-hover-card';
 import { Hotkeys } from '@/lib/config/hotkeys-config';
 import useHotkeys from '@/hooks/use-hotkeys';
 import { StarIcon } from 'lucide-react';
+import { ScrollArea } from './ui/scroll-area';
 
 export function ModelSelector({
   selectedModelId,
@@ -82,46 +83,47 @@ export function ModelSelector({
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent ref={contentRef} align="start" className="w-[410px] overflow-y-auto h-[600px]">
-        {sortedModels.map((model) => (
-          <div key={model.id} className='flex flex-row gap-1 items-center'>
-            <ModelHoverCard contentRef={contentRef} model={model}>
-              <DropdownMenuItem
-                disabled={!model.isAvailable}
-                onSelect={() => {
-                  setOpen(false);
+      <DropdownMenuContent ref={contentRef} align="start">
+        <ScrollArea className="md:h-[600px] md:w-[410px] h-96 w-screen rounded-sm pr-4">
+          {sortedModels.map((model) => (
+            <div key={model.id} className='flex flex-row gap-1 items-center'>
+              <ModelHoverCard contentRef={contentRef} model={model}>
+                <DropdownMenuItem
+                  disabled={!model.isAvailable}
+                  onSelect={() => {
+                    setOpen(false);
 
-                  startTransition(() => {
-                    setOptimisticModelId(model.id);
-                    saveModelId(model.id);
-                  });
-                }}
-                className="gap-3 w-full px-3 group/item flex flex-row justify-between items-center data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed cursor-pointer"
-                data-active={model.id === optimisticModelId}
-              >
-                <div className='grid grid-flow-col gap-3 items-center'>
-                  <ProviderLogo provider={model.provider} />
-                  <div className="flex flex-col gap-1 items-start">
-                    {model.label}
-                    {model.shortDescription && (
-                      <div className="text-xs text-muted-foreground">
-                        {model.shortDescription}
-                      </div>
-                    )}
+                    startTransition(() => {
+                      setOptimisticModelId(model.id);
+                      saveModelId(model.id);
+                    });
+                  }}
+                  className="gap-3 w-full px-3 group/item flex flex-row justify-between items-center data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed cursor-pointer"
+                  data-active={model.id === optimisticModelId}
+                >
+                  <div className='grid grid-flow-col gap-3 items-center'>
+                    <ProviderLogo provider={model.provider} />
+                    <div className="flex flex-col gap-1 items-start">
+                      {model.label}
+                      {model.shortDescription && (
+                        <div className="text-xs text-muted-foreground">
+                          {model.shortDescription}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="text-primary opacity-0 group-data-[active=true]/item:opacity-100">
-                  <CheckCircleFillIcon />
-                </div>
-              </DropdownMenuItem>
-            </ModelHoverCard>
-            <Button variant="ghost" className="size-8" onClick={() => toggleFavorite(model.id)}>
-              <StarIcon className={cn("scale-125", isFavorite(model.id) ? "text-primary fill-primary" : "text-muted-foreground")} />
-            </Button>
-          </div>
-        ))}
+                  <div className="text-primary opacity-0 group-data-[active=true]/item:opacity-100">
+                    <CheckCircleFillIcon />
+                  </div>
+                </DropdownMenuItem>
+              </ModelHoverCard>
+              <Button variant="ghost" className="size-8" onClick={() => toggleFavorite(model.id)}>
+                <StarIcon className={cn("scale-125", isFavorite(model.id) ? "text-primary fill-primary" : "text-muted-foreground")} />
+              </Button>
+            </div>
+          ))}
+        </ScrollArea>
       </DropdownMenuContent>
-
     </DropdownMenu>
   );
 }

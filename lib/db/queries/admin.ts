@@ -180,7 +180,7 @@ const getAdminUsageStats = async () => {
             ? model.stats.pricing.output * usageData.completionTokens / 1000000
             : 0;
 
-        totalCost += isNumber(costData) ? costData : (inputSpend + outputSpend);
+        totalCost += isNumber(costData) && costData || (inputSpend + outputSpend)
         totalTokens += usageData?.totalTokens || 0;
 
         // Add this for conversation ratio

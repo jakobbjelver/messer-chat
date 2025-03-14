@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { LoaderIcon, ProviderLogo } from "@/components/icons";
 import { getAdminStats } from "../actions";
 import Image from "next/image";
-import { models } from "@/lib/ai/models";
+import { ModelProvider, models } from "@/lib/ai/models";
 
 export const Stats = () => {
 
@@ -51,6 +51,27 @@ export const Stats = () => {
 
     const formatter = new Intl.NumberFormat('fr-FR'); // 'fr-FR' uses space as a thousands separator
 
+    console.log("Most popular models: ", stats?.features.popularModels)
+
+    const findModelProvider = ({ id, label, provider }: { id?: string, label: string, provider?: ModelProvider }) => {
+
+        let modelProvider: ModelProvider | undefined = undefined
+
+        if (provider) {
+            modelProvider = provider
+        }
+
+        if (id) {
+            modelProvider = models.find((model) => model.id === id)?.provider
+        }
+
+        if (label) {
+            modelProvider = models.find((model) => model.label === label)?.provider
+        }
+
+        return modelProvider
+    }
+
     return (
         <div className="flex flex-col gap-2 pb-8 md:pb-0 px-1">
             <div className="flex md:flex-row flex-col md:items-start items-center justify-between">
@@ -68,18 +89,18 @@ export const Stats = () => {
                     </span>
                 </div>
                 <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
-                    <span className="col-span-2 mt-12">
+                    <span className="col-span-2 md:mt-12">
                         <p className="font-mono text-4xl text-right md:text-left">{stats?.features.totalKnowledgeBases}</p>
                         <p className="font-extralight text-sm pt-1.5 pb-0.5 text-right md:text-left">Knowledge bases</p>
                     </span>
                     <Separator className="md:my-7" orientation={isMobile ? 'vertical' : 'horizontal'} />
-                    <span className="col-span-2">
+                    <span className="col-span-2 justify-self-start">
                         <p className="font-mono text-4xl">{stats?.features.totalShares}</p>
                         <p className="font-extralight text-xl">Shares</p>
                     </span>
                 </div>
                 <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
-                    <span className="col-span-2 mt-12">
+                    <span className="col-span-2 md:mt-12">
                         <p className="font-mono text-4xl text-right md:text-left">{stats?.users.usersCount}</p>
                         <p className="font-extralight text-xl text-right md:text-left">Users</p>
                     </span>
@@ -96,32 +117,32 @@ export const Stats = () => {
                         />}
                 </div>
             </div>
-            <div className="bg-muted/30 w-full mb-2 rounded-md grid grid-flow-col py-3 px-1.5 -mt-2">
-                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+            <div className="bg-muted/30 w-full mb-2 rounded-md grid md:grid-flow-col max-sm:grid-cols-4 gap-4 md:gap-0 py-3 px-1.5 -mt-2 ">
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-sm">
                     Tokens
-                    <p className="text-right  md:text-2xl text-lg font-thin font-mono">{formatter.format(stats?.usage.totalTokens || 0)}</p>
+                    <p className="text-right md:text-2xl text-xl font-thin font-mono">{formatter.format(stats?.usage.totalTokens || 0)}</p>
                 </span>
-                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
-                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                {!isMobile && <Separator className="col-span-1 justify-self-center" orientation="vertical" />}
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-sm">
                     Conversation ratio
-                    <p className="text-right md:text-2xl text-lg font-thin font-mono">{stats?.usage.conversationRatio}</p>
+                    <p className="text-right md:text-2xl text-xl font-thin font-mono">{stats?.usage.conversationRatio}</p>
                 </span>
-                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
+                {!isMobile && <Separator className="col-span-1 justify-self-center" orientation="vertical" />}
                 <BetterTooltip content={`$${stats?.usage.totalCost.toString()}` || ''}>
-                    <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                    <span className="col-span-2 font-semibold mx-2 md:text-base text-sm">
                         Spent
-                        <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="!text-base font-light mr-0.5">$</span>{(stats?.usage.totalCost || 0).toFixed(2)}</p>
+                        <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">$</span>{(stats?.usage.totalCost || 0).toFixed(2)}</p>
                     </span>
                 </BetterTooltip>
-                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
-                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                {!isMobile && <Separator className="col-span-1 justify-self-center" orientation="vertical" />}
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-sm">
                     Response time
-                    <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{(stats?.usage.averageResponseTime)?.toFixed(2)}s</p>
+                    <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{(stats?.usage.averageResponseTime)?.toFixed(2)}s</p>
                 </span>
             </div>
             <div className="grid md:grid-cols-2 grid-cols-1 gap-4 mt-4">
                 <div className="space-y-4">
-                <p className="text-lg">Active users today</p>
+                    <p className="text-lg">Active users today</p>
                     {stats?.users.activeUsersToday && stats?.users.activeUsersToday.length > 0 ?
                         stats?.users.activeUsersToday.map(({ user: { id, name }, messageCount }, index) => (
                             <span key={id} className="flex flex-row items-center justify-evenly">
@@ -193,28 +214,31 @@ export const Stats = () => {
                 <div className="space-y-4">
                     <p className="text-lg">Most popular models</p>
                     {stats?.features.popularModels && stats?.features.popularModels.length > 0 ?
-                        stats?.features.popularModels.map(({ id, provider, label, count }, index) => (
-                            <span key={id || label || index} className="flex flex-row items-center justify-evenly">
-                                <p className="font-mono text-2xl w-10 text-center">
-                                    {index + 1}
-                                </p>
-                                <span key={id} className="md:w-5/6 w-11/12 bg-sidebar rounded-md border border-muted md:py-3 py-2 md:px-5 px-3 inline-flex items-center gap-4 justify-between">
-                                    <span>
-                                        {provider ? <ProviderLogo provider={provider} /> : <BrainCircuit size={18} />}
-                                    </span>
-                                    <span className="space-y-0.5 w-full">
-                                        <p className="text-md truncate md:max-w-56 max-w-44">
-                                            {label}
-                                        </p>
-                                        <span className="flex w-full flex-row items-center justify-between">
-                                            <p className="md:text-xs text-[0.65rem]">
-                                                {count} messages
+                        stats?.features.popularModels.map(({ id, provider, label, count }, index) => {
+                            const modelProvider = findModelProvider({ id, provider, label })
+                            return (
+                                <span key={id || label || index} className="flex flex-row items-center justify-evenly">
+                                    <p className="font-mono text-2xl w-10 text-center">
+                                        {index + 1}
+                                    </p>
+                                    <span key={id} className="md:w-5/6 w-11/12 bg-sidebar rounded-md border border-muted md:py-3 py-2 md:px-5 px-3 inline-flex items-center gap-4 justify-between">
+                                        <span>
+                                            {modelProvider ? <ProviderLogo provider={modelProvider} /> : <BrainCircuit size={18} />}
+                                        </span>
+                                        <span className="space-y-0.5 w-full">
+                                            <p className="text-md truncate md:max-w-56 max-w-44">
+                                                {label}
                                             </p>
+                                            <span className="flex w-full flex-row items-center justify-between">
+                                                <p className="md:text-xs text-[0.65rem]">
+                                                    {count} messages
+                                                </p>
+                                            </span>
                                         </span>
                                     </span>
                                 </span>
-                            </span>
-                        ))
+                            )
+                        })
                         : <div className="w-full flex items-center justify-center gap-2">
                             <InfoIcon size={16} />
                             <p className="text-sm">No chats exist yet</p>

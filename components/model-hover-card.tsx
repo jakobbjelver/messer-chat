@@ -156,7 +156,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
             <HoverCardTrigger asChild>
                 {children}
             </HoverCardTrigger>
-            <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={45}>
+            <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={57}>
                 <span className="inline-flex justify-between w-full">
                     <span className="inline-flex items-center gap-2">
                         <ProviderLogo provider={model.provider} />
