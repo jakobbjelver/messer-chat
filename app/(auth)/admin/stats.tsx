@@ -1,0 +1,227 @@
+"use client";
+import { getStats } from "@/app/(chat)/actions";
+import { AdminStats, SettingsStats } from "@/types";
+import { AlertCircle, BrainCircuit, ExternalLinkIcon, Info, InfoIcon, MessageSquare } from "lucide-react";
+import useSWR from "swr";
+import { formatDistanceToNow } from "date-fns";
+import Link from "next/link";
+import { getChatUrl } from "@/lib/utils";
+import { useWindowSize } from "usehooks-ts";
+import { Separator } from "@/components/ui/separator";
+import { HeatmapCalendar } from "@/components/ui/heatmap-calendar";
+import { BetterTooltip } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { LoaderIcon, ProviderLogo } from "@/components/icons";
+import { getAdminStats } from "../actions";
+import Image from "next/image";
+import { models } from "@/lib/ai/models";
+
+export const Stats = () => {
+
+    const {
+        data: stats,
+        isLoading,
+        error,
+    } = useSWR<AdminStats | null>(`/admin-stats`, getAdminStats, {
+        revalidateOnFocus: false,
+    });
+
+    const { width: windowWidth } = useWindowSize();
+
+    const isMobile = windowWidth < 768
+
+    if (isLoading) return (
+        <div className="w-full h-full min-h-screen relative">
+            <div className="absolute flex left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/3">
+                <span className="animate-spin">
+                    <LoaderIcon size={18} />
+                </span>
+            </div>
+        </div>
+    )
+
+    if (error) return (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-2">
+            <AlertCircle className="text-destructive" />
+            <p className="font-semibold">Something went wrong</p>
+        </div>
+    )
+
+    console.log("Error loading stats: ", error)
+
+    const formatter = new Intl.NumberFormat('fr-FR'); // 'fr-FR' uses space as a thousands separator
+
+    return (
+        <div className="flex flex-col gap-2 pb-8 md:pb-0 px-1">
+            <div className="flex md:flex-row flex-col md:items-start items-center justify-between">
+                <p className="text-lg mb-5 md:hidden">Total</p>
+                <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
+                    <p className="text-lg mb-5 hidden md:block">Total</p>
+                    <span className="col-span-2">
+                        <p className="font-mono text-4xl text-right md:text-left">{stats?.usage.totalChats}</p>
+                        <p className="font-extralight text-xl text-right md:text-left">Chats</p>
+                    </span>
+                    <Separator className="md:my-7" orientation={isMobile ? 'vertical' : 'horizontal'} />
+                    <span className="col-span-2">
+                        <p className="font-mono text-4xl">{stats?.usage.totalMessages}</p>
+                        <p className="font-extralight text-xl">Messages</p>
+                    </span>
+                </div>
+                <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
+                    <span className="col-span-2 mt-12">
+                        <p className="font-mono text-4xl text-right md:text-left">{stats?.features.totalKnowledgeBases}</p>
+                        <p className="font-extralight text-sm pt-1.5 pb-0.5 text-right md:text-left">Knowledge bases</p>
+                    </span>
+                    <Separator className="md:my-7" orientation={isMobile ? 'vertical' : 'horizontal'} />
+                    <span className="col-span-2">
+                        <p className="font-mono text-4xl">{stats?.features.totalShares}</p>
+                        <p className="font-extralight text-xl">Shares</p>
+                    </span>
+                </div>
+                <div className="md:flex md:flex-col grid grid-cols-5 mb-8 md:mb-0 justify-items-center">
+                    <span className="col-span-2 mt-12">
+                        <p className="font-mono text-4xl text-right md:text-left">{stats?.users.usersCount}</p>
+                        <p className="font-extralight text-xl text-right md:text-left">Users</p>
+                    </span>
+                    <Separator className="md:my-7" orientation={isMobile ? 'vertical' : 'horizontal'} />
+                    <span className="col-span-2">
+                        <p className="font-mono text-4xl">{models.length}</p>
+                        <p className="font-extralight text-xl">Models</p>
+                    </span>
+                </div>
+                <div className="-mt-3.5 md:-mr-2.5 min-h-[330px]">
+                    {stats?.users.activityHeatmap &&
+                        <HeatmapCalendar
+                            activityHeatmap={stats.users.activityHeatmap}
+                        />}
+                </div>
+            </div>
+            <div className="bg-muted/30 w-full mb-2 rounded-md grid grid-flow-col py-3 px-1.5 -mt-2">
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                    Tokens
+                    <p className="text-right  md:text-2xl text-lg font-thin font-mono">{formatter.format(stats?.usage.totalTokens || 0)}</p>
+                </span>
+                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                    Conversation ratio
+                    <p className="text-right md:text-2xl text-lg font-thin font-mono">{stats?.usage.conversationRatio}</p>
+                </span>
+                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
+                <BetterTooltip content={`$${stats?.usage.totalCost.toString()}` || ''}>
+                    <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                        Spent
+                        <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="!text-base font-light mr-0.5">$</span>{(stats?.usage.totalCost || 0).toFixed(2)}</p>
+                    </span>
+                </BetterTooltip>
+                <Separator className="col-span-1 justify-self-center" orientation="vertical" />
+                <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
+                    Response time
+                    <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{(stats?.usage.averageResponseTime)?.toFixed(2)}s</p>
+                </span>
+            </div>
+            <div className="grid md:grid-cols-2 grid-cols-1 gap-4 mt-4">
+                <div className="space-y-4">
+                <p className="text-lg">Active users today</p>
+                    {stats?.users.activeUsersToday && stats?.users.activeUsersToday.length > 0 ?
+                        stats?.users.activeUsersToday.map(({ user: { id, name }, messageCount }, index) => (
+                            <span key={id} className="flex flex-row items-center justify-evenly">
+                                <p className="font-mono text-2xl w-10 text-center">
+                                    {index + 1}
+                                </p>
+                                <span key={id} className="md:w-5/6 w-11/12 bg-sidebar rounded-md border border-muted md:py-3 py-2 md:px-5 px-3 inline-flex items-center gap-4 justify-between">
+                                    <span>
+                                        <Image
+                                            src={`https://avatar.vercel.sh/${name}`}
+                                            alt={name ?? 'User Avatar'}
+                                            width={24}
+                                            height={24}
+                                            className="rounded-full"
+                                        />
+                                    </span>
+                                    <span className="space-y-0.5 w-full">
+                                        <p className="text-md truncate md:max-w-56 max-w-44">
+                                            {name}
+                                        </p>
+                                        <span className="flex w-full flex-row items-center justify-between">
+                                            <p className="md:text-xs text-[0.65rem]">
+                                                {messageCount} messages
+                                            </p>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        ))
+                        : <div className="w-full flex items-center justify-center gap-2">
+                            <InfoIcon size={16} />
+                            <p className="text-sm">No chats exist yet</p>
+                        </div>}
+                    <p className="text-lg">Most active users</p>
+                    {stats?.users.mostActiveUsers && stats?.users.mostActiveUsers.length > 0 ?
+                        stats?.users.mostActiveUsers.map(({ user: { id, name }, messageCount }, index) => (
+                            <span key={id} className="flex flex-row items-center justify-evenly">
+                                <p className="font-mono text-2xl w-10 text-center">
+                                    {index + 1}
+                                </p>
+                                <span key={id} className="md:w-5/6 w-11/12 bg-sidebar rounded-md border border-muted md:py-3 py-2 md:px-5 px-3 inline-flex items-center gap-4 justify-between">
+                                    <span>
+                                        <Image
+                                            src={`https://avatar.vercel.sh/${name}`}
+                                            alt={name ?? 'User Avatar'}
+                                            width={24}
+                                            height={24}
+                                            className="rounded-full"
+                                        />
+                                    </span>
+                                    <span className="space-y-0.5 w-full">
+                                        <p className="text-md truncate md:max-w-56 max-w-44">
+                                            {name}
+                                        </p>
+                                        <span className="flex w-full flex-row items-center justify-between">
+                                            <p className="md:text-xs text-[0.65rem]">
+                                                {messageCount} messages
+                                            </p>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        ))
+                        : <div className="w-full flex items-center justify-center gap-2">
+                            <InfoIcon size={16} />
+                            <p className="text-sm">No chats exist yet</p>
+                        </div>}
+                </div>
+                <div className="space-y-4">
+                    <p className="text-lg">Most popular models</p>
+                    {stats?.features.popularModels && stats?.features.popularModels.length > 0 ?
+                        stats?.features.popularModels.map(({ id, provider, label, count }, index) => (
+                            <span key={id || label || index} className="flex flex-row items-center justify-evenly">
+                                <p className="font-mono text-2xl w-10 text-center">
+                                    {index + 1}
+                                </p>
+                                <span key={id} className="md:w-5/6 w-11/12 bg-sidebar rounded-md border border-muted md:py-3 py-2 md:px-5 px-3 inline-flex items-center gap-4 justify-between">
+                                    <span>
+                                        {provider ? <ProviderLogo provider={provider} /> : <BrainCircuit size={18} />}
+                                    </span>
+                                    <span className="space-y-0.5 w-full">
+                                        <p className="text-md truncate md:max-w-56 max-w-44">
+                                            {label}
+                                        </p>
+                                        <span className="flex w-full flex-row items-center justify-between">
+                                            <p className="md:text-xs text-[0.65rem]">
+                                                {count} messages
+                                            </p>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        ))
+                        : <div className="w-full flex items-center justify-center gap-2">
+                            <InfoIcon size={16} />
+                            <p className="text-sm">No chats exist yet</p>
+                        </div>}
+                </div>
+            </div>
+
+        </div>
+    );
+};

@@ -2,13 +2,14 @@
 
 import { z } from 'zod';
 
-import { createUser, deleteUser as deleteUserQuery, getUser, getUserById, updateUser, updateUserName } from '@/lib/db/queries';
+import { adminProtect, createUser, deleteUser as deleteUserQuery, getUser, getUserById, updateUser, updateUserName } from '@/lib/db/queries';
 
 import { auth, signIn } from './auth';
-import { UserRole } from '@/types';
+import { AdminStats, SettingsStats, UserRole } from '@/types';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getAdminStats as getAdminStatsQuery } from '@/lib/db/queries/admin';
 
 const signInFormSchema = z.object({
   email: z.string().email(),
@@ -113,6 +114,8 @@ export const deleteUser = async (
   formData: FormData,
 ): Promise<void> => {
   try {
+    await adminProtect()
+
     const userId = formData.get('id')
     if (!userId) return
 
@@ -138,6 +141,8 @@ export const registerAction = async (
   formData: FormData,
 ): Promise<RegisterActionState> => {
   try {
+
+    await adminProtect()
 
     const existingUser = !!formData.get('id')
 
@@ -175,3 +180,7 @@ export const registerAction = async (
     return { status: 'failed' };
   }
 };
+
+export async function getAdminStats(): Promise<AdminStats | null> {
+  return await getAdminStatsQuery()
+}

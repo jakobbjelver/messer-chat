@@ -49,11 +49,11 @@ export const UserNameFormSchema = z.object({
 })
 
 export const GeneralSettings = () => {
-    const { setTheme, theme } = useTheme();
+    const { setTheme,resolvedTheme: theme } = useTheme();
     const [isLoading, setLoading] = useState(false)
     const { data: user, error, isLoading: isInitializing, mutate } = useSWR<User | null>('/api/user', getCurrentDataUser);
     const os = useOs()
-    let { version } = useHasNewDeploy({ interval: 1200 });
+    let { version } = useHasNewDeploy({ interval: 3000000 });
 
     const form = useForm<z.infer<typeof UserNameFormSchema>>({
         resolver: zodResolver(UserNameFormSchema),

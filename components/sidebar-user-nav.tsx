@@ -23,7 +23,7 @@ import { getCurrentDataUser } from '@/app/(auth)/actions';
 import { Skeleton } from './ui/skeleton';
 
 export function SidebarUserNav({ user }: { user: User }) {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme: theme } = useTheme();
 
   const { data: dataUser, error, isLoading } = useSWR<User | null>('/api/user', getCurrentDataUser);
 

@@ -6,11 +6,11 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 export const VersionChecker = () => {
-    let { hasNewDeploy, version } = useHasNewDeploy({ interval: 60 });
+    let { hasNewDeploy, version } = useHasNewDeploy({ interval: 30000 });
     const router = useRouter()
 
     useEffect(() => {
-        if (!hasNewDeploy) {
+        if (hasNewDeploy) {
             toast("New version available", {
                 description: `Update to version ${version.substring(0, 5)}`,
                 dismissible: false,

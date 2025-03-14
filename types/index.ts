@@ -1,5 +1,6 @@
+import { ModelProvider } from "@/lib/ai/models";
 import { UserUsage } from "@/lib/db/queries";
-import { Chat, DBSettings } from "@/lib/db/schema";
+import { Chat, DBSettings, User } from "@/lib/db/schema";
 
 export enum UserRole {
   ADMIN = "admin",
@@ -32,6 +33,28 @@ export interface SettingsStats {
   },
   usageData: UserUsage;
 }
+
+export type AdminStats = {
+    users: {
+      activityHeatmap: { date: string; count: number }[];
+      activeUsersToday: { user: User; messageCount: number }[];
+      mostActiveUsers: { user: User; messageCount: number }[];
+      usersCount: number;
+    };
+    usage: {
+      totalCost: number;
+      totalTokens: number;
+      totalMessages: number;
+      totalChats: number;
+      averageResponseTime: number;
+      conversationRatio: string;
+    };
+    features: {
+      totalKnowledgeBases: number;
+      popularModels: { id?: string, label: string; provider?: ModelProvider, count: number }[];
+      totalShares: number;
+    };
+  };
 
 export interface CustomReferenceStyleFile {
   knowledgeBaseId?: string

@@ -369,7 +369,7 @@ const ReasoningMessage = ({ reasoning, isLoading }: { reasoning: string, isLoadi
           Reasoning
         </AccordionTrigger>
         <AccordionContent>
-          <blockquote className='!border-l-[1px] border-muted-foreground'>
+          <blockquote className='!border-l-2 border-muted-foreground'>
             <Markdown className='prose-sm pl-4'>
               {reasoning}
             </Markdown>

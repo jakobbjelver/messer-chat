@@ -18,16 +18,16 @@ import {
   Share,
   DBSettings,
   settings,
-} from './schema';
-import { db } from '.';
+} from '../schema';
+import { db } from '..';
 import { cache } from 'react';
 import { auth } from '@/app/(auth)/auth';
 import { SettingsStats, UserRole } from '@/types';
-import { generateUUID, getValueFromMessageData } from '../utils';
+import { generateUUID, getValueFromMessageData } from '../../utils';
 import { SearchResult } from '@/components/app-sidebar';
 import { format } from 'date-fns';
 import { LanguageModelUsage } from 'ai';
-import { Model, models } from '../ai/models';
+import { Model, models } from '../../ai/models';
 import { isNumber } from 'lodash';
 
 // Optionally, if not using email/pass login, you can
@@ -739,7 +739,7 @@ export const getUsageByUserId = async (
     }
 
     const inputSpend = model && model.stats.pricing.input && usageData?.promptTokens ? model.stats.pricing.input * (usageData.promptTokens / 1000000) : 0
-    const outputSpend = model && model.stats.pricing.output && usageData?.promptTokens ? model.stats.pricing.output * usageData.completionTokens / 1000000 : 0
+    const outputSpend = model && model.stats.pricing.output && usageData?.completionTokens ? model.stats.pricing.output * usageData.completionTokens / 1000000 : 0
 
     console.log("costData", costData)
 

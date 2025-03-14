@@ -77,7 +77,7 @@ components.a = memo(({ node, children, ...props }) => {
   if ('data-footnote-ref' in props) {
     return (
       <a {...props} className='size-5 no-underline inline-grid items-center justify-center rounded-full bg-muted hover:opacity-70 mx-0.5'>
-        <span  className='text-sm'>{children}</span>
+        <span className='text-sm'>{children}</span>
       </a>
     );
   }
@@ -93,8 +93,10 @@ components.section = memo(({ node, children, ...props }) => {
     return (
       <Accordion type="single" collapsible className="w-full mb-4">
         <AccordionItem value="item-1">
-          <AccordionTrigger className='text-sm px-3 bg-muted/50 rounded-md'>
-            <Newspaper size={12} className='mr-3' />
+          <AccordionTrigger className='text-sm px-3 bg-muted/50 hover:bg-muted/30 rounded-md hover:no-underline'>
+            <span>
+              <Newspaper size={12} className='mr-3' />
+            </span>
             Sources
             <span className='grow' />
           </AccordionTrigger>

@@ -42,7 +42,7 @@ export function ChatHeader(
 
   const router = useRouter()
 
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme: theme, setTheme } = useTheme()
 
   const switchTheme = () => {
     const [baseTheme] = theme?.split('-') ?? ['light'];

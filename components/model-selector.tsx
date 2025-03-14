@@ -96,7 +96,7 @@ export function ModelSelector({
                     saveModelId(model.id);
                   });
                 }}
-                className="gap-4 w-full group/item flex flex-row justify-between items-center data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed cursor-pointer"
+                className="gap-3 w-full px-3 group/item flex flex-row justify-between items-center data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed cursor-pointer"
                 data-active={model.id === optimisticModelId}
               >
                 <div className='grid grid-flow-col gap-3 items-center'>

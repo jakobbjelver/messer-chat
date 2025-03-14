@@ -119,6 +119,3 @@ export const vote = pgTable(
 );
 
 export type Vote = InferSelectModel<typeof vote>;
-
-// Change type from json to string for content column
-// Add parts column

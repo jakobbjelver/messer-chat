@@ -61,7 +61,7 @@ export const models: Array<Model> = [
     label: 'GPT-4o mini',
     apiIdentifier: 'gpt-4o-mini',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Fast, versatile, and cost effective.',
+    shortDescription: 'Fast, versatile, & cost effective.',
     isAvailable: true,
     stats: {
       context_window_tokens: 128000,
@@ -100,7 +100,7 @@ export const models: Array<Model> = [
     label: 'OpenAI o3-mini',
     apiIdentifier: 'o3-mini',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Optimized for speed and efficiency.',
+    shortDescription: 'Optimized for speed & efficiency.',
     isAvailable: true,
     stats: {
       context_window_tokens: 200000,
@@ -139,7 +139,7 @@ export const models: Array<Model> = [
     label: 'OpenAI GPT-4.5 Preview',
     apiIdentifier: 'gpt-4.5-preview',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Contextual coherence and nuanced conversations.',
+    shortDescription: 'Contextual coherence & nuanced conversations.',
     isAvailable: false,
     stats: {
       context_window_tokens: 128000,
@@ -178,7 +178,7 @@ export const models: Array<Model> = [
     label: 'OpenAI o1',
     apiIdentifier: 'o1',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Optimized for math, science, programming, etc.',
+    shortDescription: 'Expert reasoning & scientific tasks.',
     isAvailable: true,
     stats: {
       context_window_tokens: 200000,
@@ -248,7 +248,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: ['Reasoning', "PDF upload", ChatToolTypes.EFFORT, ChatToolTypes.WEB_SEARCH], 
+      other: ['Reasoning', "PDF upload", ChatToolTypes.WEB_SEARCH], 
     }
   },
   {
@@ -295,7 +295,7 @@ export const models: Array<Model> = [
     label: 'Sonar Deep Research',
     apiIdentifier: 'sonar-deep-research',
     provider: ModelProvider.PERPLEXITY,
-    shortDescription: 'Deep research and expert-level analysis.',
+    shortDescription: 'Deep research & expert-level analysis.',
     isAvailable: true,
     stats: {
       context_window_tokens: 200000,
@@ -373,7 +373,7 @@ export const models: Array<Model> = [
     label: 'Gemini 2.0 Flash',
     apiIdentifier: 'gemini-2.0-flash',
     provider: ModelProvider.GOOGLE,
-    shortDescription: 'Flagship, cutting-edge, fast and efficient.',
+    shortDescription: 'Flagship, cutting-edge, fast & efficient.',
     isAvailable: true,
     stats: {
       context_window_tokens: 1048576,
@@ -491,7 +491,7 @@ export const models: Array<Model> = [
     label: 'Deepseek Chat',
     apiIdentifier: 'deepseek-chat',
     provider: ModelProvider.DEEP_SEEK,
-    shortDescription: 'Great for conversations and coding.',
+    shortDescription: 'Great for conversations & coding.',
     isAvailable: true,
     stats: {
       context_window_tokens: 128000,
@@ -530,7 +530,7 @@ export const models: Array<Model> = [
     label: 'Groq Reasoner',
     apiIdentifier: 'deepseek-r1-distill-llama-70b',
     provider: ModelProvider.GROQ,
-    shortDescription: 'Fast inference and distilled model.',
+    shortDescription: 'Fast inference & distilled model.',
     isAvailable: true,
     stats: {
       context_window_tokens: 131072,

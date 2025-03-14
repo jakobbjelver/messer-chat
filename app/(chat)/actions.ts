@@ -17,7 +17,6 @@ import { google } from '@ai-sdk/google';
 
 export async function saveModelId(model: string) {
   const cookieStore = await cookies();
-  console.log("setting model cookie: ", model)
   cookieStore.set('model-id', model);
 }
 
@@ -29,9 +28,14 @@ export async function getModelId() {
     models.find((model) => model.id === modelIdFromCookie)?.id ||
     DEFAULT_MODEL_NAME;
   
-    console.log("getting model cookie: ", selectedModelId)
-
   return selectedModelId
+}
+
+export async function clearCookies() {
+  const cookieStore = await cookies();
+  cookieStore.getAll().forEach((cookie) => {
+    cookieStore.delete(cookie.name);
+  });
 }
 
 export interface KnowledgeBaseActionState {
@@ -256,3 +260,4 @@ export async function getStats(): Promise<SettingsStats | null> {
 
   return await getStatsByUserId(userId)
 }
+

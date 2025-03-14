@@ -86,7 +86,7 @@ export const SharedChatsSettings = () => {
         <Dialog onOpenChange={toggleDialog} open={open}>
             <DialogTrigger asChild>
                 <span className="flex flex-row items-center justify-between w-full my-2 group cursor-pointer">
-                    <p className="group-hover:underline underline-offset-2 text-muted-foreground">Manage public links to chats</p>
+                    <p className="group-hover:underline underline-offset-4 text-muted-foreground">Manage public links to chats</p>
                     <ChevronRight />
                 </span>
             </DialogTrigger>

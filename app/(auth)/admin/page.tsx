@@ -6,6 +6,8 @@ import { UserRole } from "@/types"
 import { notFound } from "next/navigation"
 import { auth } from '@/app/(auth)/auth';
 import Breadcrumb from "@/components/breadcrumb"
+import { Stats } from "./stats"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default async function AdminPage() {
 
@@ -23,7 +25,18 @@ export default async function AdminPage() {
   return (
     <div className="container mx-auto my-24 md:max-w-3xl px-6">
       <Breadcrumb />
-      <DataTable columns={columns} data={allUsers} />
+      <Tabs defaultValue="stats">
+        <TabsList className="w-full">
+          <TabsTrigger value="stats" className="w-full">Stats</TabsTrigger>
+          <TabsTrigger value="users" className="w-full">Users</TabsTrigger>
+        </TabsList>
+        <TabsContent value="stats" className="pt-4">
+          <Stats />
+        </TabsContent>
+        <TabsContent value="users" className="py-4">
+          <DataTable columns={columns} data={allUsers} />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
