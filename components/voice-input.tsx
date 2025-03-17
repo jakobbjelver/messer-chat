@@ -23,14 +23,14 @@ interface VoiceInputProps {
 const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputProps) => {
 
     const stopListening = async () => {
-        await SpeechRecognition.stopListening();
         setListening(false);
+        await SpeechRecognition.stopListening();
         onFinish({ headers: { isVoiceMessage: 'true' } });
     }
 
     const cancelListening = async () => {
-        await SpeechRecognition.stopListening();
         setListening(false);
+        await SpeechRecognition.stopListening();
     }
 
     const commands = [
@@ -75,7 +75,6 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
 
         resetTranscript();
         setListening(true);
-
         await SpeechRecognition.startListening({ continuous: true, language: 'en-US' });
     }
 
@@ -94,20 +93,13 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
         <>
             <BetterTooltip content={listening ? 'Send message' : 'Start listen'}>
                 <Button
-                    className={cn("rounded-full transition-transform p-2 bg-background/10 h-fit absolute bottom-2 right-[5.5rem] m-0.5 hover:bg-background/25 border border-zinc-600",
+                    className={cn("rounded-full transition-transform p-2 bg-background/10 h-fit m-0.5 hover:bg-background/25 border border-zinc-600",
                         listening && !isMobile && 'pl-3'
                     )}
                     variant="outline"
                     onClick={(event) => {
                         event.preventDefault();
-                        if (isMobile) return
                         listening ? stopListening() : startListening()
-                    }}
-                    onTouchStart={() => {
-                        startListening()
-                    }}
-                    onTouchEnd={() => {
-                        stopListening()
                     }}
                     disabled={disabled}
                 >
@@ -116,10 +108,10 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
                     {listening ? <StopIcon size={14} /> : <MicIcon size={24} className='scale-110' />}
                 </Button>
             </BetterTooltip>
-            {listening && !isMobile &&
+            {listening &&
                 <BetterTooltip content='Cancel message'>
                     <Button
-                        className="rounded-full transition-transform p-2 bg-background/50 h-fit absolute bottom-2 right-[12.3rem] m-0.5 hover:bg-background/25 border border-zinc-500"
+                        className="rounded-full transition-transform p-2 bg-background/50 h-fit m-0.5 hover:bg-background/25 border border-zinc-500"
                         variant="outline"
                         onClick={(event) => {
                             event.preventDefault();
@@ -130,7 +122,7 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
                     </Button>
                 </BetterTooltip >}
             {listening && isMobile &&
-                <div className='max-h-14 absolute flex flex-row gap-2 items-center p-5 bottom-0 z-[100]'>
+                <div className='max-h-14 absolute flex flex-row gap-2 items-center -translate-y-1/2 top-1/2 left-14 z-[100]'>
                     <span className="size-3 rounded-full bg-red-500 animate-pulse"/>
                     <p className='text-lg font-mono text-muted-foreground'>{time}</p>
                 </div>

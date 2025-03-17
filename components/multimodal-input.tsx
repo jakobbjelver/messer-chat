@@ -183,15 +183,11 @@ export function MultimodalInput({
     setAttachments([]);
     setLocalStorageInput('');
 
-    if (width && width > 768) {
-      textareaRef.current?.focus();
-    }
   }, [
     attachments,
     handleSubmit,
     setAttachments,
     setLocalStorageInput,
-    width,
   ]);
 
   const uploadFile = async (file: File) => {
@@ -394,6 +390,7 @@ export function MultimodalInput({
           placeholder={placeholder}
           ref={textareaRef}
           value={input}
+          readOnly={isListening}
           onChange={(event) => handleInput(event.target.value)}
           className={cx(
             'px-4 pt-4 pb-12 min-h-[110px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
@@ -414,72 +411,74 @@ export function MultimodalInput({
             }
           }}
         />
-      <input {...getInputProps()} disabled={allowedFileTypes.config.length === 0} accept={allowedFileTypes.config.join(', ')} type='hidden' />
-      <BetterTooltip content={isLoading ? 'Stop' : 'Send'}>
-        {isLoading ? (
-          <Button
-            className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
-            variant="secondary"
-            onClick={(event) => {
-              event.preventDefault();
-              stop();
-            }}
-          >
-            <StopIcon size={14} />
-          </Button>
-        ) : (
-          <Button
-            className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
-            variant="secondary"
-            onClick={(event) => {
-              event.preventDefault();
-              submitForm();
-            }}
-            disabled={input.length === 0 || uploadQueue.length > 0}
-          >
-            <ArrowUp size={14} className='scale-125' />
-          </Button>
-        )}
-      </BetterTooltip>
-      <VoiceInput
-        disabled={isLoading}
-        onFinish={(options) => {
-          submitForm(options)
-          setData((prevData) => {
-            // This flags the last message (user message) as voice input in streamingData
-
-            if (!prevData) return
-
-            const thisData = prevData.pop()
-
-            const newData = { isVoiceMessage: { value: true } }
-
-            // Eg. first message
-            if (!thisData || typeof thisData !== 'object') return [newData]
-
-            return [...prevData, { ...thisData, ...newData }]
-
-          })
-        }}
-        setInput={handleInput}
-        setListening={setListening}
-      />
-      {allowedFileTypes.config.length !== 0 &&
-        <BetterTooltip content={`Attach ${allowedFileTypes.description}`}>
-          <Button
-            className="rounded-full p-2 bg-background/50 h-fit absolute bottom-2 right-12 m-0.5 hover:bg-background/25 border border-zinc-700"
-            onClick={(event) => {
-              event.preventDefault();
-              fileInputRef.current?.click();
-            }}
-            variant="outline"
+        <input {...getInputProps()} disabled={allowedFileTypes.config.length === 0} accept={allowedFileTypes.config.join(', ')} type='hidden' />
+        <div className={cn('absolute bottom-2 right-2 flex flex-row-reverse gap-1', isListening && 'md:w-auto w-screen')}>
+          <BetterTooltip content={isLoading ? 'Stop' : 'Send'}>
+            {isLoading ? (
+              <Button
+                className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit m-0.5 border border-zinc-400"
+                variant="secondary"
+                onClick={(event) => {
+                  event.preventDefault();
+                  stop();
+                }}
+              >
+                <StopIcon size={14} />
+              </Button>
+            ) : (
+              <Button
+                className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit m-0.5 border border-zinc-400"
+                variant="secondary"
+                onClick={(event) => {
+                  event.preventDefault();
+                  submitForm();
+                }}
+                disabled={input.length === 0 || uploadQueue.length > 0}
+              >
+                <ArrowUp size={14} className='scale-125' />
+              </Button>
+            )}
+          </BetterTooltip>
+          {allowedFileTypes.config.length !== 0 &&
+            <BetterTooltip content={`Attach ${allowedFileTypes.description}`}>
+              <Button
+                className="rounded-full p-2 bg-background/50 h-fit m-0.5 hover:bg-background/25 border border-zinc-700"
+                onClick={(event) => {
+                  event.preventDefault();
+                  fileInputRef.current?.click();
+                }}
+                variant="outline"
+                disabled={isLoading}
+              >
+                <PaperclipIcon size={10} />
+              </Button>
+            </BetterTooltip>}
+          <VoiceInput
             disabled={isLoading}
-          >
-            <PaperclipIcon size={10} />
-          </Button>
-        </BetterTooltip>}
+            onFinish={(options) => {
+              submitForm(options)
+              setData((prevData) => {
+                // This flags the last message (user message) as voice input in streamingData
 
-      {!isListening && <ChatToolbar selectedModelId={selectedModelId} />}
+                if (!prevData) return
+
+                const thisData = prevData.pop()
+
+                const newData = { isVoiceMessage: { value: true } }
+
+                // Eg. first message
+                if (!thisData || typeof thisData !== 'object') return [newData]
+
+                return [...prevData, { ...thisData, ...newData }]
+
+              })
+            }}
+            setInput={handleInput}
+            setListening={setListening}
+          />
+        </div>
+
+        {!isListening && <ChatToolbar selectedModelId={selectedModelId} />}
       </BackgroundGradient>
     </div>
   );

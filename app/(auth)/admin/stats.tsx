@@ -227,7 +227,7 @@ export const Stats = () => {
                         <p className="text-lg ml-10 md:ml-0">Most popular models</p>
                         <div className="flex items-center space-x-2 w-full md:w-fit justify-end mr-2">
                             <Switch onCheckedChange={toggleShowAllModels} id="show-all-models" />
-                            <Label htmlFor="show-all-models">Show all</Label>
+                            <Label htmlFor="show-all-models">Show old</Label>
                         </div>
                     </div>
                     {filteredModels && filteredModels.length > 0 ?
