@@ -43,6 +43,7 @@ import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { ChatToolbar } from './chat-toolbar';
 import VoiceInput from './voice-input';
+import { BackgroundGradient } from './ui/background-gradient';
 
 const suggestedActions = [
   {
@@ -387,30 +388,32 @@ export function MultimodalInput({
           ))}
         </div>
       )}
-      <Textarea
-        {...getRootProps()}
-        placeholder={placeholder}
-        value={input}
-        onChange={(event) => handleInput(event.target.value)}
-        className={cx(
-          'px-4 pt-4 pb-12 min-h-[110px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
-          `rounded-xl ring-1 ring-zinc-600 ${isDragActive && allowedFileTypes.config.length !== 0 ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
-          className
-        )}
-        rows={1}
-        autoFocus
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
+      <BackgroundGradient containerClassName="p-0" enabled={isListening}>
+        <Textarea
+          {...getRootProps()}
+          placeholder={placeholder}
+          ref={textareaRef}
+          value={input}
+          onChange={(event) => handleInput(event.target.value)}
+          className={cx(
+            'px-4 pt-4 pb-12 min-h-[110px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
+            `rounded-xl ring-1 ring-zinc-600 ${isDragActive && allowedFileTypes.config.length !== 0 ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
+            className
+          )}
+          rows={1}
+          autoFocus
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+              event.preventDefault();
 
-            if (isLoading) {
-              toast.error('Please wait for the model to finish its response!');
-            } else {
-              submitForm();
+              if (isLoading) {
+                toast.error('Please wait for the model to finish its response!');
+              } else {
+                submitForm();
+              }
             }
-          }
-        }}
-      />
+          }}
+        />
       <input {...getInputProps()} disabled={allowedFileTypes.config.length === 0} accept={allowedFileTypes.config.join(', ')} type='hidden' />
       <BetterTooltip content={isLoading ? 'Stop' : 'Send'}>
         {isLoading ? (
@@ -449,10 +452,10 @@ export function MultimodalInput({
 
             const thisData = prevData.pop()
 
-            const newData = {isVoiceMessage: { value: true }}
+            const newData = { isVoiceMessage: { value: true } }
 
             // Eg. first message
-            if(!thisData || typeof thisData !== 'object') return [newData]
+            if (!thisData || typeof thisData !== 'object') return [newData]
 
             return [...prevData, { ...thisData, ...newData }]
 
@@ -476,7 +479,8 @@ export function MultimodalInput({
           </Button>
         </BetterTooltip>}
 
-      <ChatToolbar selectedModelId={selectedModelId} />
+      {!isListening && <ChatToolbar selectedModelId={selectedModelId} />}
+      </BackgroundGradient>
     </div>
   );
 }

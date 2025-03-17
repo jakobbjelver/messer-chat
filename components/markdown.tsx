@@ -20,6 +20,7 @@ import { toString } from 'mdast-util-to-string';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { directiveToMarkdown } from 'mdast-util-directive';
 import { cn } from '@/lib/utils';
+import { TextGenerateEffect } from './text-generate-effect';
 
 
 // Memoize the components object
@@ -52,7 +53,7 @@ const components: Partial<Components & {
       </pre>
     ) : (
       <code className={`${className} text-sm bg-muted text-foreground py-0.5 px-1 rounded-md`} {...props}>
-        {content}
+        {children}
       </code>
     );
   },

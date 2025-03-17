@@ -4,13 +4,14 @@
 import React, { useEffect, useRef } from 'react';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import { Button } from './ui/button';
-import { MicIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { MicIcon, XIcon } from 'lucide-react';
 import { StopIcon } from './icons';
 import { BetterTooltip } from './ui/tooltip';
 import { cn } from '@/lib/utils';
 import useStopwatch from '@/hooks/use-stopwatch';
 import { ChatRequestOptions } from 'ai';
+import { toast } from 'sonner';
+import { useWindowSize } from 'usehooks-ts';
 
 interface VoiceInputProps {
     onFinish: (chatRequestOptions?: ChatRequestOptions) => void;
@@ -20,8 +21,33 @@ interface VoiceInputProps {
 }
 
 const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputProps) => {
-    // Promise resolution reference
-    const promiseResolveRef = useRef<((value: unknown) => void) | null>(null);
+
+    const stopListening = async () => {
+        await SpeechRecognition.stopListening();
+        setListening(false);
+        onFinish({ headers: { isVoiceMessage: 'true' } });
+    }
+
+    const cancelListening = async () => {
+        await SpeechRecognition.stopListening();
+        setListening(false);
+    }
+
+    const commands = [
+        {
+            command: 'Clear message',
+            callback: ({ resetTranscript }: { resetTranscript: () => void }) => resetTranscript()
+        },
+        {
+            command: 'Send message',
+            callback: () => stopListening()
+        },
+        {
+            command: 'Cancel message',
+            callback: () => cancelListening()
+        }
+    ]
+
 
     const {
         transcript,
@@ -29,7 +55,11 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
         resetTranscript,
         browserSupportsSpeechRecognition,
         isMicrophoneAvailable
-    } = useSpeechRecognition();
+    } = useSpeechRecognition({ commands });
+
+    const { width: windowWidth } = useWindowSize();
+
+    const isMobile = windowWidth < 768
 
     const { time } = useStopwatch(listening, { digitalFormat: true, precision: 0 });
 
@@ -46,34 +76,7 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
         resetTranscript();
         setListening(true);
 
-        // Create a new promise for the toast
-        const recordingPromise = new Promise((resolve) => {
-            // Store the resolve function to call it when stopping recording
-            promiseResolveRef.current = resolve;
-        });
-
-        // Use toast.promise to show the listening state
-        toast.promise(recordingPromise, {
-            position: 'top-center',
-            loading: 'Listening to your voice...',
-            success: 'Recording completed',
-            error: 'Failed to record audio'
-        });
-
         await SpeechRecognition.startListening({ continuous: true, language: 'en-US' });
-    }
-
-    const stopListening = async () => {
-        await SpeechRecognition.stopListening();
-
-        // Resolve the promise to update the toast
-        if (promiseResolveRef.current) {
-            promiseResolveRef.current(true);
-            promiseResolveRef.current = null;
-        }
-
-        setListening(false);
-        onFinish({ headers: { isVoiceMessage: 'true' } });
     }
 
     useEffect(() => {
@@ -88,28 +91,51 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
     }
 
     return (
-        <BetterTooltip content={listening ? 'Stop listen' : 'Start listen'}>
-            <Button
-                className={cn("rounded-full transition-transform p-2 bg-background/10 h-fit absolute bottom-2 right-[5.5rem] m-0.5 hover:bg-background/25 border border-zinc-600",
-                    listening && 'pl-4'
-                )}
-                variant="outline"
-                onClick={(event) => {
-                    event.preventDefault();
-                    listening ? stopListening() : startListening()
-                }}
-                onTouchStart={(event) => {
-                    startListening()
-                }}
-                onTouchEnd={(event) => {
-                    stopListening()
-                }}
-                disabled={disabled}
-            >
-                {listening && <p className='text-xs font-mono'>{time}</p>}
-                {listening ? <StopIcon size={14} /> : <MicIcon size={24} className='scale-110' />}
-            </Button>
-        </BetterTooltip>
+        <>
+            <BetterTooltip content={listening ? 'Send message' : 'Start listen'}>
+                <Button
+                    className={cn("rounded-full transition-transform p-2 bg-background/10 h-fit absolute bottom-2 right-[5.5rem] m-0.5 hover:bg-background/25 border border-zinc-600",
+                        listening && !isMobile && 'pl-3'
+                    )}
+                    variant="outline"
+                    onClick={(event) => {
+                        event.preventDefault();
+                        if (isMobile) return
+                        listening ? stopListening() : startListening()
+                    }}
+                    onTouchStart={() => {
+                        startListening()
+                    }}
+                    onTouchEnd={() => {
+                        stopListening()
+                    }}
+                    disabled={disabled}
+                >
+                    {listening && !isMobile && <span className="size-3 rounded-full bg-red-500 animate-pulse"/>}
+                    {listening && !isMobile && <p className='text-xs font-mono'>{time}</p>}
+                    {listening ? <StopIcon size={14} /> : <MicIcon size={24} className='scale-110' />}
+                </Button>
+            </BetterTooltip>
+            {listening && !isMobile &&
+                <BetterTooltip content='Cancel message'>
+                    <Button
+                        className="rounded-full transition-transform p-2 bg-background/50 h-fit absolute bottom-2 right-[12.3rem] m-0.5 hover:bg-background/25 border border-zinc-500"
+                        variant="outline"
+                        onClick={(event) => {
+                            event.preventDefault();
+                            cancelListening()
+                        }}
+                    >
+                        <XIcon size={14} />
+                    </Button>
+                </BetterTooltip >}
+            {listening && isMobile &&
+                <div className='max-h-14 absolute flex flex-row gap-2 items-center p-5 bottom-0 z-[100]'>
+                    <span className="size-3 rounded-full bg-red-500 animate-pulse"/>
+                    <p className='text-lg font-mono text-muted-foreground'>{time}</p>
+                </div>
+            }
+        </>
     );
 };
 

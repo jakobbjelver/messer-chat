@@ -29,6 +29,7 @@ import { Encyclopedia } from './tools/encyclopedia';
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageDetails } from './message-details';
 import { Textarea } from './ui/textarea';
+import { BackgroundGradient } from './ui/background-gradient';
 
 export const DOT = '\n :::dot \n ‣ \n :::'
 
@@ -59,8 +60,6 @@ export const PreviewMessage = ({
   const attachments = message.experimental_attachments || initialAttachments
 
   const isLastSystemMessage = !!retry && message.role !== 'user'
-
-  console.log("MESSAGE DATA: ", message.data)
 
   function injectLoadingDot(content: string, isLoading: boolean) {
     if (isLoading && isLastSystemMessage) {
@@ -190,14 +189,14 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
 
   return (
     <motion.div
-      className="w-full mx-auto max-w-3xl group/message group"
+      className="w-full mx-auto px-4 max-w-3xl group/message group"
       initial={{ y: 5, opacity: 0 }}
       animate={{ y: 0, opacity: 1, transition: { delay: 0.33 } }}
       data-role={role}
     >
       <div
         className={cx(
-          'flex gap-4 group-data-[role=user]/message:px-3 w-full group-data-[role=user]/message:w-fit group-data-[role=user]/message:ml-auto group-data-[role=user]/message:max-w-2xl group-data-[role=user]/message:py-2 rounded-xl',
+          'flex gap-4 rounded-xl',
           {
             'group-data-[role=user]/message:bg-muted': true,
           },
@@ -205,8 +204,8 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
       >
         {!children && <AssistantIcon isLoading={true}/>}
         <div className='space-y-2.5'>
-          <div className="inline-flex w-full items-center gap-1.5 text-foreground pr-6">
-            {children || <p className="animate-pulse">Thinking</p>}
+          <div className="inline-flex w-full items-center gap-1.5 text-muted-foreground pr-6">
+            {children || <p>Thinking</p>}
             <span className='relative size-4'>
               <span className="animate-spin absolute">
                 <LoaderIcon size={16} />
@@ -283,19 +282,14 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
 
 const AssistantIcon = ({ isLoading }: { isLoading: boolean }) => {
   return (
-    <div className={cn(
-      "ml-4 size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1",
-      isLoading && 'gradient-border-wrapper'
-      )}>
-        <div className={cn(
-           "bg-background rounded-full flex items-center justify-center",
-           isLoading && "gradient-border-content"
-           )}>
-        <SparklesIcon size={14}/>
-        </div>
+    <div className="rounded-full -mt-1">
+        <BackgroundGradient enabled={isLoading} className={cn("size-8 flex items-center justify-center bg-background rounded-full", !isLoading && "ring-1 ring-border shrink-1")} containerClassName='p-[1px]'>
+          <SparklesIcon size={16} />
+        </BackgroundGradient>
     </div>
   )
 }
+
 
 const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content: string, isEditing: boolean, setEditedContent: (content: string) => void, onEdit: () => void }) => {
   const [expanded, setExpanded] = useState(false);
@@ -381,7 +375,7 @@ const ReasoningMessage = ({ reasoning, isLoading }: { reasoning: string, isLoadi
   return (
     <Accordion type="single" defaultValue={isLoading ? "reasoning" : undefined} collapsible className="w-[70dvw] md:w-[700px]">
       <AccordionItem value="reasoning" className="w-full">
-        <AccordionTrigger showArrow={!isLoading} className={cn('hover:no-underline font-normal w-full pt-0 gap-1.5 justify-start', isLoading && 'animate-pulse gap-0')}>
+        <AccordionTrigger showArrow={!isLoading} className={cn('hover:no-underline font-normal w-full pt-0 gap-1.5 justify-start', isLoading && 'gap-0 text-muted-foreground')}>
           Reasoning
           {isLoading && <span className='relative size-4'>
             <span className="animate-spin absolute">
