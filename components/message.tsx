@@ -1,6 +1,6 @@
 'use client';
 
-import type { Attachment, ChatRequestOptions, Message } from 'ai';
+import type { Attachment, ChatRequestOptions, JSONValue, Message } from 'ai';
 import cx from 'classnames';
 import { motion } from 'framer-motion';
 import { AnimatePresence } from 'framer-motion';
@@ -14,7 +14,7 @@ import { Search } from './tools/search';
 import { Browse } from './tools/browse';
 import { Card, CardDescription, CardFooter, CardHeader } from './ui/card';
 import { Button } from './ui/button';
-import { AlertCircle, ChevronDownIcon, ChevronUp, ChevronUpIcon, LightbulbIcon, RotateCcw } from 'lucide-react';
+import { AlertCircle, ChevronDownIcon, ChevronUp, ChevronUpIcon, LightbulbIcon, MicIcon, RotateCcw } from 'lucide-react';
 import _ from 'lodash';
 import {
   Accordion,
@@ -54,10 +54,13 @@ export const PreviewMessage = ({
   const [editedContent, setEditedContent] = useState(message.content);
 
   const initialAttachments = getValueFromMessageData(message.data, 'fileAttachments') as Array<Attachment> || []
+  const isVoiceMessage = getValueFromMessageData(message.data, 'isVoiceMessage') as boolean || undefined
 
   const attachments = message.experimental_attachments || initialAttachments
 
   const isLastSystemMessage = !!retry && message.role !== 'user'
+
+  console.log("MESSAGE DATA: ", message.data)
 
   function injectLoadingDot(content: string, isLoading: boolean) {
     if (isLoading && isLastSystemMessage) {
@@ -107,9 +110,7 @@ export const PreviewMessage = ({
         )}
       >
         {message.role === 'assistant' && (
-          <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
-            <SparklesIcon size={14} />
-          </div>
+          <AssistantIcon isLoading={isLoading}/>
         )}
         <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap relative">
           {message.role === 'assistant' && (
@@ -137,6 +138,7 @@ export const PreviewMessage = ({
             </>)}
           {message.role === 'user' && (
             <div className="relative prose prose-default text-primary-foreground">
+              {isVoiceMessage && <MicIcon size={16} className='absolute text-muted-foreground -left-10 -translate-y-1/2 top-1/2'/>}
               <UserMessage content={editedContent} isEditing={isEditing} setEditedContent={setEditedContent} onEdit={onEdit} />
             </div>
           )}
@@ -201,9 +203,7 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
           },
         )}
       >
-        {!children && <div className="ml-4 size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1">
-          <SparklesIcon size={14} />
-        </div>}
+        {!children && <AssistantIcon isLoading={true}/>}
         <div className='space-y-2.5'>
           <div className="inline-flex w-full items-center gap-1.5 text-foreground pr-6">
             {children || <p className="animate-pulse">Thinking</p>}
@@ -280,6 +280,22 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
     </motion.div>
   );
 };
+
+const AssistantIcon = ({ isLoading }: { isLoading: boolean }) => {
+  return (
+    <div className={cn(
+      "ml-4 size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border -mt-1",
+      isLoading && 'gradient-border-wrapper'
+      )}>
+        <div className={cn(
+           "bg-background rounded-full flex items-center justify-center",
+           isLoading && "gradient-border-content"
+           )}>
+        <SparklesIcon size={14}/>
+        </div>
+    </div>
+  )
+}
 
 const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content: string, isEditing: boolean, setEditedContent: (content: string) => void, onEdit: () => void }) => {
   const [expanded, setExpanded] = useState(false);

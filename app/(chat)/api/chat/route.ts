@@ -163,6 +163,8 @@ export async function POST(request: Request) {
 
     const session = await auth();
 
+    const isVoiceMessage = Boolean(request.headers.get("isVoiceMessage"))
+
     // Regular/regenerative retry, used to replace/upsert the last assistant message (it did save), should not save the last user message (it is already saved)
     const retryMessageId = request.headers.get('retryMessageId') !== 'null' ? request.headers.get('retryMessageId') : null;
 
@@ -216,6 +218,9 @@ export async function POST(request: Request) {
           data: {
             fileAttachments: {
               value: latestFileAttachments || ''
+            },
+            isVoiceMessage: {
+              value: isVoiceMessage
             }
           }
         },
@@ -332,7 +337,7 @@ export async function POST(request: Request) {
                       },
                       cost: {
                         value: cost
-                      }
+                      },
                     }
 
                     // Append directly to stream (for UI)

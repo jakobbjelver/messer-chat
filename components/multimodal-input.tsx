@@ -4,6 +4,7 @@ import type {
   Attachment,
   ChatRequestOptions,
   CreateMessage,
+  JSONValue,
   Message,
 } from 'ai';
 import cx from 'classnames';
@@ -30,7 +31,7 @@ import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { ArrowUp, BoltIcon, ChevronLeft, ChevronRight, CoinsIcon, GlobeIcon, LightbulbIcon, Paperclip, WrenchIcon, ZapIcon } from 'lucide-react';
+import { ArrowUp, BoltIcon, ChevronLeft, ChevronRight, CoinsIcon, GlobeIcon, LightbulbIcon, MicIcon, Paperclip, WrenchIcon, ZapIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { models } from '@/lib/ai/models';
 import { BetterTooltip } from './ui/tooltip';
@@ -40,6 +41,8 @@ import { Toggle } from './ui/toggle';
 import { ChatTool, ChatToolTypes } from '@/types';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { ChatToolbar } from './chat-toolbar';
+import VoiceInput from './voice-input';
 
 const suggestedActions = [
   {
@@ -63,12 +66,11 @@ export function MultimodalInput({
   attachments,
   setAttachments,
   messages,
-  setMessages,
+  setData,
   append,
   handleSubmit,
   className,
   selectedModelId,
-  selectedChatTools,
 }: {
   chatId: string;
   input: string;
@@ -78,7 +80,7 @@ export function MultimodalInput({
   attachments: Array<Attachment>;
   setAttachments: Dispatch<SetStateAction<Array<Attachment>>>;
   messages: Array<Message>;
-  setMessages: Dispatch<SetStateAction<Array<Message>>>;
+  setData: (data: JSONValue[] | undefined | ((data: JSONValue[] | undefined) => JSONValue[] | undefined)) => void;
   append: (
     message: Message | CreateMessage,
     chatRequestOptions?: ChatRequestOptions,
@@ -91,7 +93,6 @@ export function MultimodalInput({
   ) => void;
   className?: string;
   selectedModelId: string;
-  selectedChatTools: ChatTool[]
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
@@ -130,13 +131,14 @@ export function MultimodalInput({
     setLocalStorageInput(input);
   }, [input, setLocalStorageInput]);
 
-  const handleInput = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInput(event.target.value);
+  const handleInput = (value: string) => {
+    setInput(value);
     adjustHeight();
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
+  const [isListening, setListening] = useState<boolean>(false);
 
   const allowedFileTypes = useMemo(() => {
 
@@ -167,13 +169,14 @@ export function MultimodalInput({
     return { config, description }
   }, [selectedModelId])
 
-  const submitForm = useCallback(() => {
+  const submitForm = useCallback((chatRequestOptions?: ChatRequestOptions) => {
 
     // This is now done in chat in order to prevent 404
     // window.history.replaceState({}, '', `/chat/${chatId}`);
 
     handleSubmit(undefined, {
       experimental_attachments: attachments,
+      ...chatRequestOptions
     });
 
     setAttachments([]);
@@ -313,6 +316,7 @@ export function MultimodalInput({
 
   useHotkeys(hotkeys);
 
+  const placeholder = (!isDragActive || allowedFileTypes.config.length === 0) && !isListening ? "Send a message..." : isListening ? 'Start speaking...' : `Drop ${allowedFileTypes.description} here`
 
   return (
     <div className="relative w-full flex flex-col">
@@ -383,17 +387,15 @@ export function MultimodalInput({
           ))}
         </div>
       )}
-
       <Textarea
         {...getRootProps()}
-        ref={textareaRef}
-        placeholder={!isDragActive || allowedFileTypes.config.length === 0 ? "Send a message..." : `Drop ${allowedFileTypes.description} here`}
+        placeholder={placeholder}
         value={input}
-        onChange={handleInput}
+        onChange={(event) => handleInput(event.target.value)}
         className={cx(
           'px-4 pt-4 pb-12 min-h-[110px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
           `rounded-xl ring-1 ring-zinc-600 ${isDragActive && allowedFileTypes.config.length !== 0 ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
-          className,
+          className
         )}
         rows={1}
         autoFocus
@@ -410,32 +412,55 @@ export function MultimodalInput({
         }}
       />
       <input {...getInputProps()} disabled={allowedFileTypes.config.length === 0} accept={allowedFileTypes.config.join(', ')} type='hidden' />
+      <BetterTooltip content={isLoading ? 'Stop' : 'Send'}>
+        {isLoading ? (
+          <Button
+            className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
+            variant="secondary"
+            onClick={(event) => {
+              event.preventDefault();
+              stop();
+            }}
+          >
+            <StopIcon size={14} />
+          </Button>
+        ) : (
+          <Button
+            className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
+            variant="secondary"
+            onClick={(event) => {
+              event.preventDefault();
+              submitForm();
+            }}
+            disabled={input.length === 0 || uploadQueue.length > 0}
+          >
+            <ArrowUp size={14} className='scale-125' />
+          </Button>
+        )}
+      </BetterTooltip>
+      <VoiceInput
+        disabled={isLoading}
+        onFinish={(options) => {
+          submitForm(options)
+          setData((prevData) => {
+            // This flags the last message (user message) as voice input in streamingData
 
-      {isLoading ? (
-        <Button
-          className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
-          variant="secondary"
-          onClick={(event) => {
-            event.preventDefault();
-            stop();
-          }}
-        >
-          <StopIcon size={14} />
-        </Button>
-      ) : (
-        <Button
-          className="rounded-full bg-foreground hover:bg-foreground/75 active:bg-foreground/75 text-muted p-2 h-fit absolute bottom-2 right-2 m-0.5 border border-zinc-400"
-          variant="secondary"
-          onClick={(event) => {
-            event.preventDefault();
-            submitForm();
-          }}
-          disabled={input.length === 0 || uploadQueue.length > 0}
-        >
-          <ArrowUp size={14} className='scale-125' />
-        </Button>
-      )}
+            if (!prevData) return
 
+            const thisData = prevData.pop()
+
+            const newData = {isVoiceMessage: { value: true }}
+
+            // Eg. first message
+            if(!thisData || typeof thisData !== 'object') return [newData]
+
+            return [...prevData, { ...thisData, ...newData }]
+
+          })
+        }}
+        setInput={handleInput}
+        setListening={setListening}
+      />
       {allowedFileTypes.config.length !== 0 &&
         <BetterTooltip content={`Attach ${allowedFileTypes.description}`}>
           <Button
@@ -450,174 +475,8 @@ export function MultimodalInput({
             <PaperclipIcon size={10} />
           </Button>
         </BetterTooltip>}
-      <ChatToolbar selectedChatTools={selectedChatTools} selectedModelId={selectedModelId} />
+
+      <ChatToolbar selectedModelId={selectedModelId} />
     </div>
   );
 }
-
-export function ChatToolbar({
-  selectedChatTools,
-  selectedModelId,
-}: {
-  selectedChatTools: ChatTool[],
-  selectedModelId: string
-}) {
-
-  const [isExpanded, setExpanded] = useState(false)
-  const [chatTools, setChatTools] = useLocalStorage<ChatTool[]>('chat-tools', []); // Use useLocalStorage
-
-  const [canUseSearch, canUseTurbo, canUsePrice, canUseEffort] = useMemo(() => {
-    const selectedModel = models.find(model => model.id === selectedModelId)
-
-    const canUseSearch = selectedModel?.capabilities.other.includes(ChatToolTypes.WEB_SEARCH)
-    const canUseTurbo = selectedModel?.capabilities.other.includes(ChatToolTypes.TURBO)
-    const canUsePrice = selectedModel?.capabilities.other.includes(ChatToolTypes.PRICE)
-    const canUseEffort = selectedModel?.capabilities.other.includes(ChatToolTypes.EFFORT)
-
-    return [canUseSearch, canUseTurbo, canUsePrice, canUseEffort]
-  }, [selectedModelId])
-
-  const handleActiveChatToolChange = (isActive: boolean, tool: ChatTool) => {
-    setChatTools((prev) => {
-      const updatedTools = isActive
-        ? [...prev, tool]
-        : prev.filter((t) => t !== tool);
-
-      return updatedTools;
-    });
-  };
-
-  const handleValueChatToolChange = (tool: ChatTool) => {
-    setChatTools((prev) => {
-      // 1. Get the *type* of the incoming tool.  We assume the tool
-      //    is an object with a *single* key (e.g., { [ChatToolTypes.EFFORT]: 'high' }).
-      const toolType = Object.keys(tool)[0] as ChatToolTypes;
-
-      // 2. Check if a tool of the same type already exists.
-      const existingToolIndex = prev.findIndex(
-        (existingTool) =>
-          typeof existingTool === 'object' &&
-          Object.keys(existingTool)[0] === toolType
-      );
-
-      // 3. Create a copy of the previous tools array.  We *must* create a new
-      //    array for React to detect the state change.
-      const updatedTools = [...prev];
-
-      // 4. If the tool exists, replace it.  Otherwise, add it.
-      if (existingToolIndex !== -1) {
-        // Replace the existing tool at the found index.
-        updatedTools[existingToolIndex] = tool;
-      } else {
-        // Add the new tool to the end of the array.
-        updatedTools.push(tool);
-      }
-
-      return updatedTools;
-    });
-  };
-
-  const { width: windowWidth } = useWindowSize();
-
-  const isMobile = windowWidth < 768
-
-  const effortValue = chatTools.find(
-    tool => typeof tool === 'object' && tool[ChatToolTypes.EFFORT]
-  ) as Record<ChatToolTypes, string> | undefined;
-
-  if (!canUsePrice && !canUseSearch && !canUseTurbo && !canUseEffort) return null
-
-  return (
-    <div className='absolute left-2 bottom-2 grid grid-flow-col gap-1.5 overflow-auto'>
-      <div className='bg-gradient-to-r from-muted via-muted z-[10] '>
-        <Toggle
-          size={'sm'}
-          className='min-w-0 m-0.5 size-8 rounded-full !bg-muted-foreground/20 ring-1 ring-muted-foreground/50'
-          pressed={isExpanded}
-          onPressedChange={(pressed) => setExpanded(pressed)}>
-          {!isExpanded ? <ChevronRight size={18} className='scale-110' /> : <ChevronLeft size={18} className='scale-110' />}
-        </Toggle>
-      </div>
-      {canUseSearch &&
-        <Toggle
-          variant="outline"
-          className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-            chatTools.includes(ChatToolTypes.WEB_SEARCH) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-            isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
-            isMobile && 'w-8')}
-          pressed={chatTools.includes(ChatToolTypes.WEB_SEARCH)}
-          onPressedChange={(pressed) => {
-            handleActiveChatToolChange(pressed, ChatToolTypes.WEB_SEARCH)
-          }}>
-          <GlobeIcon size={18} />
-          {!isMobile && 'Search'}
-        </Toggle>
-      }
-      <ToggleGroup
-        type="single"
-        onValueChange={(values) => {
-          handleActiveChatToolChange(values.includes(ChatToolTypes.PRICE), ChatToolTypes.PRICE)
-          handleActiveChatToolChange(values.includes(ChatToolTypes.TURBO), ChatToolTypes.TURBO)
-        }}>
-        {canUseTurbo &&
-          <ToggleGroupItem
-            variant="outline"
-            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-              chatTools.includes(ChatToolTypes.TURBO) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-              isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
-              isMobile && 'w-8')}
-            value={ChatToolTypes.TURBO}
-          >
-            <ZapIcon size={18} />
-            {!isMobile && 'Turbo'}
-          </ToggleGroupItem>
-        }
-        {canUsePrice &&
-          <ToggleGroupItem
-            variant="outline"
-            className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-              chatTools.includes(ChatToolTypes.PRICE) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-              isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
-              isMobile && 'w-8')}
-            value={ChatToolTypes.PRICE}
-          >
-            <CoinsIcon size={18} />
-            {!isMobile && 'Price'}
-          </ToggleGroupItem>
-        }
-      </ToggleGroup>
-      {canUseEffort &&
-
-        <DropdownMenu >
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn('p-2.5 h-8 min-w-0 gap-1.5 m-0.5 rounded-full bg-transparent ring-1 ring-foreground/50 text-foreground/75 hover:ring-foreground/75 transition-all duration-200',
-                (effortValue?.[ChatToolTypes.EFFORT] !== 'mid' && !!effortValue?.[ChatToolTypes.EFFORT]) && 'ring-1 ring-foreground hover:ring-foreground !text-foreground hover:text-foreground brightness-110 hover:brightness-125',
-                isExpanded ? 'translate-x-0' : '-translate-x-[450px] static',
-                isMobile && 'w-8')}
-            >
-              <LightbulbIcon size={18} />
-              {!isMobile && 'Effort'}
-              {!isMobile && <span className="text-[0.65rem] font-mono font-bold  bg-card/70 rounded-lg px-1.5 py-0">
-                {(effortValue?.[ChatToolTypes.EFFORT] || 'mid').toUpperCase()}
-              </span>}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-fit">
-            <DropdownMenuRadioGroup
-              value={effortValue?.[ChatToolTypes.EFFORT] || 'mid'}
-              onValueChange={(value) => {
-                handleValueChatToolChange({ [ChatToolTypes.EFFORT]: value });
-              }}>
-              <DropdownMenuRadioItem value="high">High</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="mid">Mid</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="low">Low</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      }
-    </div>
-  );
-}
-

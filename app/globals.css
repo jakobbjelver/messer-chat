@@ -20,6 +20,30 @@
   .text-balance {
     text-wrap: balance;
   }
+
+}
+
+@layer utilities {
+
+  /* Act as a border */
+  .gradient-border-wrapper {
+    @apply relative overflow-hidden;
+  }
+
+  /* Gradient */
+  .gradient-border-wrapper::before {
+    background: conic-gradient(hsl(var(--primary)) 0deg,
+        hsl(var(--primary)) 0deg,
+        transparent 80deg);
+
+    @apply absolute left-[-25%] top-[-25%] h-[150%] w-[150%] animate-border-spin content-[''];
+  }
+
+  /* Body */
+  .gradient-border-content {
+    @apply absolute left-[2px] top-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)];
+  }
+
 }
 
 @layer base {

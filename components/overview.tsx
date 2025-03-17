@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 import { MessageIcon, MesserChatIcon } from './icons';
+import { Textarea } from './ui/textarea';
 
 export const Overview = () => {
   return (
@@ -15,7 +16,7 @@ export const Overview = () => {
     >
       <div className="rounded-xl p-6 flex flex-col gap-4 leading-relaxed text-center items-center max-w-xl">
         <p className="flex flex-row justify-center gap-3 items-center mb-4">
-          <MesserChatIcon size={28}/>
+          <MesserChatIcon size={28} />
           <span className='ml-1'>+</span>
           <MessageIcon size={32} />
         </p>

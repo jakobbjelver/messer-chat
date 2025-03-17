@@ -51,6 +51,7 @@ export function Chat({
     stop,
     error,
     data: streamingData,
+    setData
   } = useChat({
     body: { id, modelId: selectedModelId, selectedKnowledgeBaseIds, chatTools },
     initialMessages,
@@ -104,6 +105,8 @@ export function Chat({
   }
 
   const usage = getValueFromMessageData(usageData, 'usage') as LanguageModelUsage
+
+  console.log("CHAT DATA: ", streamingData)
 
   return (
     <div className="relative flex flex-col min-w-0 h-dvh bg-background max-w-full">
@@ -178,10 +181,9 @@ export function Chat({
           attachments={attachments}
           setAttachments={setAttachments}
           messages={messages}
-          setMessages={setMessages}
+          setData={setData}
           append={append}
           selectedModelId={selectedModelId}
-          selectedChatTools={chatTools}
         />
       </form>
 
