@@ -156,13 +156,20 @@ export const ragMiddleware: LanguageModelV1Middleware = {
 
     // Continue with processing the finalChunks as needed
 
-    const usedKnowledgeBaseIds = topKChunks.map(chunk => chunk.knowledgeBaseId)
+    const usedKnowledgeBaseIds = finalChunks.map(chunk => chunk.knowledgeBaseId)
     const usedKnowledgeBaseNames =
       knowledgeBases
         .filter(knowledgeBase => usedKnowledgeBaseIds.includes(knowledgeBase.id))
         .map(knowledgeBase => knowledgeBase.name)
 
     console.log("Used knowledge bases: ", usedKnowledgeBaseNames.join(', '))
+
+    const finalChunksWithMetadata = finalChunks.map(chunk => {
+      return {
+        ...chunk,
+        content: ` --- [Content ID: ${chunk.id}] [Content name: ${chunk.filePath.split('/').at(-1)}] [Content similarity score: ${chunk.similarity}] [Content text: ` + chunk.content + '] --- '
+      }
+    })
 
     // add the chunks to the last user message
     messages.push({
@@ -173,7 +180,7 @@ export const ragMiddleware: LanguageModelV1Middleware = {
           type: "text",
           text: ragPrompt,
         },
-        ...topKChunks.map((chunk) => ({
+        ...finalChunksWithMetadata.map((chunk) => ({
           type: "text" as const,
           text: chunk.content,
         })),

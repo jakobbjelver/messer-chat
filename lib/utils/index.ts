@@ -472,9 +472,12 @@ export function parseSettings(settings: UISettings | undefined): ParsedSettings 
 }
 
 export interface SimilarityChunk {
-  id: string;
   similarity: number;
-  // Add other relevant properties if necessary
+  content: string;
+  id: string;
+  filePath: string;
+  embedding: number[];
+  knowledgeBaseId: string;
 }
 
 interface SensitivityParameters {
