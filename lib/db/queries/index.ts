@@ -384,10 +384,12 @@ export async function saveMessages({ messages }: { messages: Array<Message> }) {
     await db
       .insert(message)
       .values(messages)
-      .onConflictDoUpdate({ // Conflict ID = Upsert (regenerated message)
+      .onConflictDoUpdate({ // Conflict ID = Upsert (regenerated message from retry)
         target: message.id,
         set: {
-          content: sql.raw(`excluded.${message.content.name}`)
+          content: sql.raw(`excluded.${message.content.name}`),
+          parts: sql.raw(`excluded.${message.parts.name}`),
+          data: sql.raw(`excluded.${message.data.name}`),
         },
       });
   } catch (error) {

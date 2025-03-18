@@ -174,8 +174,20 @@ export function enumToPgEnum<T extends Record<string, any>>(
 }
 
 export function parseFileName(pathname: string): string {
-  const pathParts = pathname.split('/')
-  return pathParts[pathParts.length - 1]?.split('.')[0] || 'Unknown'
+  // Handle empty input
+  if (!pathname) return 'Unknown';
+  
+  // Get the filename part (last segment of path)
+  const pathParts = pathname.split('/');
+  const filename = pathParts[pathParts.length - 1] || '';
+  
+  // Remove the file extension more reliably
+  const lastDotIndex = filename.lastIndexOf('.');
+  const nameWithoutExtension = lastDotIndex !== -1 
+    ? filename.substring(0, lastDotIndex) 
+    : filename;
+  
+  return nameWithoutExtension || 'Unknown';
 }
 
 

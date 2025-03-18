@@ -197,15 +197,15 @@ export const FilesContent = ({
 
     return (
         <>
-            <DialogHeader className="relative pb-3">
+            <DialogHeader className="w-fit relative pb-3">
                 <DialogTitle className="flex flex-row items-center gap-2">
-                    <span className="w-fit max-w-[250px] inline-block truncate">
+                    <span className="w-fit md:max-w-xs max-w-[190px] inline-block truncate">
                         {knowledgeBase.name}
                     </span>
                     {!isLoading &&
                         <>
                             •
-                            <span className="text-sm font-light font-mono">
+                            <span className="text-sm font-light font-mono leading-none">
                                 {totalSize ? prettyBytes(totalSize) : 'Empty'}
                             </span>
                         </>}

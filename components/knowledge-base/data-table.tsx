@@ -95,6 +95,25 @@ export function DataTable<TData extends KnowledgeBaseType, TValue>({
     return (
         <div className="max-h-full overflow-auto py-4">
             <Table>
+                {table.getRowModel().rows?.length > 0 &&
+                    <TableHeader>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => {
+                                    return (
+                                        <TableHead key={header.id}>
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
+                                        </TableHead>
+                                    )
+                                })}
+                            </TableRow>
+                        ))}
+                    </TableHeader>}
                 <TableBody>
                     {table.getRowModel().rows?.length ? (
                         table.getRowModel().rows.map((row) => (
@@ -111,7 +130,7 @@ export function DataTable<TData extends KnowledgeBaseType, TValue>({
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}
-                                <TableCell>
+                                <TableCell className="w-24">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button variant="ghost" className="h-8 w-8 p-0">
@@ -142,7 +161,7 @@ export function DataTable<TData extends KnowledgeBaseType, TValue>({
                         ))
                     ) : (
                         <TableRow>
-                            <TableCell colSpan={columns.length} className="h-[350px] !bg-background text-center items-center justify-center flex flex-row gap-3 w-full">
+                            <TableCell colSpan={columns.length} className="h-[340px] !bg-background text-center items-center justify-center flex flex-row gap-3 w-full">
                                 <Info />
                                 No knowledge bases found
                             </TableCell>

@@ -83,6 +83,7 @@ export interface SettingsAdvanced {
   specialModes?: {
     isCoder?: boolean
     isEditor?: boolean
+    isFocus?: boolean
   }
 }
 

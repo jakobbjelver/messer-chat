@@ -29,8 +29,13 @@ const parameterInfos = {
 };
 
 const specialModeInfos = {
-    coder: <p className="text-sm">Coder mode focuses on providing concise, well-commented code solutions directly, without unnecessary explanations. It assumes context from your requests, prioritizes clarity and efficiency, and includes error handling considerations to ensure the code is easily testable and usable. <br></br><br></br> <strong>Important:</strong> Forces temperature to 0.</p>,
-    editor: <p className="text-sm">Editor mode refines your text for clarity, grammar, and flow, while maintaining your unique writing style. It provides brief, constructive feedback on the changes made and presents the edited text in a highlighted quote block for easy access. <br></br><br></br> <strong>Tip:</strong> Use in combination with the penalty parameters.</p>
+    coder: <p className="text-sm">Focuses on providing concise, well-commented code solutions directly, without unnecessary explanations. It assumes context from your requests, prioritizes clarity and efficiency, and includes error handling considerations to ensure the code is easily testable and usable. <br></br><br></br> <strong>Important:</strong> Forces temperature to 0.</p>,
+    editor: <p className="text-sm">Refines your text for clarity, grammar, and flow, while maintaining your unique writing style. It provides brief, constructive feedback on the changes made and presents the edited text in a highlighted quote block for easy access. <br></br><br></br> <strong>Tip:</strong> Use in combination with the penalty parameters.</p>,
+    focus: <p className="text-sm">
+        Delivers the absolute essentials. Answers are concise, focusing only on the crucial information and reasoning needed to directly address your request. No fluff, filler, or extra explanations.
+        <br></br><br></br>
+        <strong>Best for:</strong>  When you need the core facts, fast.
+    </p>
 }
 
 export const AdvancedSettings = ({
@@ -51,6 +56,7 @@ export const AdvancedSettings = ({
     // Also sets temperature to 0
     const [isCoder, setCoder] = useState<boolean>(!!advancedSettings?.specialModes?.isCoder)
     const [isEditor, setEditor] = useState<boolean>(!!advancedSettings?.specialModes?.isEditor)
+    const [isFocus, setFocus] = useState<boolean>(!!advancedSettings?.specialModes?.isFocus)
 
     useUnmount(() => {
 
@@ -64,7 +70,8 @@ export const AdvancedSettings = ({
             },
             specialModes: {
                 isCoder: !!advancedSettings?.specialModes?.isCoder,
-                isEditor: !!advancedSettings?.specialModes?.isEditor
+                isEditor: !!advancedSettings?.specialModes?.isEditor,
+                isFocus: !!advancedSettings?.specialModes?.isFocus
             }
         }
 
@@ -78,7 +85,8 @@ export const AdvancedSettings = ({
             },
             specialModes: {
                 isCoder,
-                isEditor
+                isEditor,
+                isFocus
             }
         }
 
@@ -219,9 +227,22 @@ export const AdvancedSettings = ({
                         <BetterTooltip side="top" content={specialModeInfos.editor} sideOffset={4} className="max-w-md">
                             <InfoIcon size={16} className="cursor-help md:block hidden" />
                         </BetterTooltip>
-                    </div>                    <p className="w-full text-muted-foreground text-pretty text-sm">Highlight relevant and edited text</p>
+                    </div>                    
+                    <p className="w-full text-muted-foreground text-pretty text-sm">Highlight relevant and edited text</p>
                 </span>
                 <Switch checked={isEditor} onCheckedChange={setEditor} />
+            </div>
+            <div className="flex flex-row justify-between w-full items-center">
+                <span className="flex flex-col gap-2">
+                    <div className="inline-flex items-center gap-2">
+                        <p>Focus</p>
+                        <BetterTooltip side="top" content={specialModeInfos.focus} sideOffset={4} className="max-w-md">
+                            <InfoIcon size={16} className="cursor-help md:block hidden" />
+                        </BetterTooltip>
+                    </div>                    
+                    <p className="w-full text-muted-foreground text-pretty text-sm">Delivers the absolute concice essentials</p>
+                </span>
+                <Switch checked={isFocus} onCheckedChange={setFocus} />
             </div>
             <Separator />
         </div>

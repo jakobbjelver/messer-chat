@@ -11,13 +11,28 @@ import { parseFileName } from "@/lib/utils";
 export const columns: ColumnDef<ListBlobResultBlob>[] = [
     {
         id: "select",
-        cell: ({ row }) => (
+        size: 50,
+        header: ({ table }) => (
             <Checkbox
-                checked={row.getIsSelected()}
-                className="size-5 mt-1"
-                onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label="Select row"
+                checked={
+                    table.getIsAllPageRowsSelected() ||
+                    (table.getIsSomePageRowsSelected() && "indeterminate")
+                }
+                className="size-5"
+                onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+                aria-label="Select all"
             />
+        ),
+        cell: ({ row }) => (
+            <div className="relative size-5">
+                {/* Checkbox creates layout shifts if not absolute **/}
+                <Checkbox
+                    checked={row.getIsSelected()}
+                    className="size-5 absolute -translate-y-1/2 top-1/2"
+                    onCheckedChange={(value) => row.toggleSelected(!!value)}
+                    aria-label="Select row"
+                />
+            </div>
         ),
         enableSorting: false,
         enableHiding: false,
@@ -29,17 +44,15 @@ export const columns: ColumnDef<ListBlobResultBlob>[] = [
             const pathname = row.getValue("pathname") as string
             const name = parseFileName(pathname)
 
-            return (
-                <span className="flex flex-row gap-3 items-center">
-                    <File size={16} />
-                    <p className="truncate md:max-w-40 max-w-16">{name}</p>
-                </span>
-            )
+            return (<span className="flex flex-row gap-3 items-center">
+                <File size={16} />
+                <p className="truncate md:w-56 w-12">{name}</p>
+            </span>)
         },
     },
     {
         accessorKey: "size",
-        header: "Size",
+        header: () => <div className="text-right">Size</div>,
         cell: ({ row }) => {
             const size = row.original.size || 0
 

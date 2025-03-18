@@ -255,7 +255,7 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
             {error?.name || 'Something went wrong'}
           </CardHeader>
           <CardDescription className='px-6 py-2 w-full text-base flex md:flex-row flex-col md:items-center items-end justify-between gap-4 md:gap-0'>
-            <span className='text-left w-full overflow-hidden'>{error?.message || 'An unknown error occured'}</span>
+            <span className='text-left w-full overflow-hidden line-clamp-2'>{error?.message || 'An unknown error occured'}</span>
             <Button className='ml-5'
               onClick={() => retry({ headers: { 'retryMessageId': 'null' } })}
               variant={'secondary'}
