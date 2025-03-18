@@ -263,7 +263,8 @@ export const LogoDeepseek = ({ size = 16 }: { size?: number }) => {
     <svg
       height={size}
       strokeLinejoin="round"
-      viewBox="0 0 24 24"
+      className="scale-150"
+      viewBox="0 0 32 32"
       width={size}
       style={{ color: 'currentcolor' }}
     >

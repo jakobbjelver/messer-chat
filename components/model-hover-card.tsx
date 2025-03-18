@@ -158,8 +158,10 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
             </HoverCardTrigger>
             <HoverCardContent className="max-w-md w-full" side="right" collisionBoundary={contentRef.current} sideOffset={57}>
                 <span className="inline-flex justify-between w-full">
-                    <span className="inline-flex items-center gap-2">
-                        <ProviderLogo provider={model.provider} />
+                    <span className="inline-flex items-center gap-2 w-5/6">
+                        <span>
+                            <ProviderLogo provider={model.provider} />
+                        </span>
                         <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
                         <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.id}</p>
                     </span>
@@ -208,25 +210,25 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         })}
                 </span>
 
-                {model.stats.benchmarks.global && 
+                {model.stats.benchmarks.global &&
                     <span className="grid grid-cols-5 my-6">
-                    {Object.entries(model.stats.benchmarks)
-                        .filter(([key, value]) => !!value && benchmarkStats.includes(key))
-                        .map(([key, value]) => (
-                            value && <span className="flex flex-col justify-center items-center relative" key={key}>
-                                <span className="inline-flex items-center relative">
-                                    <span className={cn('absolute -left-4 size-3 rounded-full', getRelativeColor(value, key))} />
-                                    <p className="text-2xl">{value.toFixed(0)}</p>
+                        {Object.entries(model.stats.benchmarks)
+                            .filter(([key, value]) => !!value && benchmarkStats.includes(key))
+                            .map(([key, value]) => (
+                                value && <span className="flex flex-col justify-center items-center relative" key={key}>
+                                    <span className="inline-flex items-center relative">
+                                        <span className={cn('absolute -left-4 size-3 rounded-full', getRelativeColor(value, key))} />
+                                        <p className="text-2xl">{value.toFixed(0)}</p>
+                                    </span>
+                                    <p className="text-xs">
+                                        {key.replace(/([A-Z])/g, ' $1')
+                                            .replace(/^./, str => str.toUpperCase())}
+                                    </p>
+                                    <span className="absolute right-1 -top-1 text-[0.65rem] bg-muted rounded-full px-1 font-mono">#{getRanking(key)}</span>
                                 </span>
-                                <p className="text-xs">
-                                    {key.replace(/([A-Z])/g, ' $1')
-                                        .replace(/^./, str => str.toUpperCase())}
-                                </p>
-                                <span className="absolute right-1 -top-1 text-[0.65rem] bg-muted rounded-full px-1 font-mono">#{getRanking(key)}</span>
-                            </span>
-                        ))
-                    }
-                </span>}
+                            ))
+                        }
+                    </span>}
                 <span className='flex flex-wrap gap-1.5 text-foreground/90 text-xs mt-2'>
                     {Object.entries(model.capabilities)
                         .filter(([key, value]) => typeof value === 'boolean' && value)
