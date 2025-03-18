@@ -92,7 +92,7 @@ export const models: Array<Model> = [
       objectGeneration: true,
       toolUsage: true,
       toolStreaming: true,
-      other: [ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: [ChatToolTypes.WEB_SEARCH],
     }
   },
   {
@@ -408,6 +408,45 @@ export const models: Array<Model> = [
     }
   },
   {
+    id: 'gemini-2.0-flash-thinking-exp',
+    label: 'Gemini 2.0 Flash Thinking',
+    apiIdentifier: 'gemini-2.0-flash-thinking-exp',
+    provider: ModelProvider.GOOGLE,
+    shortDescription: 'Fast & efficient reasoning.',
+    isAvailable: true,
+    stats: {
+      context_window_tokens: 1048576,
+      size: null,
+      pricing: { // Free tier
+        input: 0, //0.075,
+        output: 0, // 0.30,
+        blended: 0, // 0.23125
+      },
+      throughput: 176.2,
+      latency: 0.63,
+      longDescription: "Gemini 2.0 Flash Thinking is the reasoning version of the baseline Gemini 2.0 Flash, incorporating all that's good with chain-of-thoughts.",
+      isOpenSource: false,
+      isExperimental: true,
+      isOpenRouter: false,
+      benchmarks: {
+        global: 66.92,
+        reason: 78.17,
+        code: 53.49,
+        math: 75.85,
+        science: 69.37,
+        language: 42.18,
+        instruction: 82.47
+      }
+    },
+    capabilities: {
+      imageInput: true,
+      objectGeneration: true,
+      toolUsage: true,
+      toolStreaming: true,
+      other: ["PDF upload"],
+    }
+  },
+  {
     id: 'grok-2-latest',
     label: 'xAI Grok 2',
     apiIdentifier: 'grok-2-latest',
@@ -600,7 +639,7 @@ export const models: Array<Model> = [
       objectGeneration: false,
       toolUsage: false,
       toolStreaming: false,
-      other: [ChatToolTypes.WEB_SEARCH, ChatToolTypes.TURBO, ChatToolTypes.PRICE],
+      other: [ChatToolTypes.WEB_SEARCH],
     }
   },
   {
