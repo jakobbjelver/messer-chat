@@ -1,4 +1,5 @@
 import { ModelProvider } from "@/lib/ai/models";
+import { cn } from "@/lib/utils";
 
 export const BotIcon = () => {
   return (
@@ -58,9 +59,9 @@ export const AttachmentIcon = () => {
   );
 };
 
-export const MesserChatIcon = ({ size = 24 }) => {
+export const MesserChatIcon = ({ size = 24, className = '' }) => {
   return (
-    <span className="brightness-110">
+    <span className={cn("brightness-110", className)}>
       <svg
         height={size * 1.5}
         width={size * 1.5}

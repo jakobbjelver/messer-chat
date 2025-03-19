@@ -273,7 +273,7 @@ export async function POST(request: Request) {
           experimental_continueSteps: true,
           maxRetries: 3,
           tools,
-          abortSignal: AbortSignal.timeout(5000), // 5 seconds
+          abortSignal: AbortSignal.timeout(59000), // 59 seconds
           onFinish: async ({ response, usage, providerMetadata, request, finishReason }) => {
             if (session.user?.id) {
 

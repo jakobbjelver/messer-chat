@@ -35,9 +35,9 @@ export const Overview = () => {
   useEffect(() => {
     const currentHour = new Date().getHours();
 
-    if (currentHour < 12) {
+    if (currentHour >= 6 && currentHour < 12) {
       setGreeting('Good morning');
-    } else if (currentHour < 18) {
+    } else if (currentHour >= 12 && currentHour < 18) {
       setGreeting('Good afternoon');
     } else {
       setGreeting('Good evening');
@@ -58,21 +58,20 @@ export const Overview = () => {
   return (
     <motion.div
       key="overview"
-      className="mx-auto w-full h-full"
+      className="mx-auto w-full h-full relative"
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ delay: 0.5 }}
     >
-      <div className='h-4 absolute md:top-12 top-14 bg-gradient-to-b from-background self-center to-transparent z-[100] w-full max-w-full' />
-      <div className="h-[46rem] -mt-[23rem] w-full flex md:items-center md:justify-center antialiased relative overflow-hidden">
+      <div className="md:h-[50rem] h-[25rem] -mt-[10rem] w-full flex md:items-center md:justify-center antialiased md:relative overflow-hidden">
         <Spotlight />
-        <div className="flex flex-col mt-[25rem] gap-4 items-center p-4 max-w-7xl mx-auto relative z-10  w-full md:pt-0">
-          <MesserChatIcon size={28} />
+        <div className="absolute -translate-x-1/2 left-1/2 -translate-y-1/2 top-1/2 flex flex-col gap-4 items-center p-4 max-w-7xl mx-auto w-full md:pt-0">
+          <MesserChatIcon size={28} className='animate-float mb-1'/>
           <div className='md:min-h-9 min-h-8'>
             {contentLoaded && (
               <motion.h1
-                className="text-2xl md:text-3xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/75 bg-opacity-50"
+                className="text-2xl md:text-3xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-foreground via-foreground to-foreground/50"
                 variants={greetingVariants}
                 initial="hidden"
                 animate="visible"
@@ -81,7 +80,7 @@ export const Overview = () => {
               </motion.h1>
             )}
           </div>
-          <div className="text-lg font-normal text-center w-full ml-2">
+          <div className="text-lg font-normal text-center w-full ml-2 text-foreground/90">
             I can assist with
             <FlipWords words={words} />
           </div>

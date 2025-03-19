@@ -94,15 +94,27 @@ const config: Config = {
 						transform: 'rotate(-360deg)',
 					},
 				},
+				'float': {
+					"0%": {
+						transform: "translateY(0px)"
+					},
+					"50%": {
+						transform: "translateY(5px)"
+					},
+					"100%": {
+						transform: "translateY(0px)"
+					}
+				}
 			},
 			transitionProperty: {
-                'width': 'width'
-            },
+				'width': 'width'
+			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				pulse: 'pulse var(--animation-duration, 2s) cubic-bezier(0.4, 0, 0.6, 1) infinite', // To make the duration customizable
 				'border-spin': 'border-spin 1.3s cubic-bezier(0.8, 0.3, 0.4, 0.8) infinite',
+				'float': 'float 3s infinite ease-in-out'
 			},
 			typography: () => ({
 				default: {
