@@ -31,11 +31,11 @@ import {
   getMostRecentUserMessage,
   getValueFromProviderMetadata,
   isValidUUID,
+  parseSettings,
   sanitizeResponseMessages,
 } from '@/lib/utils';
 
 import { generateTitleFromMessages, getReferenceStyleContentFromUserMessage, getSettings } from '../../actions';
-import { createAISDKTools } from '@agentic/ai-sdk'
 import { BingClient } from '@agentic/bing'
 import { WikipediaClient } from '@agentic/wikipedia'
 import axios from 'axios';
@@ -43,8 +43,7 @@ import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
 import _ from 'lodash'
 import { Chat } from '@/lib/db/schema';
-import { formatDuration, interval, intervalToDuration } from 'date-fns';
-import { ChatTool, ChatToolTypes, SettingsReferenceStyles } from '@/types';
+import { ChatTool, ChatToolTypes } from '@/types';
 
 export const maxDuration = 60;
 
@@ -181,8 +180,6 @@ export async function POST(request: Request) {
       return new Response('Model not found', { status: 404 });
     }
 
-    console.log("MESSAGES: ", JSON.stringify(messages))
-
     const userMessage = getMostRecentUserMessage(messages);
 
     if (!userMessage) {
@@ -276,7 +273,8 @@ export async function POST(request: Request) {
           experimental_continueSteps: true,
           maxRetries: 3,
           tools,
-          onFinish: async ({ response, usage, reasoning, reasoningDetails, sources, providerMetadata, request }) => {
+          abortSignal: AbortSignal.timeout(5000), // 5 seconds
+          onFinish: async ({ response, usage, providerMetadata, request, finishReason }) => {
             if (session.user?.id) {
 
               try {
@@ -297,6 +295,7 @@ export async function POST(request: Request) {
 
                     const messageId = retryMessageId || generateUUID();
 
+                    // Probably not needed anymore
                     if (message.role === 'assistant') {
                       dataStream.writeMessageAnnotation({
                         messageIdFromServer: messageId,
@@ -307,8 +306,7 @@ export async function POST(request: Request) {
                     const knowledgeBaseValue = getKnowledgeBaseNamesFromRequestBody(request.body || '')
 
                     const endTime = new Date()
-                    const intervalTime = interval(startTime, endTime)
-                    const duration = intervalToDuration(intervalTime)
+                    const timeToRespond = endTime.getTime() - startTime.getTime()
 
                     // Only actually used tool if it was activated AND capable by the model
                     const usedSearch = chatTools.includes(ChatToolTypes.WEB_SEARCH) && model.capabilities.other.includes(ChatToolTypes.WEB_SEARCH)
@@ -330,14 +328,17 @@ export async function POST(request: Request) {
                         value: [usedTurbo && ChatToolTypes.TURBO, usedPrice && ChatToolTypes.PRICE].filter(e => e !== false) as ChatTool[]
                       },
                       timeToRespond: {
-                        value: formatDuration(duration)
+                        value: timeToRespond
                       },
                       settings: {
-                        value: JSON.stringify(settings)
+                        value: JSON.stringify(parseSettings(settings))
                       },
                       cost: {
                         value: cost
                       },
+                      finishReason: {
+                        value: finishReason
+                      }
                     }
 
                     // Append directly to stream (for UI)

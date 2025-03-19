@@ -3,7 +3,7 @@
 import type { Attachment, Message } from 'ai';
 import { CoinsIcon, FileIcon, LibraryBigIcon, SearchIcon, TimerIcon, ZapIcon } from 'lucide-react';
 import _ from 'lodash';
-import { formatRelative } from 'date-fns';
+import { formatDuration, formatRelative } from 'date-fns';
 import { cn, getValueFromMessageData } from '@/lib/utils';
 import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
 import React from 'react';
@@ -24,7 +24,7 @@ export const MessageDetails = ({
     const date = message?.createdAt ? relativeFormat[0].toUpperCase() + relativeFormat.substring(1) : 'No date'
     const knowledgeBases = getValueFromMessageData(message?.data, 'knowledgeBases') as string[] | undefined
     const webSearch = getValueFromMessageData(message?.data, 'webSearch') as GoogleGenerativeAIGroundingMetadata | Object | undefined
-    const timeToRespond = getValueFromMessageData(message?.data, 'timeToRespond') as string | undefined
+    const timeToRespond = getValueFromMessageData(message?.data, 'timeToRespond') as string | number | undefined // Backwards compatability (used to be just string)
     const modelData = getValueFromMessageData(message?.data, 'model')
     const chatTools = getValueFromMessageData(message?.data, 'chatTools') as ChatTool[] | undefined
 
@@ -43,6 +43,35 @@ export const MessageDetails = ({
 
     const isLoading = !!time
 
+    console.log("timeToRespond", timeToRespond)
+
+    // Can be 1) timer from client stream, 2) deprecated string from server, 3) duration in ms from server
+    const getTimeValue = () => {
+        if (time) return String(time);
+        if (!timeToRespond) return "";
+
+        return typeof timeToRespond === 'string'
+            ? timeToRespond
+            : formatDuration({ seconds: Math.floor(timeToRespond / 1000) }); // Floor to round number and skip decimals
+    };
+
+    // Function to render mixed font styles - numbers as monospace, text as normal
+    const renderMixedFontText = (text: string) => {
+        // Split the string between numbers and non-numbers
+        const parts = text.split(/(\d+)/);
+
+        return parts.map((part, index) => {
+            // If the part is numeric, use monospace font
+            if (/^\d+$/.test(part)) {
+                return <span key={index} className="font-mono">{part}</span>;
+            }
+            // Otherwise use normal font
+            return <span key={index} className="font-normal">{part}</span>;
+        });
+    };
+
+    const timeValue = getTimeValue();
+
     const messageDetails = [
         {
             text: !isLoading ? <p>{date}</p> : null
@@ -52,10 +81,7 @@ export const MessageDetails = ({
         },
         {
             icon: TimerIcon,
-            text: <span className='font-mono tracking-tighter ml-[1px] inline-flex items-center gap-1'>
-                <p>{(time || timeToRespond)?.split(' ')[0]}</p>
-                <p>{(time || timeToRespond)?.split(' ')[1]}</p> {/* Just an annoying design fix */}
-            </span>
+            text: timeValue !== "" ? <p>{renderMixedFontText(timeValue)}</p> : null
         },
         {
             icon: SearchIcon,

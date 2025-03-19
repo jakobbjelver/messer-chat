@@ -4,16 +4,12 @@ import { useSWRConfig } from 'swr';
 import { useCopyToClipboard } from 'usehooks-ts';
 
 import type { Vote } from '@/lib/db/schema';
-import { getMessageIdFromAnnotations, getValueFromMessageData, isValidUUID, parseSettings } from '@/lib/utils';
+import { getMessageIdFromAnnotations, getValueFromMessageData } from '@/lib/utils';
 
 import { ThumbDownIcon, ThumbUpIcon } from './icons';
 import { Button } from './ui/button';
 import {
   BetterTooltip,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
 } from './ui/tooltip';
 import { ArrowUpIcon, Info, PenBoxIcon, RotateCcw, XIcon } from 'lucide-react';
 import { CopyButton } from './copy-button';
@@ -70,8 +66,7 @@ export function AssistantMessageActions({
   let parsedSettings: ParsedSettings = {};
 
   try {
-    const settings = settingsString && JSON.parse(settingsString) as UISettings
-    parsedSettings = settings ? parseSettings(settings) : {}
+    parsedSettings = settingsString && JSON.parse(settingsString) as ParsedSettings || {}
   } catch (error) {
     console.error("Failed to JSON parse settings message details: ", error)
   }

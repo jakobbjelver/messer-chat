@@ -2,7 +2,7 @@ import { SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsRefer
 import { ModelProvider } from "./models";
 
 export const regularPrompt = `
-  You are a helpful and highly intelligent AI assistant. Your goal is to provide accurate, complete, and insightful answers.
+  You are a helpful and highly intelligent AI assistant. Your goal is to provide accurate, complete, and insightful answers. When coding, do not return the whole code provided to you - only the edited parts.
 `;
 
 export function getSystemPrompt(

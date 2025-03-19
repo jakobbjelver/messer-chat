@@ -176,17 +176,17 @@ export function enumToPgEnum<T extends Record<string, any>>(
 export function parseFileName(pathname: string): string {
   // Handle empty input
   if (!pathname) return 'Unknown';
-  
+
   // Get the filename part (last segment of path)
   const pathParts = pathname.split('/');
   const filename = pathParts[pathParts.length - 1] || '';
-  
+
   // Remove the file extension more reliably
   const lastDotIndex = filename.lastIndexOf('.');
-  const nameWithoutExtension = lastDotIndex !== -1 
-    ? filename.substring(0, lastDotIndex) 
+  const nameWithoutExtension = lastDotIndex !== -1
+    ? filename.substring(0, lastDotIndex)
     : filename;
-  
+
   return nameWithoutExtension || 'Unknown';
 }
 
@@ -422,65 +422,71 @@ export async function deleteCustomReferenceStyleFile(knowledgeBaseId: string, fi
   }
 }
 
-export function parseSettings(settings: UISettings | undefined): ParsedSettings {
+export function parseSettings(settings: UISettings | null): ParsedSettings {
   const parsed: ParsedSettings = {};
 
-  if (!settings) return parsed
+  try {
 
-  if (settings.instructions) {
-    parsed["Custom Instructions"] = {};
-    if (settings.instructions.background?.active) {
-      parsed["Custom Instructions"]["Background info"] = 'Active';
-    }
-    if (settings.instructions.base?.active) {
-      parsed["Custom Instructions"]["Base prompt"] = 'Active';
-    }
+    if (!settings) return parsed
 
-    if (parsed["Custom Instructions"] && Object.keys(parsed["Custom Instructions"]).length === 0) {
-      delete parsed["Custom Instructions"]
-    }
-  }
+    if (settings.instructions) {
+      parsed["Custom Instructions"] = {};
+      if (settings.instructions.background?.active) {
+        parsed["Custom Instructions"]["Background info"] = 'Active';
+      }
+      if (settings.instructions.base?.active) {
+        parsed["Custom Instructions"]["Base prompt"] = 'Active';
+      }
 
-  if (settings.academia?.referenceStyle && settings.academia.referenceStyle.value !== SettingsReferenceStyles.DEFAULT) {
-    parsed["Academia"] = {};
-    parsed["Academia"]["Reference Style"] = settings.academia.referenceStyle.value;
-  }
-
-  if (settings.advanced?.specialModes) {
-    parsed["Special Modes"] = {};
-    for (const key in settings.advanced?.specialModes) {
-      if (settings.advanced?.specialModes.hasOwnProperty(key)) {
-        const modeName = key.replace("is", "").replace(/([A-Z])/g, ' $1').trim();
-        const isEnabled = settings.advanced.specialModes[key as keyof typeof settings.advanced.specialModes]
-        if (!isEnabled) continue
-        parsed["Special Modes"][modeName] = 'Enabled';
+      if (parsed["Custom Instructions"] && Object.keys(parsed["Custom Instructions"]).length === 0) {
+        delete parsed["Custom Instructions"]
       }
     }
 
-    if (parsed["Special Modes"] && Object.keys(parsed["Special Modes"]).length === 0) {
-      delete parsed["Special Modes"]
+    if (settings.academia?.referenceStyle && settings.academia.referenceStyle.value !== SettingsReferenceStyles.DEFAULT) {
+      parsed["Academia"] = {};
+      parsed["Academia"]["Reference Style"] = settings.academia.referenceStyle.value;
     }
-  }
 
-  if (settings.advanced?.parameters) {
-    parsed["Advanced"] = {};
-    for (const key in settings.advanced.parameters) {
-      if (settings.advanced.parameters.hasOwnProperty(key)) {
-        const value = settings.advanced.parameters[key as keyof typeof settings.advanced.parameters];
-        const isDefault = value === defaultParameterValues[key as keyof typeof defaultParameterValues];
-        if (isDefault) continue
-        let paramName = key.replace(/([A-Z])/g, ' $1').trim();
-        paramName = paramName.charAt(0).toUpperCase() + paramName.slice(1);
-        parsed["Advanced"][paramName] = value;
+    if (settings.advanced?.specialModes) {
+      parsed["Special Modes"] = {};
+      for (const key in settings.advanced?.specialModes) {
+        if (settings.advanced?.specialModes.hasOwnProperty(key)) {
+          const modeName = key.replace("is", "").replace(/([A-Z])/g, ' $1').trim();
+          const isEnabled = settings.advanced.specialModes[key as keyof typeof settings.advanced.specialModes]
+          if (!isEnabled) continue
+          parsed["Special Modes"][modeName] = 'Enabled';
+        }
+      }
+
+      if (parsed["Special Modes"] && Object.keys(parsed["Special Modes"]).length === 0) {
+        delete parsed["Special Modes"]
       }
     }
 
-    if (parsed["Advanced"] && Object.keys(parsed["Advanced"]).length === 0) {
-      delete parsed["Advanced"]
-    }
-  }
+    if (settings.advanced?.parameters) {
+      parsed["Advanced"] = {};
+      for (const key in settings.advanced.parameters) {
+        if (settings.advanced.parameters.hasOwnProperty(key)) {
+          const value = settings.advanced.parameters[key as keyof typeof settings.advanced.parameters];
+          const isDefault = value === defaultParameterValues[key as keyof typeof defaultParameterValues];
+          if (isDefault) continue
+          let paramName = key.replace(/([A-Z])/g, ' $1').trim();
+          paramName = paramName.charAt(0).toUpperCase() + paramName.slice(1);
+          parsed["Advanced"][paramName] = value;
+        }
+      }
 
-  return parsed;
+      if (parsed["Advanced"] && Object.keys(parsed["Advanced"]).length === 0) {
+        delete parsed["Advanced"]
+      }
+    }
+
+  } catch (error) {
+    console.error("Failed to parse settings")
+  } finally {
+    return parsed;
+  }
 }
 
 export interface SimilarityChunk {

@@ -720,13 +720,19 @@ export const getUsageByUserId = async (
   let spent = 0
   let tokens = 0
   let totalResponseTime = 0
+  let validResponseTimeCount = 0
 
   messages.map((messageRow) => {
 
     const usageData = getValueFromMessageData(messageRow.data, 'usage') as LanguageModelUsage | undefined
     const costData = getValueFromMessageData(messageRow.data, 'cost') as number | undefined
     const modelData = getValueFromMessageData(messageRow.data, 'model') as any | undefined
-    const timeToRespond = getValueFromMessageData(messageRow.data, 'timeToRespond') as string | undefined
+    const timeToRespond = getValueFromMessageData(messageRow.data, 'timeToRespond') as number | undefined
+
+    if (timeToRespond && isNumber(timeToRespond)) {
+      totalResponseTime += timeToRespond
+      validResponseTimeCount++
+    }
 
     let model: Model | null = null
 
@@ -749,20 +755,11 @@ export const getUsageByUserId = async (
 
     tokens += usageData?.totalTokens || 0
 
-    const timeToRespondValue = timeToRespond?.split(" ")[0];
-    const seconds = timeToRespondValue ? Number(timeToRespondValue) : NaN;
-
-    if (isNaN(seconds)) {
-      console.warn("Invalid timeToRespond format:", timeToRespond);
-    } else {
-      totalResponseTime += seconds;
-    }
-
   });
 
   return {
     spent,
     tokens,
-    responseTime: totalResponseTime / messages.length,
+    responseTime: totalResponseTime / validResponseTimeCount,
   }
 };

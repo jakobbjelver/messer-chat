@@ -7,7 +7,6 @@ import type {
   JSONValue,
   Message,
 } from 'ai';
-import cx from 'classnames';
 import { motion } from 'framer-motion';
 import type React from 'react';
 import {
@@ -99,10 +98,8 @@ export function MultimodalInput({
   const { width } = useWindowSize();
 
   useEffect(() => {
-    if (textareaRef.current) {
-      adjustHeight();
-    }
-  }, [isLoading]);
+    adjustHeight();
+  }, [isLoading, textareaRef.current]);
 
   const adjustHeight = () => {
     if (textareaRef.current) {
@@ -122,8 +119,10 @@ export function MultimodalInput({
       // Prefer DOM value over localStorage to handle hydration
       const finalValue = domValue || localStorageInput || '';
       setInput(finalValue);
-      adjustHeight();
     }
+
+    adjustHeight();
+
     // Only run once after hydration
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -313,6 +312,26 @@ export function MultimodalInput({
 
   useHotkeys(hotkeys);
 
+  // Paste files into textarea
+  const handlePaste = useCallback(async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = Array.from(event.clipboardData.items);
+    const files: File[] = [];
+
+    for (const item of items) {
+        if (item.kind === 'file' && allowedFileTypes.config.includes(item.type)) {
+            const file = item.getAsFile();
+            if (file) {
+                files.push(file);
+            }
+        }
+    }
+
+    if (files.length > 0) {
+        event.preventDefault(); // Prevent default paste behavior
+        await onDrop(files);    // Reuse onDrop for consistent handling
+    }
+  }, [onDrop, allowedFileTypes.config]);
+
   const placeholder = (!isDragActive || allowedFileTypes.config.length === 0) && !isListening ? "Send a message..." : isListening ? 'Start speaking...' : `Drop ${allowedFileTypes.description} here`
 
   return (
@@ -392,13 +411,14 @@ export function MultimodalInput({
           value={input}
           readOnly={isListening}
           onChange={(event) => handleInput(event.target.value)}
-          className={cx(
+          className={cn(
             'px-4 pt-4 pb-12 min-h-[110px] max-h-[calc(75dvh)] overflow-y-auto resize-none rounded-xl text-base bg-muted',
             `rounded-xl ring-1 ring-zinc-600 ${isDragActive && allowedFileTypes.config.length !== 0 ? 'bg-muted/60 border-ring border-dashed border-2' : ''}`,
             className
           )}
           rows={1}
           autoFocus
+          onPaste={handlePaste}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) {
               event.preventDefault();

@@ -51,7 +51,7 @@ export default async function RootLayout({
               color={`hsl(var(--primary))`}
               showSpinner={false}
             />
-            <Toaster position="bottom-right" closeButton/>
+            <Toaster position="top-center" closeButton/>
             <VersionChecker/>
             {children}
           </ThemeProvider>

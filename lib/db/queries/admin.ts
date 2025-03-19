@@ -202,14 +202,11 @@ const getAdminUsageStats = async () => {
             }
         }
 
-        // Parse response time
-        const timeToRespondValue = timeToRespond?.split(" ")[0];
-        const seconds = timeToRespondValue ? Number(timeToRespondValue) : NaN;
-
-        if (!isNaN(seconds)) {
-            totalResponseTime += seconds;
+        if (timeToRespond && isNumber(timeToRespond)) {
+            totalResponseTime += timeToRespond;
             validResponseTimeCount++;
         }
+
     });
 
     // Calculate the conversation ratio
