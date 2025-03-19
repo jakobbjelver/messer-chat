@@ -115,7 +115,7 @@ export function Chat({
         selectedModelId={selectedModelId}
         selectedKnowledgeBaseIds={selectedKnowledgeBaseIds}
         usage={usage} />
-      <div className={cn('h-4 bg-gradient-to-b from-background self-center to-transparent z-[100] w-full max-w-full', messages.length !== 0 && 'md:max-w-3xl')} />
+      <div className={cn('h-4 bg-gradient-to-b from-background self-center to-transparent z-40 w-full max-w-full', messages.length !== 0 && 'md:max-w-3xl')} />
       <div
         ref={messagesContainerRef}
         className={cn("flex flex-col min-w-0 gap-6 flex-1 overflow-y-scroll pt-4 -mt-4 -mb-4", attachments.length > 0 ? 'pb-12' : 'pb-0', messages.length === 0 && 'overflow-hidden')} // Add some padding to absolute attachments
@@ -168,7 +168,7 @@ export function Chat({
         />}
 
       </div>
-      <div className={cn('h-4 bg-gradient-to-t from-background to-transparent z-[100] w-full self-center max-w-full', messages.length !== 0 && 'md:max-w-3xl')} />
+      <div className={cn('h-4 bg-gradient-to-t from-background to-transparent z-40 w-full self-center max-w-full', messages.length !== 0 && 'md:max-w-3xl')} />
 
       <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-20">
         <MultimodalInput
