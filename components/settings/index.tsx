@@ -195,7 +195,7 @@ export const Settings = () => {
         },
     ]
 
-    const parsedSettings = useMemo(() => parseSettings(settings || undefined), [settings]);
+    const parsedSettings = useMemo(() => parseSettings(settings || null), [settings]);
 
     const renderTooltipContent = () => (
         !isEmpty(parsedSettings) ? <div className='space-y-2'>
