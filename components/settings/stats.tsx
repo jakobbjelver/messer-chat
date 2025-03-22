@@ -80,13 +80,13 @@ export const StatsSettings = () => {
                 <BetterTooltip content={`$${stats?.usageData.spent.toString()}` || ''}>
                     <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
                         Spent
-                        <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="!text-base font-light mr-0.5">$ </span>{(stats?.usageData.spent || 0).toFixed(2)}</p>
+                        <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="md:text-lg text-xs font-light mr-0.5">$</span>{(stats?.usageData.spent || 0).toFixed(2)}</p>
                     </span>
                 </BetterTooltip>
                 <Separator className="col-span-1 justify-self-center" orientation="vertical" />
                 <span className="col-span-2 font-semibold mx-2 md:text-base text-xs">
                     Response time
-                    <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{((stats?.usageData.responseTime || 0) / 1000)?.toFixed(2)}<span className="font-light text-xl"> s</span></p>
+                    <p className="text-right md:text-2xl text-lg font-thin font-mono"><span className="md:text-xl text-sm font-light mr-0.5">{"\u223C"}</span>{((stats?.usageData.responseTime || 0) / 1000)?.toFixed(2)}<span className="font-light md:text-xl text-sm">s</span></p>
                 </span>
             </div>
             <p className="text-lg">Longest chats</p>

@@ -14,7 +14,7 @@ import { models } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
 import { CheckCircleFillIcon, ChevronDownIcon, LogoDeepseek, LogoGoogle, LogoGroq, LogoOpenAI, LogoXAI, ProviderLogo } from './icons';
-import { useLocalStorage, useReadLocalStorage, useWindowSize } from 'usehooks-ts';
+import { useIsMounted, useLocalStorage, useReadLocalStorage, useWindowSize } from 'usehooks-ts';
 import { ModelHoverCard } from './model-hover-card';
 import { Hotkeys } from '@/lib/config/hotkeys-config';
 import useHotkeys from '@/hooks/use-hotkeys';
@@ -43,6 +43,7 @@ export function ModelSelector({
 
   useHotkeys(hotkeys);
 
+  const isMounted = useIsMounted()
   const { width: windowWidth } = useWindowSize();
 
   const isMobile = windowWidth < 768
@@ -78,10 +79,10 @@ export function ModelSelector({
           className,
         )}
       >
-        <Button variant="outline" className="md:px-2 md:h-8 grayscale">
+        {isMounted() && <Button variant="outline" className="md:px-2 md:h-8 grayscale">
           {isMobile ? <ProviderLogo size={15} provider={selectModel?.provider} /> : selectModel?.label}
           <ChevronDownIcon />
-        </Button>
+        </Button>}
       </DropdownMenuTrigger>
       <DropdownMenuContent ref={contentRef} align="start">
         <ScrollArea className="md:h-[600px] md:w-[410px] h-96 w-screen rounded-sm pr-4">

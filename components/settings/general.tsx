@@ -218,7 +218,7 @@ export const GeneralSettings = () => {
                     ))
                 }
             </div>
-            <p className="pt-4 text-sm text-muted-foreground text-center">Version: <span className="font-mono">{version}</span></p>
+            <p className="py-4 text-sm text-muted-foreground text-center break-words">Version: <span className="font-mono">{version}</span></p>
         </div>
     );
 };

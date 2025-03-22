@@ -17,7 +17,7 @@ import { ExternalLinkIcon, FileTextIcon, ReplaceIcon, TrashIcon, UploadIcon } fr
 import { ChangeEvent, useCallback, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
-import { useUnmount } from 'usehooks-ts'
+import { useUnmount, useWindowSize } from 'usehooks-ts'
 import { Button } from "../ui/button";
 import prettyBytes from "pretty-bytes";
 import Link from "next/link";
@@ -36,6 +36,10 @@ export const AcademiaSettings = ({
     const [style, setStyle] = useState<SettingsReferenceStyles>(academiaSettings?.referenceStyle?.value || SettingsReferenceStyles.DEFAULT)
     const [customFile, setCustomFile] = useState<CustomReferenceStyleFile | undefined>(academiaSettings?.referenceStyle?.custom)
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const { width: windowWidth } = useWindowSize();
+
+    const isMobile = windowWidth < 768
 
     useUnmount(() => {
 
@@ -207,12 +211,12 @@ export const AcademiaSettings = ({
                         )}>
                             <span className="inline-flex gap-5 items-center">
                                 <FileTextIcon size={18} />
-                                <span className="w-44">
+                                <span className="md:w-44 w-24">
                                     <p className="truncate">{customFile.name || 'Unknown'}</p>
                                 </span>
                             </span>
-                            <span className="inline-flex gap-5">
-                                <p className="text-xs font-mono">{customFile.size ? prettyBytes(customFile.size) : '-'}</p>
+                            <span className="inline-flex gap-5 items-center">
+                                <p className="text-xs font-mono text-nowrap">{customFile.size ? prettyBytes(customFile.size) : '-'}</p>
                                 <p className="text-xs text-muted-foreground">{customFile.lastModifiedAt ? new Date(customFile.lastModifiedAt).toDateString() : '-'}</p>
                             </span>
                         </div>
@@ -243,7 +247,10 @@ export const AcademiaSettings = ({
                 {customFile && !isDragActive &&
                     <div className="w-full flex flex-row items-center justify-end gap-3 mt-2">
                         <Link href={customFile.url && !isUploading && !isDeleting ? customFile.url : ''}>
-                            <Button disabled={isDeleting || isUploading} variant={'outline'}>
+                            <Button
+                                disabled={isDeleting || isUploading}
+                                variant={'outline'}
+                                size={isMobile ? 'sm' : 'default'}>
                                 <ExternalLinkIcon />
                                 Open
                             </Button>
@@ -251,6 +258,7 @@ export const AcademiaSettings = ({
                         <Button
                             disabled={isDeleting || isUploading}
                             variant={'outline'}
+                            size={isMobile ? 'sm' : 'default'}
                             onClick={() => {
                                 fileInputRef.current?.click();
                             }}>
@@ -261,6 +269,7 @@ export const AcademiaSettings = ({
                             disabled={isDeleting || isUploading}
                             loading={isDeleting}
                             variant={'destructive'}
+                            size={isMobile ? 'sm' : 'default'}
                             onClick={handleDeleteFile}>
                             <TrashIcon />
                             Delete

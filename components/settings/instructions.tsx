@@ -109,6 +109,7 @@ export const InstructionsSettings = ({
                         className='text-sm max-w-64'>
                         <Textarea
                             value={backgroundPrompt}
+                            rows={4}
                             onChange={(e) => { setBackgroundPrompt(e.target.value); setBackgroundOn(!!e.target.value) }} // Auto switch on when text is written
                             onMouseOver={() => setBackgroundInputActive(true)}
                             onMouseLeave={() => setBackgroundInputActive(false)}
@@ -135,6 +136,7 @@ export const InstructionsSettings = ({
                         className='text-sm max-w-64'>
                         <Textarea
                             value={basePrompt}
+                            rows={4}
                             onChange={(e) => { setBasePrompt(e.target.value); setBaseOn(!!e.target.value) }}
                             onMouseOver={() => setBaseInputActive(true)}
                             onMouseLeave={() => setBaseInputActive(false)}

@@ -170,7 +170,7 @@ export function Chat({
       </div>
       <div className={cn('h-4 bg-gradient-to-t from-background to-transparent z-40 w-full self-center max-w-full', messages.length !== 0 && 'md:max-w-3xl')} />
 
-      <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-20">
+      <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-[45]">
         <MultimodalInput
           chatId={id}
           input={input}
