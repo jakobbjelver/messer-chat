@@ -10,15 +10,7 @@ import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { BetterTooltip } from "../ui/tooltip";
 import { Separator } from "../ui/separator";
-import { cn } from "@/lib/utils";
-
-export const defaultParameterValues = {
-    temperature: 1,
-    maxTokens: 8192,
-    frequencyPenalty: 0,
-    presencePenalty: 0,
-    retrievalSensitivity: 5,
-}
+import { cn, defaultParameterValues } from "@/lib/utils";
 
 const parameterInfos = {
     temperature: <p className="text-sm">Controls the <strong>creativity</strong> of the AI&apos;s responses. Higher values result in more creative but potentially less predictable output, while lower values stick to more common responses.</p>,

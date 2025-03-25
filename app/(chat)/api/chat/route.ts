@@ -254,6 +254,8 @@ export async function POST(request: Request) {
       // browse: browse,
     } : undefined
 
+    const parsedSettings = JSON.stringify(parseSettings(settings))
+
     return createDataStreamResponse({
       execute: async dataStream => {
 
@@ -331,7 +333,7 @@ export async function POST(request: Request) {
                         value: timeToRespond
                       },
                       settings: {
-                        value: JSON.stringify(parseSettings(settings))
+                        value: parsedSettings
                       },
                       cost: {
                         value: cost

@@ -1,6 +1,9 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { materialDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyButton } from './copy-button';
@@ -10,7 +13,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Newspaper, DraftingCompass, RemoveFormatting, SparkleIcon, SparklesIcon, RemoveFormattingIcon, DraftingCompassIcon } from 'lucide-react';
+import { Newspaper, RemoveFormattingIcon, DraftingCompassIcon } from 'lucide-react';
 import PrefetchLink from './prefetch-link';
 import { DOT } from './message';
 import { LoaderIcon } from './icons';
@@ -20,7 +23,6 @@ import { toString } from 'mdast-util-to-string';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { directiveToMarkdown } from 'mdast-util-directive';
 import { cn } from '@/lib/utils';
-import { TextGenerateEffect } from './text-generate-effect';
 
 
 // Memoize the components object
@@ -263,7 +265,15 @@ const patchPlugin = () => (tree: any) => {
 
 const NonMemoizedMarkdown = ({ children, className }: { children: string, className?: string }) => {
 
-  const memoizedPlugins = useMemo(() => [remarkDirective, remarkDirectiveComponent, remarkGfm, patchPlugin], []);
+  const memoizedPlugins = useMemo(() => [
+    remarkGfm,             // First ensure standard Markdown is parsed
+    remarkMath,            // Then process math syntax
+    remarkDirective,       // Custom directives next
+    remarkDirectiveComponent,
+    patchPlugin
+  ], []);
+
+  const memoizedRehypePlugins = useMemo(() => [rehypeKatex], []);
 
   return (
     <div className={cn(
@@ -272,6 +282,7 @@ const NonMemoizedMarkdown = ({ children, className }: { children: string, classN
     )}>
       <ReactMarkdown
         remarkPlugins={memoizedPlugins}
+        rehypePlugins={memoizedRehypePlugins}
         components={components}
       >
         {children}

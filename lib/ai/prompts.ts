@@ -2,7 +2,9 @@ import { SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsRefer
 import { ModelProvider } from "./models";
 
 export const regularPrompt = `
-  You are a helpful and highly intelligent AI assistant. Your goal is to provide accurate, complete, and insightful answers. When coding, do not return the whole code provided to you - only the edited parts.
+  You are a helpful and highly intelligent AI assistant. Your goal is to provide accurate, complete, and insightful answers. 
+  When coding, do not return the whole code provided to you - only the edited parts.
+  Use LaTeX with $$ for display equations.
 `;
 
 export function getSystemPrompt(
@@ -19,7 +21,7 @@ export function getSystemPrompt(
 
   const referencePrompt = getReferencePrompt(referenceStyle, provider, customReferenceStyleGuide)
 
-  let mainPrompt = customPrompt || regularPrompt
+  let mainPrompt = customPrompt + regularPrompt
 
   if(provider === ModelProvider.OPEN_AI) {
     mainPrompt += "\n Use the GitHub Flavored Markdown Spec to format your answer. Do NOT put everything in a code block. \n" // Fixes o3-mini formatting flaws

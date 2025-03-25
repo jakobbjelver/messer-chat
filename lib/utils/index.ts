@@ -14,7 +14,6 @@ import type { Chat, Chunk, Message as DBMessage, DBSettings } from '@/lib/db/sch
 import absoluteUrl from 'next-absolute-url';
 import { CustomReferenceStyleFile, ParsedSettings, SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsReferenceStyles, UISettings } from '@/types';
 import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
-import { defaultParameterValues } from '@/components/settings/advanced';
 import { median, quantile } from 'd3-array';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
@@ -422,6 +421,14 @@ export async function deleteCustomReferenceStyleFile(knowledgeBaseId: string, fi
   }
 }
 
+export const defaultParameterValues = {
+  temperature: 1,
+  maxTokens: 8192,
+  frequencyPenalty: 0,
+  presencePenalty: 0,
+  retrievalSensitivity: 5,
+}
+
 export function parseSettings(settings: UISettings | null): ParsedSettings {
   const parsed: ParsedSettings = {};
 
@@ -469,8 +476,11 @@ export function parseSettings(settings: UISettings | null): ParsedSettings {
       for (const key in settings.advanced.parameters) {
         if (settings.advanced.parameters.hasOwnProperty(key)) {
           const value = settings.advanced.parameters[key as keyof typeof settings.advanced.parameters];
-          const isDefault = value === defaultParameterValues[key as keyof typeof defaultParameterValues];
-          if (isDefault) continue
+          console.log(key, value)
+          //Fix: Use key directly, and add a type assertion.
+          const defaultValue = defaultParameterValues[key as keyof typeof defaultParameterValues];
+          const isDefault = value === defaultValue
+          if (isDefault || !value) continue
           let paramName = key.replace(/([A-Z])/g, ' $1').trim();
           paramName = paramName.charAt(0).toUpperCase() + paramName.slice(1);
           parsed["Advanced"][paramName] = value;
