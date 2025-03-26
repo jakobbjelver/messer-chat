@@ -44,11 +44,13 @@ export const FilesContent = ({
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [uploadQueue, setUploadQueue] = useState<Array<File>>([]);
     const [isDeleting, setDeleting] = useState<boolean>(false);
-    const [uploadedFileCount, setUploadedFileCount] = useState<number>(0);
+    const [uploadQueue, setUploadQueue] = useState<File[]>([]);
+    const [uploadedCount, setUploadedCount] = useState(0);
 
-    const isUploading = !!uploadQueue.length
+    const isUploading = uploadQueue.length > 0
+
+    const allowedFileTypes = ['application/pdf', 'text/plain']
 
     const canDelete = !!Object.keys(rowSelection).length
 
@@ -56,11 +58,12 @@ export const FilesContent = ({
         return accumulator + currentObject.size;
     }, 0);
 
+    // Replace the uploadFile function with this improved version:
     const uploadFile = async (file: File) => {
-        const formData = new FormData();
-        formData.append('file', file);
-
         return new Promise<ListBlobResultBlob | undefined>((resolve, reject) => {
+            const formData = new FormData();
+            formData.append('file', file);
+
             const xhr = new XMLHttpRequest();
 
             xhr.open('POST', `/api/knowledge-bases/files/upload?knowledgeBaseId=${knowledgeBase.id}`, true);
@@ -68,17 +71,17 @@ export const FilesContent = ({
             xhr.onload = async () => {
                 if (xhr.status >= 200 && xhr.status < 300) {
                     const response = await xhr.responseText;
-                    setUploadedFileCount((prev) => prev + 1);
+                    setUploadedCount((prev) => prev + 1);
                     resolve(JSON.parse(response) as ListBlobResultBlob);
                 } else {
                     const { error } = JSON.parse(xhr.responseText);
-                    toast.error(error);
+                    toast.error(`Error uploading ${file.name}: ${error}`);
                     reject(new Error(error));
                 }
             };
 
             xhr.onerror = () => {
-                toast.error('Failed to upload file, please try again!');
+                toast.error(`Failed to upload ${file.name}, please try again!`);
                 reject(new Error('Upload failed'));
             };
 
@@ -123,91 +126,86 @@ export const FilesContent = ({
         }
     };
 
-    const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(event.target.files || []);
+    const handleFileUpload = async (files: File[]) => {
+        if (!files.length) return;
 
         setUploadQueue(files);
-        setUploadedFileCount(0); // Reset progress after upload
+        setUploadedCount(0);
 
         try {
             const uploadPromises = files.map((file) => uploadFile(file));
             const uploadedAttachments = await Promise.all(uploadPromises);
             const successfullyUploadedAttachments = uploadedAttachments.filter(
-                (attachment) => attachment !== undefined,
+                (attachment) => attachment !== undefined
             );
 
             mutate((currentAttachments) => {
-                currentAttachments = currentAttachments || []
-
                 return [
-                    ...currentAttachments,
+                    ...(currentAttachments || []),
                     ...successfullyUploadedAttachments,
-                ]
+                ];
             });
+
+            if (successfullyUploadedAttachments.length) {
+                toast.success(`Uploaded ${successfullyUploadedAttachments.length} file${successfullyUploadedAttachments.length > 1 ? 's' : ''}`);
+            }
         } catch (error) {
             console.error('Error uploading files!', error);
         } finally {
-            setUploadQueue([]);
-            setUploadedFileCount(0); // Reset progress after upload
-        }
-    }
-
-
-    const onDrop = async (acceptedFiles: File[]) => {
-        setUploadQueue(acceptedFiles);
-        setUploadedFileCount(0); // Reset progress before starting upload
-
-        try {
-            const uploadPromises = acceptedFiles.map((file) => uploadFile(file));
-            const uploadedAttachments = await Promise.all(uploadPromises);
-            const successfullyUploadedAttachments = uploadedAttachments.filter(
-                (attachment) => attachment !== undefined,
-            );
-
-            mutate((currentAttachments) => {
-                currentAttachments = currentAttachments || []
-
-                return [
-                    ...currentAttachments,
-                    ...successfullyUploadedAttachments,
-                ]
-            });
-        } catch (error) {
-            console.error('Error uploading files!', error);
-        } finally {
-            setUploadQueue([]);
-            setUploadedFileCount(0); // Reset progress after upload
+            setUploadQueue([]); // Clear the queue
         }
     };
+
+    // Update the event handlers to use the consolidated function:
+    const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(event.target.files || []);
+        handleFileUpload(files);
+    };
+
+
+    const onDrop = useCallback((acceptedFiles: File[]) => {
+        handleFileUpload(acceptedFiles);
+    }, []);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
         multiple: true,
+        accept: allowedFileTypes.reduce((acc: { [key: string]: string[] }, type: string) => {
+            acc[type] = [];
+            return acc;
+        }, {}),
     });
 
     error && console.error("Failed to get knowledge base files: ", error)
 
-    const progress = isUploading ? (uploadedFileCount / uploadQueue.length) * 100 : 0;
+    // Replace the progress calculation and display with:
+    // Replace the progress calculation and display with:
+    const totalFiles = uploadQueue.length;
+    const uploadProgress = totalFiles ? (uploadedCount / totalFiles) * 100 : 0;
 
     return (
         <>
-            <DialogHeader className="w-fit relative pb-3">
+            <DialogHeader className="w-full relative pb-3">
                 <DialogTitle className="flex flex-row items-center gap-2">
                     <span className="w-fit md:max-w-xs max-w-[190px] inline-block truncate">
                         {knowledgeBase.name}
                     </span>
-                    {!isLoading &&
+                    {!isLoading && !!totalSize &&
                         <>
                             •
                             <span className="text-sm font-light font-mono leading-none">
-                                {totalSize ? prettyBytes(totalSize) : 'Empty'}
+                                {prettyBytes(totalSize)}
                             </span>
                         </>}
                 </DialogTitle>
-                {isUploading && <div className="flex flex-row gap-3 items-center w-full absolute -bottom-2">
-                    <Progress value={progress} className="h-1" />
-                    <p className="text-xs text-nowrap">{uploadedFileCount} / {uploadQueue.length}</p>
-                </div>}
+                {uploadQueue.length > 0 && (
+                    <div className="flex flex-row gap-3 items-center w-full absolute -bottom-2">
+                        <Progress value={uploadProgress} className="h-1" />
+                        <p className="text-xs font-mono text-nowrap">
+                            {`${uploadedCount}/${totalFiles}`}
+                        </p>
+                    </div>
+                )}
             </DialogHeader>
             <div
                 {...getRootProps()}
@@ -256,11 +254,11 @@ export const FilesContent = ({
                             <UploadCloud />
                             Upload
                         </LoadingButton>
-                        <LoadingButton 
-                        disabled={isLoading || !canDelete || isUploading} 
-                        loading={isDeleting}
-                        variant={'destructive'} 
-                        onClick={deleteFiles}>
+                        <LoadingButton
+                            disabled={isLoading || !canDelete || isUploading}
+                            loading={isDeleting}
+                            variant={'destructive'}
+                            onClick={deleteFiles}>
                             <Trash />
                             Delete
                         </LoadingButton>
@@ -272,6 +270,7 @@ export const FilesContent = ({
                 className="absolute size-0.5 opacity-0 pointer-events-none"
                 ref={fileInputRef}
                 multiple
+                accept={allowedFileTypes.join(', ')}
                 onChange={handleFileChange}
                 tabIndex={-1} />
             <input {...getInputProps()} type='hidden' />

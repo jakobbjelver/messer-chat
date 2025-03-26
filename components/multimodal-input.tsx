@@ -297,7 +297,7 @@ export function MultimodalInput({
     disabled: allowedFileTypes.config.length === 0,
     multiple: true,
     accept: allowedFileTypes.config.reduce((acc: { [key: string]: string[] }, type: string) => {
-      acc[type] = []; // You might need to adjust this based on your file extensions
+      acc[type] = [];
       return acc;
     }, {}),
   });

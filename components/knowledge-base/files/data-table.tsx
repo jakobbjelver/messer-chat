@@ -139,7 +139,7 @@ export function DataTable<TData extends ListBlobResultBlob, TValue>({
                         <TableRow>
                             <TableCell colSpan={columns.length} className="h-[340px] !bg-background text-center items-center justify-center flex flex-row gap-3 w-full">
                                 <Info />
-                                No files found yet
+                                No files created yet
                             </TableCell>
                         </TableRow>
                     )}

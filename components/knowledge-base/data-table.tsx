@@ -163,7 +163,7 @@ export function DataTable<TData extends KnowledgeBaseType, TValue>({
                         <TableRow>
                             <TableCell colSpan={columns.length} className="h-[340px] !bg-background text-center items-center justify-center flex flex-row gap-3 w-full">
                                 <Info />
-                                No knowledge bases found
+                                No knowledge bases created yet
                             </TableCell>
                         </TableRow>
                     )}
