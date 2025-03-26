@@ -65,12 +65,6 @@ export const FilesContent = ({
 
             xhr.open('POST', `/api/knowledge-bases/files/upload?knowledgeBaseId=${knowledgeBase.id}`, true);
 
-            // Update progress
-            xhr.upload.onprogress = (event) => {
-                // You can add a more granular progress here if needed
-                // For now, we'll just track the number of files uploaded
-            };
-
             xhr.onload = async () => {
                 if (xhr.status >= 200 && xhr.status < 300) {
                     const response = await xhr.responseText;

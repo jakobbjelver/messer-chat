@@ -80,9 +80,8 @@ components.span = memo(({ className, children, ...props }) => {
     </span>
   )
 });
-components.sup.displayName = "Span";
 
-
+components.span.displayName = "Span";
 
 components.p = memo(({ children, ...props }) => (
   <div className="mb-1.5" {...props}>
