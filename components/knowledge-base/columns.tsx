@@ -2,7 +2,7 @@
 
 import { KnowledgeBase } from "@/lib/db/schema"
 import { ColumnDef } from "@tanstack/react-table"
-import { Book, ChevronRight } from "lucide-react"
+import { Book, ChevronRight, FolderClosedIcon } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 
 export const columns: ColumnDef<KnowledgeBase>[] = [
@@ -41,7 +41,7 @@ export const columns: ColumnDef<KnowledgeBase>[] = [
             const name = row.getValue("name") as string[]
 
             return <span className="flex flex-row gap-3 items-center justify-start group-hover:underline underline-offset-2 cursor-pointer text-left">
-                <Book size={16} />
+                <FolderClosedIcon size={16} />
                 <p className="truncate md:max-w-56 max-w-20">{name}</p>
                 <ChevronRight size={20} className="mr-4" />
             </span>

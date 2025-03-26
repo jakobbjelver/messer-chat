@@ -11,7 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { BookPlus, Loader, Plus, X } from "lucide-react";
+import { BookPlus, FolderPlusIcon, Loader, Plus, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
@@ -171,8 +171,8 @@ export const KnowledgeBaseContent = ({
                             in use
                         </p>
                         <Button disabled={isLoading} variant={'secondary'} onClick={() => setIsNew(true)}>
-                            <BookPlus />
-                            <p>New</p>
+                            <FolderPlusIcon />
+                            New
                         </Button>
                     </div>
                     : <Form action={handleSubmit} className="flex flex-row items-center justify-between gap-5 w-full">

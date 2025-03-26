@@ -2,149 +2,128 @@ import { auth } from "@/app/(auth)/auth";
 import { DEFAULT_EMBEDDING_NAME } from "@/lib/ai/models";
 import { insertChunks } from "@/lib/db/queries";
 import { Chunk } from "@/lib/db/schema";
-import { getPdfContentFromUrl, sanitizeContent } from "@/lib/utils/pdf";
+import { getPdfContentFromUrl, getTextContentFromUrl, sanitizeContent } from "@/lib/utils/pdf";
 import { google } from "@ai-sdk/google";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { put, PutBlobResult } from "@vercel/blob";
 import { Embedding, embedMany } from "ai";
 import { NextResponse } from "next/server";
-import { z } from "zod";
-
-// Use Blob instead of File since File is not available in Node.js environment
-const FileSchema = z.object({
-  file: z
-    .instanceof(Blob)
-    .refine((file) => file.size <= 10 * 1024 * 1024, {
-      message: 'File size should be less than 10MB',
-    })
-    // Update the file type based on the kind of files you want to accept
-    .refine((file) => ['application/pdf'].includes(file.type), {
-      message: 'File type should be PNG',
-    }),
-});
 
 export async function POST(request: Request) {
-
   try {
     const { searchParams } = new URL(request.url);
     const knowledgeBaseId = searchParams.get("knowledgeBaseId") as string | null;
 
     let session = await auth();
 
-    if (!session) {
+    if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { user } = session;
 
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!knowledgeBaseId) {
+      return NextResponse.json({ error: 'Knowledge base ID is required' }, { status: 400 });
     }
 
-    if (knowledgeBaseId === null) {
-      return NextResponse.json({ error: 'Request body or knowledge base ID is null' }, { status: 401 });
+    // Process the uploaded file
+    const formData = await request.formData();
+    const file = formData.get('file') as File;
+
+    if (!file) {
+      return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
     }
 
+    // Validate file size and type directly
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: 'File size should be less than 10MB' }, { status: 400 });
+    }
+
+    if (!['application/pdf', 'text/plain'].includes(file.type)) {
+      return NextResponse.json({ error: 'File type should be PDF or TXT' }, { status: 400 });
+    }
+
+    const fileBuffer = await file.arrayBuffer();
     let data: PutBlobResult;
-    let filename: string;
 
     try {
-      const formData = await request.formData();
-      const file = formData.get('file') as Blob;
-      filename = (formData.get('file') as File).name; // Correctly get filename
-
-      if (!file) {
-        return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
-      }
-
-      const validatedFile = FileSchema.safeParse({ file });
-
-      if (!validatedFile.success) {
-        const errorMessage = validatedFile.error.errors
-          .map((error) => error.message)
-          .join(', ');
-
-        return NextResponse.json({ error: errorMessage }, { status: 400 });
-      }
-
-      const fileBuffer = await file.arrayBuffer();
-
-      try {
-        data = await put(`${user.email}/${knowledgeBaseId}/${filename}`, fileBuffer, {
-          access: "public",
-        });
-
-      } catch (error) {
-        console.error("Error uploading blob", error)
-        return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
-      }
+      data = await put(`${user.email}/${knowledgeBaseId}/${file.name}`, fileBuffer, {
+        access: "public",
+      });
     } catch (error) {
-      console.error("Error processing request", error)
-      return NextResponse.json(
-        { error: 'Failed to process request' },
-        { status: 500 },
-      );
+      console.error("Error uploading blob", error);
+      return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
     }
 
+    // Process the content after successful upload
     try {
+      let content: string;
 
-      const content = await getPdfContentFromUrl(data.downloadUrl);
+      if (file.type === 'application/pdf') {
+        content = await getPdfContentFromUrl(data.downloadUrl);
+      } else if (file.type === 'text/plain') {
+        content = await getTextContentFromUrl(data.downloadUrl);
+      } else {
+        throw new Error('Unsupported file type');
+      }
+      
+      // Process in smaller chunks to avoid memory issues
       const textSplitter = new RecursiveCharacterTextSplitter({
         chunkSize: 1000,
+        chunkOverlap: 200, // Add some overlap for better context
       });
       const chunkedContent = await textSplitter.createDocuments([content]);
 
-      console.log("Chunks: ", chunkedContent.length)
+      console.log("Processing", chunkedContent.length, "chunks");
 
-      // Function to split an array into smaller batches
-      function splitIntoBatches(array: Array<Record<string, any>>, batchSize: number) {
-        const batches = [];
-        for (let i = 0; i < array.length; i += batchSize) {
-          batches.push(array.slice(i, i + batchSize));
-        }
-        return batches;
+      // Process batches of 50 for better performance
+      const BATCH_SIZE = 50;
+      const batches = [];
+      for (let i = 0; i < chunkedContent.length; i += BATCH_SIZE) {
+        batches.push(chunkedContent.slice(i, i + BATCH_SIZE));
       }
 
-      // Split chunkedContent into batches of 100
-      const batches = splitIntoBatches(chunkedContent, 100);
-
-      // Array to hold all embeddings
-      const allEmbeddings: Embedding[] = [];
-
-      // Process each batch
-      for (const batch of batches) {
+      // Process each batch and collect embeddings
+      const allChunks: Chunk[] = [];
+      
+      for (let i = 0; i < batches.length; i++) {
+        const batch = batches[i];
+        console.log(`Processing batch ${i+1}/${batches.length} (${batch.length} chunks)`);
+        
         const { embeddings } = await embedMany({
           model: google.textEmbeddingModel(DEFAULT_EMBEDDING_NAME),
-          values: batch.map((chunk) => chunk.pageContent),
+          values: batch.map(chunk => chunk.pageContent),
         });
-        allEmbeddings.push(...embeddings); // Collect all embeddings
+        
+        // Create chunks with embeddings
+        const batchChunks = batch.map((chunk, j) => ({
+          id: `${user.email}/${knowledgeBaseId}/${file.name}/${i * BATCH_SIZE + j}`,
+          knowledgeBaseId: knowledgeBaseId,
+          filePath: `${user.email}/${knowledgeBaseId}/${file.name}`,
+          content: sanitizeContent(chunk.pageContent),
+          embedding: embeddings[j],
+        })) as Chunk[];
+        
+        allChunks.push(...batchChunks);
       }
 
-      // Now allEmbeddings contains the embeddings for all chunks
-
-      await insertChunks({
-        chunks: chunkedContent.map((chunk, i) => ({
-          id: `${user.email}/${knowledgeBaseId}/${filename}/${i}`,
-          knowledgeBaseId: knowledgeBaseId,
-          filePath: `${user.email}/${knowledgeBaseId}/${filename}`,
-          content: sanitizeContent(chunk.pageContent), // Sanitize here
-          embedding: allEmbeddings[i],
-        })) as Chunk[],
-      });
+      // Insert all chunks at once
+      await insertChunks({ chunks: allChunks });
+      console.log("Successfully processed and inserted", allChunks.length, "chunks");
 
     } catch (error) {
-      console.error("Failed to chunk file: ", error)
-      return NextResponse.json(
-        { error: 'Failed to chunk file' },
-        { status: 500 },
-      );
+      console.error("Failed to process file content:", error);
+      // We still return the blob data since the upload succeeded
+      // The frontend can show a warning that processing failed but the file was uploaded
+      return NextResponse.json({
+        ...data,
+        warning: 'File was uploaded but content processing failed'
+      });
     }
 
     return NextResponse.json(data);
   } catch (error) {
-    console.error("Failed to upload file: ", error)
+    console.error("Failed to upload file:", error);
     return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
-
   }
-
 }

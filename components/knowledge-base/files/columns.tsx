@@ -1,7 +1,7 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { ChevronRight, DownloadCloud, File } from "lucide-react"
+import { ChevronRight, DownloadCloud, File, FileTextIcon } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import prettyBytes from 'pretty-bytes';
 import { ListBlobResultBlob } from "@vercel/blob"
@@ -41,11 +41,13 @@ export const columns: ColumnDef<ListBlobResultBlob>[] = [
         accessorKey: "pathname",
         header: "Name",
         cell: ({ row }) => {
-            const pathname = row.getValue("pathname") as string
+            const pathname = row.original.pathname
             const name = parseFileName(pathname)
 
+            const type = pathname.split('.').at(-1)
+
             return (<span className="flex flex-row gap-3 items-center">
-                <File size={16} />
+                {type === 'txt' ? <FileTextIcon size={16}/> : <File size={16} />}
                 <p className="truncate md:w-56 w-12">{name}</p>
             </span>)
         },
