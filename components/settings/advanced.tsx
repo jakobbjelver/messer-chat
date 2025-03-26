@@ -27,7 +27,8 @@ const specialModeInfos = {
         Delivers the absolute essentials. Answers are concise, focusing only on the crucial information and reasoning needed to directly address your request. No fluff, filler, or extra explanations.
         <br></br><br></br>
         <strong>Best for:</strong>  When you need the core facts, fast.
-    </p>
+    </p>,
+    incognito: <p className="text-sm">Disables saving your chat history. <br></br><br></br> <strong>Note:</strong> Your messages will still transit over the internet.</p>,
 }
 
 export const AdvancedSettings = ({
@@ -49,6 +50,7 @@ export const AdvancedSettings = ({
     const [isCoder, setCoder] = useState<boolean>(!!advancedSettings?.specialModes?.isCoder)
     const [isEditor, setEditor] = useState<boolean>(!!advancedSettings?.specialModes?.isEditor)
     const [isFocus, setFocus] = useState<boolean>(!!advancedSettings?.specialModes?.isFocus)
+    const [isIncognito, setIncognito] = useState<boolean>(!!advancedSettings?.specialModes?.isIncognito)
 
     useUnmount(() => {
 
@@ -63,7 +65,8 @@ export const AdvancedSettings = ({
             specialModes: {
                 isCoder: !!advancedSettings?.specialModes?.isCoder,
                 isEditor: !!advancedSettings?.specialModes?.isEditor,
-                isFocus: !!advancedSettings?.specialModes?.isFocus
+                isFocus: !!advancedSettings?.specialModes?.isFocus,
+                isIncognito: !!advancedSettings?.specialModes?.isIncognito
             }
         }
 
@@ -78,7 +81,8 @@ export const AdvancedSettings = ({
             specialModes: {
                 isCoder,
                 isEditor,
-                isFocus
+                isFocus,
+                isIncognito
             }
         }
 
@@ -219,7 +223,7 @@ export const AdvancedSettings = ({
                         <BetterTooltip side="top" content={specialModeInfos.editor} sideOffset={4} className="max-w-md">
                             <InfoIcon size={16} className="cursor-help md:block hidden" />
                         </BetterTooltip>
-                    </div>                    
+                    </div>
                     <p className="w-full text-muted-foreground text-pretty text-sm">Highlight relevant and edited text</p>
                 </span>
                 <Switch checked={isEditor} onCheckedChange={setEditor} />
@@ -231,10 +235,22 @@ export const AdvancedSettings = ({
                         <BetterTooltip side="top" content={specialModeInfos.focus} sideOffset={4} className="max-w-md">
                             <InfoIcon size={16} className="cursor-help md:block hidden" />
                         </BetterTooltip>
-                    </div>                    
+                    </div>
                     <p className="w-full text-muted-foreground text-pretty text-sm">Delivers the absolute concice essentials</p>
                 </span>
                 <Switch checked={isFocus} onCheckedChange={setFocus} />
+            </div>
+            <div className="flex flex-row justify-between w-full items-center">
+                <span className="flex flex-col gap-2">
+                    <div className="inline-flex items-center gap-2">
+                        <p>Incognito</p>
+                        <BetterTooltip side="top" content={specialModeInfos.incognito} sideOffset={4} className="max-w-md">
+                            <InfoIcon size={16} className="cursor-help md:block hidden" />
+                        </BetterTooltip>
+                    </div>
+                    <p className="w-full text-muted-foreground text-pretty text-sm">Conversate privately with the chat</p>
+                </span>
+                <Switch checked={isIncognito} onCheckedChange={setIncognito} />
             </div>
             <Separator />
         </div>

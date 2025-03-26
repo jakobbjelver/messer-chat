@@ -217,7 +217,7 @@ export const models: Array<Model> = [
     label: 'Claude 3.7 Sonnet',
     apiIdentifier: 'claude-3.7-sonnet:thinking',
     provider: ModelProvider.ANTHROPIC,
-    shortDescription: 'Best-in-class for advanced reasoning use cases.',
+    shortDescription: 'Useful for advanced reasoning use cases.',
     isAvailable: true,
     stats: {
       context_window_tokens: 200000,
@@ -330,34 +330,34 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gemini-2.0-pro-exp-02-05',
-    label: 'Gemini 2.0 Pro',
-    apiIdentifier: 'gemini-2.0-pro-exp-02-05',
+    id: 'gemini-2.5-pro-exp-03-25',
+    label: 'Gemini 2.5 Pro',
+    apiIdentifier: 'gemini-2.5-pro-exp-03-25',
     provider: ModelProvider.GOOGLE,
-    shortDescription: 'Large context, strong general performance.',
+    shortDescription: 'Large context, best-in-class general performance.',
     isAvailable: true,
     stats: {
-      context_window_tokens: 2097152,
+      context_window_tokens: 1000000,
       size: null,
       pricing: { // Free tier
         input: 0, // 1.25,
         output: 0, // 5.00,
         blended: 0, // 4.0625
       },
-      throughput: 92,
-      latency: 0.89,
-      longDescription: "Gemini 2.0 Pro is an experimental model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.",
+      throughput: 125.7,
+      latency: 9.32,
+      longDescription: "Gemini 2.5 Pro is an experimental model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.",
       isOpenSource: false,
       isExperimental: true,
       isOpenRouter: false,
       benchmarks: {
-        global: 65.13,
-        reason: 60.08,
-        code: 63.49,
-        math: 70.97,
-        science: 68.02,
-        language: 44.85,
-        instruction: 83.38
+        global: 82.35,
+        reason: 89.75,
+        code: 85.87,
+        math: 90.20,
+        science: 79.89,
+        language: 67.82,
+        instruction: 80.59
       }
     },
     capabilities: {
@@ -526,34 +526,34 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'deepseek-chat', // V3
+    id: 'deepseek-chat-v3-0324', // V3
     label: 'Deepseek Chat',
-    apiIdentifier: 'deepseek-chat',
+    apiIdentifier: 'deepseek-chat-v3-0324',
     provider: ModelProvider.DEEP_SEEK,
     shortDescription: 'Great for conversations & coding.',
     isAvailable: true,
     stats: {
-      context_window_tokens: 128000,
-      size: 70,
+      context_window_tokens: 64000,
+      size: 685,
       pricing: {
-        input: 0.49,
-        output: 0.89,
-        blended: 0.31
+        input: 0.27,
+        output: 1.1,
+        blended: 0.47
       },
-      throughput: 50,
-      latency: 1.08,
-      longDescription: "Deepseek Chat is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
+      throughput: 18,
+      latency: 0.33,
+      longDescription: "Deepseek Chat (v3) is designed for interactive conversations and coding tasks, providing smooth conversational experiences and effective code generation.",
       isOpenSource: true,
       isExperimental: false,
       isOpenRouter: true,
       benchmarks: {
-        global: 60.45,
-        reason: 56.75,
-        code: 61.77,
-        math: 60.54,
-        science: 60.94,
-        language: 47.48,
-        instruction: 75.25
+        global: 66.86,
+        reason: 65.83,
+        code: 70.90,
+        math: 73.52,
+        science: 60.37,
+        language: 49.07,
+        instruction: 81.47
       }
     },
     capabilities: {

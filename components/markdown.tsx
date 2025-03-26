@@ -15,7 +15,6 @@ import {
 import { Newspaper, RemoveFormattingIcon, DraftingCompassIcon } from 'lucide-react';
 import PrefetchLink from './prefetch-link';
 import { DOT } from './message';
-import { LoaderIcon } from './icons';
 import remarkDirective from 'remark-directive';
 import { visit } from "unist-util-visit";
 import { toString } from 'mdast-util-to-string';
@@ -28,6 +27,7 @@ import { cn } from '@/lib/utils';
 const components: Partial<Components & {
   edited: React.ComponentPropsWithoutRef<any>
   dot: React.ComponentPropsWithoutRef<any>
+  math: React.ComponentPropsWithoutRef<any>
 }> = {
   // @ts-expect-error
   code: ({ node, inline, className, children, ...props }) => {
@@ -60,13 +60,29 @@ const components: Partial<Components & {
   },
 };
 // @ts-expect-error
-
 components.code.displayName = "CodeBlock";
 
 components.sup = memo(({ children, ...props }) => (
   <sup {...props} className="text-sm">{children}</sup>
 ));
 components.sup.displayName = "Superscript";
+
+
+components.span = memo(({ className, children, ...props }) => {
+
+  if(className !== 'katex') return (
+    <span className={className} {...props}>{children}</span>
+  )
+
+  return (
+    <span className={cn(`bg-muted text-foreground p-2 rounded-md relative inline-flex`, className)} {...props}>
+      {children}
+    </span>
+  )
+});
+components.sup.displayName = "Span";
+
+
 
 components.p = memo(({ children, ...props }) => (
   <div className="mb-1.5" {...props}>
@@ -266,13 +282,13 @@ const NonMemoizedMarkdown = ({ children, className }: { children: string, classN
 
   const memoizedPlugins = useMemo(() => [
     remarkGfm,             // First ensure standard Markdown is parsed
-    remarkMath,            // Then process math syntax
+    remarkMath,
     remarkDirective,       // Custom directives next
     remarkDirectiveComponent,
     patchPlugin
   ], []);
 
-  const memoizedRehypePlugins = useMemo(() => [rehypeKatex], []);
+  const memoizedRehypePlugins = useMemo(() => [() => rehypeKatex({ output: 'mathml' })], []);
 
   return (
     <div className={cn(
@@ -281,8 +297,8 @@ const NonMemoizedMarkdown = ({ children, className }: { children: string, classN
     )}>
       <ReactMarkdown
         remarkPlugins={memoizedPlugins}
-        rehypePlugins={memoizedRehypePlugins}
         components={components}
+        rehypePlugins={memoizedRehypePlugins}
       >
         {children}
       </ReactMarkdown>

@@ -164,8 +164,12 @@ export async function POST(request: Request) {
 
     const isVoiceMessage = Boolean(request.headers.get("isVoiceMessage"))
 
-    // Regular/regenerative retry, used to replace/upsert the last assistant message (it did save), should not save the last user message (it is already saved)
+    // Regular retry (no changes applied), used to replace/upsert the last ASSISTANT message (it did save), should not save the last user message (it is already saved)
     const retryMessageId = request.headers.get('retryMessageId') !== 'null' ? request.headers.get('retryMessageId') : null;
+
+    // Regular retry, used to replace/upsert the last USER and ASSISTANT message (it did save)
+    const regenerateUserMessageId = request.headers.get('regenerateUserMessageId') !== 'null' ? request.headers.get('regenerateUserMessageId') : null;
+    const regenerateAssistantMessageId = request.headers.get('regenerateAssistantMessageId') !== 'null' ? request.headers.get('regenerateAssistantMessageId') : null;
 
     // Error retry, should not replace the last assistant message (it did not save) NOR save the last user message (it is already saved)
     const isErrorRetry = request.headers.get('retryMessageId') === 'null'
@@ -191,8 +195,10 @@ export async function POST(request: Request) {
 
     const [settings, chat] = await Promise.all([settingsPromise, chatPromise])
 
+    const isIncognitoMode = settings?.advanced?.specialModes?.isIncognito
+
     // First time or every 3 system messages
-    if (!chat || (messages.length + 1) % 6 === 0) {
+    if ((!chat || (messages.length + 1) % 6 === 0) && !isIncognitoMode) {
       const title = await generateTitleFromMessages({ messages: messages });
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
@@ -204,11 +210,11 @@ export async function POST(request: Request) {
     });
 
     // Do not save last user message if it is a retry (otherwise 2 user messages in a row)
-    !retryMessageId && !isErrorRetry && await saveMessages({
+    (!retryMessageId && !isErrorRetry || regenerateUserMessageId) && !isIncognitoMode && await saveMessages({
       messages: [
         {
           ...userMessage,
-          id: generateUUID(),
+          id: regenerateUserMessageId || generateUUID(),
           createdAt: new Date(),
           chatId: id,
           parts: [{ type: "text", text: userMessage.content }],
@@ -277,7 +283,7 @@ export async function POST(request: Request) {
           tools,
           abortSignal: AbortSignal.timeout(59000), // 59 seconds
           onFinish: async ({ response, usage, providerMetadata, request, finishReason }) => {
-            if (session.user?.id) {
+            if (session.user?.id && !isIncognitoMode) {
 
               try {
                 const sanitizedResponseMessages = sanitizeResponseMessages({
@@ -295,7 +301,7 @@ export async function POST(request: Request) {
                 await saveMessages({
                   messages: sanitizedResponseMessages.map((message) => {
 
-                    const messageId = retryMessageId || generateUUID();
+                    const messageId = regenerateAssistantMessageId || retryMessageId || generateUUID();
 
                     // Probably not needed anymore
                     if (message.role === 'assistant') {

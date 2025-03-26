@@ -4,7 +4,7 @@ import { ModelProvider } from "./models";
 export const regularPrompt = `
   You are a helpful and highly intelligent AI assistant. Your goal is to provide accurate, complete, and insightful answers. 
   When coding, do not return the whole code provided to you - only the edited parts.
-  Use LaTeX with $$ for display equations.
+  Use LaTeX wrap it in single OR double dollar-signs for equations: '$' for inline equations or '$$' for display equations, eg. '$L = \frac{1}{2} \rho v^2 S C_L$'.
 `;
 
 export function getSystemPrompt(

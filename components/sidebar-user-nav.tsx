@@ -1,5 +1,5 @@
 'use client';
-import { ChevronUp, LogOut, Moon, Sun, UserCog } from 'lucide-react';
+import { BookOpenTextIcon, ChevronUp, LogOut, Moon, Sun, UserCog } from 'lucide-react';
 import Image from 'next/image';
 import type { User } from 'next-auth';
 import { signOut } from 'next-auth/react';
@@ -21,6 +21,7 @@ import Link from 'next/link';
 import useSWR from 'swr';
 import { getCurrentDataUser } from '@/app/(auth)/actions';
 import { Skeleton } from './ui/skeleton';
+import { Guide } from './guide';
 
 export function SidebarUserNav({ user }: { user: User }) {
   const { setTheme, resolvedTheme: theme } = useTheme();
@@ -68,9 +69,18 @@ export function SidebarUserNav({ user }: { user: User }) {
               className="cursor-pointer justify-between"
               onSelect={toggleTheme}
             >
-              {`Toggle ${theme?.startsWith('light' ) ? 'dark' : 'light'} mode`}
-              {theme?.startsWith('light' ) ? <Moon /> : <Sun />}
+              {`Toggle ${theme?.startsWith('light') ? 'dark' : 'light'} mode`}
+              {theme?.startsWith('light') ? <Moon /> : <Sun />}
             </DropdownMenuItem>
+            <Guide>
+              <DropdownMenuItem
+                className="cursor-pointer justify-between"
+                onSelect={(e) => e.preventDefault()}
+              >
+                Guide
+                <BookOpenTextIcon />
+              </DropdownMenuItem>
+            </Guide>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <button

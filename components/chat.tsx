@@ -17,8 +17,9 @@ import { unstable_serialize } from 'swr/infinite';
 import useStopwatch from '@/hooks/use-stopwatch';
 import { ArrowDownIcon, ArrowUp01Icon, ArrowUpIcon } from 'lucide-react';
 import { Button } from './ui/button';
-import { ChatTool } from '@/types';
+import { ChatTool, UISettings } from '@/types';
 import { useReadLocalStorage } from 'usehooks-ts';
+import { getSettings } from '@/app/(chat)/actions';
 
 export function Chat({
   id,
@@ -38,6 +39,13 @@ export function Chat({
 
   const chatTools = useReadLocalStorage('chat-tools') as ChatTool[] || []
   const selectedKnowledgeBaseIds = useReadLocalStorage('knowledge-base-ids') as string[] || []
+  const {
+    data: settings,
+  } = useSWR<UISettings | null>(`/settings`, getSettings, {
+    revalidateOnFocus: false,
+  });
+
+  const isIncognitoMode = settings?.advanced?.specialModes?.isIncognito
 
   const {
     messages,
@@ -63,7 +71,7 @@ export function Chat({
       mutate(
         unstable_serialize(getKey)
       );
-      router.replace(`/chat/${id}`);
+      !isIncognitoMode && router.replace(`/chat/${id}`);
     },
   });
 

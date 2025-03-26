@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/accordion"
 import { CallStackFormatter } from './callstack-formater';
 import { formatRelative } from 'date-fns';
-import { cn, getValueFromMessageData } from '@/lib/utils';
+import { cn, getMostRecentAssistantMessage, getValueFromMessageData } from '@/lib/utils';
 import { Encyclopedia } from './tools/encyclopedia';
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageDetails } from './message-details';
@@ -82,15 +82,23 @@ export const PreviewMessage = ({
   // Edits the last message and sends it
   async function onEdit() {
     setEditing(false)
+    let lastAssistantMessageId: string = 'null';
+
     setMessages && setMessages((messages) => {
       const index = messages.findIndex((m) => m.id === message.id);
       if (index === -1) return messages;
       const newMessages = [...messages];
       newMessages[index] = { ...newMessages[index], content: editedContent };
+      lastAssistantMessageId = getMostRecentAssistantMessage(messages)?.id || 'null'
       return newMessages;
     });
 
-    retry && retry({ headers: { 'retryMessageId': message.id } })
+    retry && retry({
+      headers: {
+        'regenerateUserMessageId': message.id,
+        'regenerateAssistantMessageId': lastAssistantMessageId
+      }
+    })
   }
 
   const isReasoning = (message.parts?.length || 0) < 2
@@ -109,7 +117,7 @@ export const PreviewMessage = ({
         )}
       >
         {message.role === 'assistant' && (
-          <AssistantIcon isLoading={isLoading}/>
+          <AssistantIcon isLoading={isLoading} />
         )}
         <div className="flex flex-col gap-2 max-w-[70dvw] md:max-w-[700px] text-wrap relative">
           {message.role === 'assistant' && (
@@ -137,7 +145,7 @@ export const PreviewMessage = ({
             </>)}
           {message.role === 'user' && (
             <div className="relative prose prose-default text-primary-foreground">
-              {isVoiceMessage && <MicIcon size={16} className='absolute text-muted-foreground -left-10 -translate-y-1/2 top-1/2'/>}
+              {isVoiceMessage && <MicIcon size={16} className='absolute text-muted-foreground -left-10 -translate-y-1/2 top-1/2' />}
               <UserMessage content={editedContent} isEditing={isEditing} setEditedContent={setEditedContent} onEdit={onEdit} />
             </div>
           )}
@@ -202,7 +210,7 @@ export const ThinkingMessage = ({ children, time }: { children?: React.ReactNode
           },
         )}
       >
-        {!children && <AssistantIcon isLoading={true}/>}
+        {!children && <AssistantIcon isLoading={true} />}
         <div className='space-y-2.5'>
           <div className="inline-flex w-full items-center gap-1.5 text-muted-foreground pr-6">
             {children || <p>Thinking</p>}
@@ -283,9 +291,9 @@ export const ErrorMessage = ({ error, retry }: { error: Error | undefined, retry
 const AssistantIcon = ({ isLoading }: { isLoading: boolean }) => {
   return (
     <div className="rounded-full -mt-1">
-        <BackgroundGradient enabled={isLoading} className={cn("size-8 flex items-center justify-center bg-background rounded-full", !isLoading && "ring-1 ring-border shrink-1")} containerClassName='p-[1px]'>
-          <SparklesIcon size={16} />
-        </BackgroundGradient>
+      <BackgroundGradient enabled={isLoading} className={cn("size-8 flex items-center justify-center bg-background rounded-full", !isLoading && "ring-1 ring-border shrink-1")} containerClassName='p-[1px]'>
+        <SparklesIcon size={16} />
+      </BackgroundGradient>
     </div>
   )
 }

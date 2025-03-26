@@ -84,6 +84,7 @@ export interface SettingsAdvanced {
     isCoder?: boolean
     isEditor?: boolean
     isFocus?: boolean
+    isIncognito?: boolean
   }
 }
 

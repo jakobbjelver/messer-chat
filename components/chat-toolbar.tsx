@@ -112,8 +112,8 @@ export function ChatToolbar({
   if (!canUsePrice && !canUseSearch && !canUseTurbo && !canUseEffort) return null
 
   return (
-    <div className='absolute left-2 bottom-2 grid grid-flow-col gap-1.5 overflow-auto'>
-      <div className='bg-gradient-to-r from-muted via-muted z-[10] '>
+    <div className='absolute left-2 bottom-2 grid grid-flow-col gap-1 overflow-auto'>
+      <div className='bg-gradient-to-r from-muted via-muted mr-1 z-[10] '>
         <Toggle
           size={'sm'}
           className='min-w-0 m-0.5 size-8 rounded-full !bg-muted-foreground/20 ring-1 ring-muted-foreground/50'
