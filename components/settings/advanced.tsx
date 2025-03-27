@@ -29,6 +29,7 @@ const specialModeInfos = {
         <strong>Best for:</strong>  When you need the core facts, fast.
     </p>,
     incognito: <p className="text-sm">Disables saving your chat history. <br></br><br></br> <strong>Note:</strong> Your messages will still transit over the internet.</p>,
+    natural: <p className="text-sm">The AI will respond in a more human-like manner, with a focus on natural language and conversational flow. <br></br><br></br> <strong>Tip:</strong> Good for anti-detection.</p>
 }
 
 export const AdvancedSettings = ({
@@ -51,6 +52,7 @@ export const AdvancedSettings = ({
     const [isEditor, setEditor] = useState<boolean>(!!advancedSettings?.specialModes?.isEditor)
     const [isFocus, setFocus] = useState<boolean>(!!advancedSettings?.specialModes?.isFocus)
     const [isIncognito, setIncognito] = useState<boolean>(!!advancedSettings?.specialModes?.isIncognito)
+    const [isNatural, setNatural] = useState<boolean>(!!advancedSettings?.specialModes?.isNatural)
 
     useUnmount(() => {
 
@@ -66,7 +68,8 @@ export const AdvancedSettings = ({
                 isCoder: !!advancedSettings?.specialModes?.isCoder,
                 isEditor: !!advancedSettings?.specialModes?.isEditor,
                 isFocus: !!advancedSettings?.specialModes?.isFocus,
-                isIncognito: !!advancedSettings?.specialModes?.isIncognito
+                isIncognito: !!advancedSettings?.specialModes?.isIncognito,
+                isNatural: !!advancedSettings?.specialModes?.isNatural
             }
         }
 
@@ -82,7 +85,8 @@ export const AdvancedSettings = ({
                 isCoder,
                 isEditor,
                 isFocus,
-                isIncognito
+                isIncognito,
+                isNatural
             }
         }
 
@@ -251,6 +255,18 @@ export const AdvancedSettings = ({
                     <p className="w-full text-muted-foreground text-pretty text-sm">Conversate privately with the chat</p>
                 </span>
                 <Switch checked={isIncognito} onCheckedChange={setIncognito} />
+            </div>
+            <div className="flex flex-row justify-between w-full items-center">
+                <span className="flex flex-col gap-2">
+                    <div className="inline-flex items-center gap-2">
+                        <p>Natural</p>
+                        <BetterTooltip side="top" content={specialModeInfos.natural} sideOffset={4} className="max-w-md">
+                            <InfoIcon size={16} className="cursor-help md:block hidden" />
+                        </BetterTooltip>
+                    </div>
+                    <p className="w-full text-muted-foreground text-pretty text-sm">Responds as a human would</p>
+                </span>
+                <Switch checked={isNatural} onCheckedChange={setNatural} />
             </div>
             <Separator />
         </div>

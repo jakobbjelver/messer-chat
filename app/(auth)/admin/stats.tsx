@@ -142,13 +142,13 @@ export const Stats = () => {
                 <BetterTooltip content={`$${stats?.usage.totalCost.toString()}` || ''}>
                     <span className="col-span-2 font-semibold mx-2 md:text-base text-sm">
                         Spent
-                        <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">$ </span>{(stats?.usage.totalCost || 0).toFixed(2)}</p>
+                        <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">$</span>{(stats?.usage.totalCost || 0).toFixed(2)}</p>
                     </span>
                 </BetterTooltip>
                 {!isMobile && <Separator className="col-span-1 justify-self-center" orientation="vertical" />}
                 <span className="col-span-2 font-semibold mx-2 md:text-base text-sm">
                     Response time
-                    <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{((stats?.usage.averageResponseTime || 0) / 1000)?.toFixed(2)}<span className="font-light text-xl"> s</span></p>
+                    <p className="text-right md:text-2xl text-xl font-thin font-mono"><span className="!text-base font-light mr-0.5">{"\u223C"}</span>{((stats?.usage.averageResponseTime || 0) / 1000)?.toFixed(2)}<span className="font-light text-xl">s</span></p>
                 </span>
             </div>
             <div className="grid md:grid-cols-2 grid-cols-1 md:gap-4 gap-10 mt-4">
