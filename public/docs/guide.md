@@ -80,12 +80,10 @@ The **Settings** area is a central hub that lets you tailor MesserChat to your s
 _In General Settings your main focus is on personal preferences._
 
 **Appearance & Color Theme:**
-
 *   Switch between light and dark themes.
 *   Choose from a wide variety of color themes.
 
 **User Profile:**
-
 *   Edit your display name.
 
 ### Data Settings
@@ -93,12 +91,10 @@ _In General Settings your main focus is on personal preferences._
 _Data Settings control how your chat history and shared content are managed._
 
 **Shared Chats:**
-
 *   View and manage public links to chats.
 *   Delete shared chat links if needed.
 
 **Clear Cache:**
-
 *   Clear temporary storage (cache) to ensure optimal performance and to troubleshoot issues.
 
 ### Custom Instructions
@@ -106,7 +102,6 @@ _Data Settings control how your chat history and shared content are managed._
 _This section empowers you to personalize the chatbot’s responses._
 
 **Custom Prompts (User Instructions):**
-
 *   Set a custom "base prompt" to control how the chatbot responds.
 *   Add background context for additional personalization.
 *   Both options let you provide hints for your style, context, and requirements.
@@ -116,17 +111,14 @@ _This section empowers you to personalize the chatbot’s responses._
 _For users needing academic or reference-style responses, this section is very important._
 
 **Reference Style Selection:**
-
 *   Choose a citation style: Options include Default, Harvard, MLA, APA, IEEE, or Custom.
 *   If you choose *Custom*, you can upload your own reference style guide file (PDF).
 
 **File Attachment for Custom Reference Style:**
-
 *   Upload your guide document.
 *   Replace/delete existing uploaded files.
 
 **Explanation of Use:**
-
 *   The chatbot will apply citations to its responses if the academic reference style is active.
 *   The footnotes and bibliography will be constructed in GitHub Flavored Markdown.
 
@@ -135,7 +127,6 @@ _For users needing academic or reference-style responses, this section is very i
 _Advanced Settings let you tune the AI’s performance for specialized needs._
 
 **Model Parameters:**
-
 *   **Temperature:** Adjust creativity.
 *   **Max Tokens:** Set a limit for response length.
 *   **Frequency & Presence Penalty:** Avoid repetitive language.

@@ -185,7 +185,7 @@ export const Stats = () => {
                         ))
                         : <div className="w-full flex items-center justify-center gap-2">
                             <InfoIcon size={16} />
-                            <p className="text-sm">No chats exist yet</p>
+                            <p className="text-sm">No active users today</p>
                         </div>}
                     <p className="text-lg ml-10 md:ml-0">Most active users</p>
                     {stats?.users.mostActiveUsers && stats?.users.mostActiveUsers.length > 0 ?
@@ -219,7 +219,7 @@ export const Stats = () => {
                         ))
                         : <div className="w-full flex items-center justify-center gap-2">
                             <InfoIcon size={16} />
-                            <p className="text-sm">No chats exist yet</p>
+                            <p className="text-sm">No active users yet</p>
                         </div>}
                 </div>
                 <div className="space-y-4">

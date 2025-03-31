@@ -5,9 +5,23 @@ import { useState } from "react";
 import { Switch } from "../ui/switch";
 import { BetterTooltip } from "../ui/tooltip";
 import { cn } from "@/lib/utils";
-import { SettingsInstructions, UISettings } from "@/types";
+import { SettingsInstructions, SettingsVoiceInputLanguages, UISettings } from "@/types";
 import { useUnmount } from "usehooks-ts";
 import { isEqual } from "lodash";
+import { Separator } from "../ui/separator";
+import Flag from 'react-world-flags'; // <-- Import the Flag component
+
+export const DEFAULT_LANGUAGE = 'en-US'
+
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 
 export const InstructionsSettings = ({
     instructionsSettings,
@@ -19,6 +33,7 @@ export const InstructionsSettings = ({
 
     const [backgroundPrompt, setBackgroundPrompt] = useState<string | undefined>(instructionsSettings?.background?.prompt)
     const [basePrompt, setBasePrompt] = useState<string | undefined>(instructionsSettings?.base?.prompt)
+    const [voiceInputLanguage, setVoiceInputLanguage] = useState<string | undefined>(instructionsSettings?.voiceInput?.language || DEFAULT_LANGUAGE)
 
     const [isBackgroundOn, setBackgroundOn] = useState(instructionsSettings?.background?.active || false)
     const [isBaseOn, setBaseOn] = useState(instructionsSettings?.base?.active || false)
@@ -36,6 +51,9 @@ export const InstructionsSettings = ({
             base: {
                 active: instructionsSettings?.base?.active,
                 prompt: instructionsSettings?.base?.prompt
+            },
+            voiceInput: {
+                language: instructionsSettings?.voiceInput?.language
             }
         } as SettingsInstructions
 
@@ -47,11 +65,11 @@ export const InstructionsSettings = ({
             base: {
                 active: isBaseOn || undefined,
                 prompt: basePrompt || undefined
+            },
+            voiceInput: {
+                language: instructionsSettings?.voiceInput?.language === undefined && voiceInputLanguage === DEFAULT_LANGUAGE ? undefined : voiceInputLanguage || undefined
             }
         } as SettingsInstructions
-
-        console.log("oldInstructions", oldInstructions)
-        console.log("newInstructions", newInstructions)
 
         // Never changed or has not changed since last
         if (isEqual(newInstructions, oldInstructions)) return
@@ -85,8 +103,46 @@ export const InstructionsSettings = ({
         </div>
     )
 
+    const getLangCode = (language: string) => {
+        let code = language.split('-')[1]
+
+        if(!code) {
+            code = language
+        }
+
+        return code
+    }
+
     return (
         <div className="space-y-4 overflow-y-auto px-1">
+            <div className="flex flex-row gap-0 w-full justify-between items-center mt-1">
+                <p className="w-fit text-left text-lg">Voice input language</p>
+                <div className="flex flex-row items-center gap-3">
+                    <Select
+                        value={voiceInputLanguage}
+                        onValueChange={(value) => (setVoiceInputLanguage(value))}
+                    >
+                        <SelectTrigger className="w-[150px] relative">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Language</SelectLabel>
+                                {Object.entries(SettingsVoiceInputLanguages).map(([country, language]) => (
+                                    <SelectItem key={language} value={language}>
+                                        <div className="flex items-center gap-2">
+                                            <Flag code={getLangCode(language)} height="25" width="20" /> 
+                                            <span>{country.substring(0, 1) + country.substring(1).toLowerCase()}</span> 
+                                        </div>
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+
+                </div>
+            </div>
+            <Separator />
             <div className="flex flex-col gap-6 w-full justify-center items-center text-left">
                 <span className="space-y-2">
                     <p className="w-full text-lg">Custom prompts</p>

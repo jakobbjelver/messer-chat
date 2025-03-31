@@ -17,6 +17,16 @@ export enum SettingsReferenceStyles {
   CUSTOM = "Custom",
 }
 
+export enum SettingsVoiceInputLanguages {
+  SWEDISH = "sv-SE",
+  ENGLISH = "en-US",
+  DANISH = "da-DK",
+  NORWEGIAN = "no-NO",
+  FINNISH = "fi", 
+  SPANISH = "es-ES",
+  CHINESE = "zh-CN",
+}
+
 // Does not need to be undefinable - will not be part of DB as queried
 export interface SettingsStats {
   activityHeatmap: {
@@ -35,26 +45,26 @@ export interface SettingsStats {
 }
 
 export type AdminStats = {
-    users: {
-      activityHeatmap: { date: string; count: number }[];
-      activeUsersToday: { user: User; messageCount: number }[];
-      mostActiveUsers: { user: User; messageCount: number }[];
-      usersCount: number;
-    };
-    usage: {
-      totalCost: number;
-      totalTokens: number;
-      totalMessages: number;
-      totalChats: number;
-      averageResponseTime: number;
-      conversationRatio: string;
-    };
-    features: {
-      totalKnowledgeBases: number;
-      popularModels: { id?: string, label: string; provider?: ModelProvider, count: number }[];
-      totalShares: number;
-    };
+  users: {
+    activityHeatmap: { date: string; count: number }[];
+    activeUsersToday: { user: User; messageCount: number }[];
+    mostActiveUsers: { user: User; messageCount: number }[];
+    usersCount: number;
   };
+  usage: {
+    totalCost: number;
+    totalTokens: number;
+    totalMessages: number;
+    totalChats: number;
+    averageResponseTime: number;
+    conversationRatio: string;
+  };
+  features: {
+    totalKnowledgeBases: number;
+    popularModels: { id?: string, label: string; provider?: ModelProvider, count: number }[];
+    totalShares: number;
+  };
+};
 
 export interface CustomReferenceStyleFile {
   knowledgeBaseId?: string
@@ -96,7 +106,10 @@ export interface SettingsInstructions {
   background?: {
     active: boolean
     prompt: string
-  }
+  },
+  voiceInput?: {
+    language: SettingsVoiceInputLanguages
+  },
 }
 
 export type UISettings = Omit<DBSettings, 'instructions' | 'academia' | 'advanced'> & {
@@ -107,7 +120,7 @@ export type UISettings = Omit<DBSettings, 'instructions' | 'academia' | 'advance
 
 export interface ParsedSettings {
   [key: string]: {
-      [key: string]: string | number | boolean | undefined;
+    [key: string]: string | number | boolean | undefined;
   };
 }
 

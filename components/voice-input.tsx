@@ -12,6 +12,10 @@ import useStopwatch from '@/hooks/use-stopwatch';
 import { ChatRequestOptions } from 'ai';
 import { toast } from 'sonner';
 import { useWindowSize } from 'usehooks-ts';
+import useSWR from 'swr';
+import { UISettings } from '@/types';
+import { getSettings } from '@/app/(chat)/actions';
+import { DEFAULT_LANGUAGE } from './settings/instructions';
 
 interface VoiceInputProps {
     onFinish: (chatRequestOptions?: ChatRequestOptions) => void;
@@ -21,6 +25,12 @@ interface VoiceInputProps {
 }
 
 const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputProps) => {
+
+    const {
+        data: settings,
+    } = useSWR<UISettings | null>(`/settings`, getSettings, {
+        revalidateOnFocus: false,
+    });
 
     const stopListening = async () => {
         setListening(false);
@@ -75,7 +85,7 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
 
         resetTranscript();
         setListening(true);
-        await SpeechRecognition.startListening({ continuous: true, language: 'en-US' });
+        await SpeechRecognition.startListening({ continuous: true, language: settings?.instructions?.voiceInput?.language || DEFAULT_LANGUAGE });
     }
 
     useEffect(() => {
@@ -103,7 +113,7 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
                     }}
                     disabled={disabled}
                 >
-                    {listening && !isMobile && <span className="size-3 rounded-full bg-red-500 animate-pulse"/>}
+                    {listening && !isMobile && <span className="size-3 rounded-full bg-red-500 animate-pulse" />}
                     {listening && !isMobile && <p className='text-xs font-mono'>{time}</p>}
                     {listening ? <StopIcon size={14} /> : <MicIcon size={24} className='scale-110' />}
                 </Button>
@@ -123,7 +133,7 @@ const VoiceInput = ({ onFinish, setInput, disabled, setListening }: VoiceInputPr
                 </BetterTooltip >}
             {listening && isMobile &&
                 <div className='max-h-14 absolute flex flex-row gap-2 items-center -translate-y-1/2 top-1/2 left-14 z-[100]'>
-                    <span className="size-3 rounded-full bg-red-500 animate-pulse"/>
+                    <span className="size-3 rounded-full bg-red-500 animate-pulse" />
                     <p className='text-lg font-mono text-muted-foreground'>{time}</p>
                 </div>
             }

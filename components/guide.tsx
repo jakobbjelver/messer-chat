@@ -54,7 +54,7 @@ export const Guide = ({ children }: { children: React.ReactNode }) => {
                     renderLoading()
 
                     :
-                    <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose prose-default overflow-y-auto px-5">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose prose-default overflow-y-auto px-5 prose-strong:leading-3 prose-ul:mt-0 prose-p:mb-3">
                         {guideText}
                     </ReactMarkdown>
                 }
