@@ -95,6 +95,7 @@ export interface SettingsAdvanced {
     isEditor?: boolean
     isFocus?: boolean
     isIncognito?: boolean
+    isNatural?: boolean
   }
 }
 

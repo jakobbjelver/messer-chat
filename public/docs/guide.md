@@ -1,151 +1,186 @@
-## Getting started
+## Getting Started
 
-MesserChat is an advanced chatbot that aims to serve expert users that want more out of their chatbot.
+MesserChat is an AI chatbot designed to serve expert users seeking more out of their chatbot.
 
-The chat has several useful features covered in this guide, such as:
+This guide outlines several useful features, including:
 
-*   #### **Model-agnostic architecture**  
-    With top-tier AI models from OpenAI, Anthropic, Google, DeepSeek, and more, with detailed stats to make it easy to decide when to use which.
+*   #### **Model-Agnostic Architecture**
 
-    ![models](/docs/models.png "Models")
+    Access top-tier AI models from OpenAI, Anthropic, Google, DeepSeek, and more. Detailed statistics are provided to facilitate informed decisions regarding model selection.
 
-*   #### **Variety of add-on tools**  
-    Web search, file upload, voice input, turbo, price priority, and more.
+    ![models](/docs/models.webp "Models")
 
-    ![toolbar](/docs/toolbar.png "Toolbar")
+*   #### **Variety of Add-On Tools**
 
-*   #### **Knowledge bases**  
-    Use large collections of documents which the AI will intelligently retreive when needed (RAG).
+    Utilize web search, file upload, voice input, turbo mode, price priority, and other functionalities to optimize your experience.
 
-    ![knowledge-bases](/docs/knowledge-bases.png "Knowledge Bases")
+    ![toolbar](/docs/toolbar.webp "Toolbar")
 
-*   #### **Extensive information**  
-    Always get to know your usage statistics, applied settings, sources used to respond, and more.
+*   #### **Knowledge Bases**
 
-    ![info](/docs/info.png "Info")
+    Leverage extensive document collections for intelligent retrieval of relevant information (RAG).
 
-*   #### **Powerful settings**  
-    Adjust advanced parameters, enable special modes, create custom prompts, or even upload a custom academic reference style.
+    ![knowledge-bases](/docs/knowledge-bases.webp "Knowledge Bases")
 
-    ![settings](/docs/settings.png "Settings")
-    
-*   #### **Collaborate easily**  
-    Share and manage shared chats with links that never expire.
+*   #### **Extensive Information**
 
-    ![share](/docs/share.png "Share")
+    Monitor usage statistics, applied settings, source attribution, and other key metrics.
 
-*   #### **And much more**
-    > _Many small streams..._
+    ![info](/docs/info.webp "Info")
+
+*   #### **Powerful Settings**
+
+    Customize advanced parameters, enable special modes, create custom prompts, and upload custom academic reference styles to tailor the chatbot to your specific needs.
+
+    ![settings](/docs/settings.webp "Settings")
+
+*   #### **Collaborate Easily**
+
+    Share and manage shared chats with permanent links.
+
+    ![share](/docs/share.webp "Share")
+
+*   #### **And Much More**
 
 ### Multimodal Input
 
-**Text entry**  
-Type your queries in, or drag and drop files to, the input box.
+**Text Entry**
 
-**File attachments**  
-Click the paperclip icon to upload supported files (images, PDFs).
+Enter queries via text or drag and drop files into the input box.
 
-**Voice input**  
-Use the microphone button to start voice input.
+**File Attachments**
+
+Upload supported files (images, PDFs) using the paperclip icon.
+
+**Voice Input**
+
+Initiate voice input using the microphone button.
 
 ### Toolbar & Attachments
 
-**Toolbar functions**  
-Use the toolbar in the message input box to access functions such as web search, turbo mode, effort level, price priority, voice input, and file attachments.  
-- Each web search has a fixed price of $0.04
-- Turbo mode selects the fastest AI provider for a specific model
-- Price priority selects the cheapest.
+**Toolbar Functions**
 
-**Action buttons**  
-Buttons connected to each message for regenerating a message, editing a message, seeing applied settings, used knowledge bases or web searches, upvoting/downvoting a response, and copying content.
+Access web search, turbo mode, effort level, price priority, voice input, and file attachments via the toolbar in the message input box.
+    *   Each web search incurs a fixed cost of $0.04.
+    *   Turbo mode selects the fastest AI provider for a specific model.
+    *   Price priority selects the most cost-effective provider.
+
+**Action Buttons**
+
+Regenerate or edit messages, view applied settings, access used knowledge bases or web searches, upvote/downvote responses, and copy content using the action buttons associated with each message.
 
 ---
 
 ## Knowledge Bases
 
-Upload documents to let the AI access external information beyond its training. This information will be used when needed based on the context of the conversation. Click on the library icon in the navigation bar to get started.
+Upload documents to enable the AI to access external information beyond its training dataset. This information will be utilized based on the context of the conversation. Click the library icon in the navigation bar to begin.
 
-- PDFs and plaintext documents are supported, up to 10MB
+*   PDF and plaintext documents are supported, with a maximum size of 10MB.
 
-**Tip:** Adjust the internal use of knowledge bases by adjusting the **Retrieval Sensitivity** parameter in Settings > Advanced Parameters
+**Tip:** Adjust the internal use of knowledge bases by modifying the **Retrieval Sensitivity** parameter in Settings > Advanced Parameters.
 
 ---
 
 ## Settings
 
-The **Settings** area is a central hub that lets you tailor MesserChat to your style, workflow, and preferences. In this guide, we explain each major settings section.
+The **Settings** area serves as a central hub for tailoring MesserChat to your specific workflow and preferences. This guide details each major settings section.
 
 ### General Settings
 
-_In General Settings your main focus is on personal preferences._
+_General Settings primarily address personal preferences._
 
 **Appearance & Color Theme:**
 *   Switch between light and dark themes.
-*   Choose from a wide variety of color themes.
+*   Select from a variety of color themes.
 
 **User Profile:**
 *   Edit your display name.
 
 ### Data Settings
 
-_Data Settings control how your chat history and shared content are managed._
+_Data Settings govern the management of chat history and shared content._
 
 **Shared Chats:**
 *   View and manage public links to chats.
-*   Delete shared chat links if needed.
+*   Delete shared chat links as required.
 
 **Clear Cache:**
+<<<<<<< HEAD
 *   Clear temporary storage (cache) to ensure optimal performance and to troubleshoot issues.
+=======
+
+*   Clear temporary storage (cache) to optimize performance and resolve potential issues.
+>>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 ### Custom Instructions
 
-_This section empowers you to personalize the chatbot’s responses._
+_This section enables personalization of the chatbot’s responses._
 
 **Custom Prompts (User Instructions):**
+<<<<<<< HEAD
 *   Set a custom "base prompt" to control how the chatbot responds.
 *   Add background context for additional personalization.
 *   Both options let you provide hints for your style, context, and requirements.
+=======
+
+*   Define a custom "base prompt" to control the chatbot’s behavior.
+*   Add background context for enhanced personalization.
+*   Both options allow for specifying style, context, and requirements.
+>>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 ### Academia Settings
 
-_For users needing academic or reference-style responses, this section is very important._
+_This section is crucial for users requiring academic or reference-style responses._
 
 **Reference Style Selection:**
+<<<<<<< HEAD
 *   Choose a citation style: Options include Default, Harvard, MLA, APA, IEEE, or Custom.
 *   If you choose *Custom*, you can upload your own reference style guide file (PDF).
+=======
+
+*   Choose a citation style: Default, Harvard, MLA, APA, IEEE, or Custom.
+*   For *Custom* styles, upload a custom reference style guide file (PDF).
+>>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 **File Attachment for Custom Reference Style:**
 *   Upload your guide document.
-*   Replace/delete existing uploaded files.
+*   Replace or delete existing uploaded files.
 
 **Explanation of Use:**
+<<<<<<< HEAD
 *   The chatbot will apply citations to its responses if the academic reference style is active.
 *   The footnotes and bibliography will be constructed in GitHub Flavored Markdown.
+=======
+
+*   The chatbot will apply citations to its responses when an academic reference style is active.
+*   Footnotes and bibliographies will be constructed in GitHub Flavored Markdown.
+>>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 ### Advanced Settings
 
-_Advanced Settings let you tune the AI’s performance for specialized needs._
+_Advanced Settings allow for fine-tuning of the AI’s performance for specialized needs._
 
 **Model Parameters:**
 *   **Temperature:** Adjust creativity.
 *   **Max Tokens:** Set a limit for response length.
-*   **Frequency & Presence Penalty:** Avoid repetitive language.
-*   **Retrieval Sensitivity:** Adjust how much content is pulled from your knowledge bases.
-*   Use sliders to adjust these parameters and see their current values.
+*   **Frequency & Presence Penalty:** Mitigate repetitive language.
+*   **Retrieval Sensitivity:** Adjust the extent to which content is drawn from your knowledge bases.
+*   Use sliders to adjust these parameters and view their current values.
 
-**Special Modes:**  
-Toggle extra functionality such as:
+**Special Modes:**
+
+Enable additional functionality such as:
 
 *   **Coder Mode:** Force the chatbot to provide terse, code-only responses.
 *   **Editor Mode:** Provide concise text edits for user content.
 *   **Focus Mode:** Prioritize essential reasoning steps.
-*   **Incognito Mode:** Chat privately.
+*   **Incognito Mode:** Facilitate private chats.
 
 ### Stats & Usage
 
-_View detailed statistics about your chat usage._
+_View detailed statistics regarding your chat usage._
 
-**Token Consumption:** Shows prompt and completion token counts.
+**Token Consumption:** Displays prompt and completion token counts.
 **Response Times:** Displays average response times.
 **Heatmap Calendar:** Visualize activity over time.
 
@@ -153,19 +188,18 @@ _View detailed statistics about your chat usage._
 
 ## Keyboard Shortcuts
 
-MesserChat implements many hotkeys to boost your productivity. Some key shortcuts:
+MesserChat implements numerous hotkeys to enhance productivity.
 
-**Tip:** You can always hover over buttons for tooltips that show their hotkey hints.
+**Tip:** Hover over buttons to view tooltips that display associated hotkeys.
 
 ---
 
 ## Tips & Tricks
 
-*   **Auto‑Scroll & Reload:** Use the “scroll-to-bottom” button if you scroll up and want to jump to the latest message.
-*   **Hotkeys:** Familiarize yourself with the extensive keyboard shortcuts.
-*   **Custom Knowledge Integration:**  
-    Use the knowledge base tab to attach documents that will help the AI provide contextual answers.
-*   **Voice Input:** Experiment with voice commands – say “Send message” to finish speaking.
-*   **Model Switching:** Quickly change between different models using the model selector dropdown.
-*   **Error Recovery:** If a response fails (or the button shows a retry option), use the retry button to trigger a fresh attempt.
-*   **Refresh & Update:** Use the version checker (shown on the homepage) to always be on the latest build.
+*   **Auto‑Scroll & Reload:** Use the “scroll-to-bottom” button to navigate to the latest message after scrolling up.
+*   **Hotkeys:** Familiarize yourself with available keyboard shortcuts.
+*   **Custom Knowledge Integration:** Utilize the knowledge base tab to attach documents that facilitate contextual answers.
+*   **Voice Input:** Experiment with voice commands; say “Send message” to finalize input.
+*   **Model Switching:** Quickly switch between different models using the model selector dropdown.
+*   **Error Recovery:** If a response fails, use the retry button to initiate a fresh attempt.
+*   **Refresh & Update:** Utilize the version checker (shown on the homepage) to ensure you are using the latest build.
