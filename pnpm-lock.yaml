@@ -10,11 +10,7 @@ importers:
     dependencies:
       '@agentic/ai-sdk':
         specifier: ^7.3.3
-<<<<<<< HEAD
         version: 7.6.3(ai@4.2.9(react@19.0.0)(zod@3.24.2))(babel-plugin-macros@3.1.0)(zod@3.24.2)
-=======
-        version: 7.3.3(ai@4.2.6(react@19.0.0)(zod@3.24.2))(babel-plugin-macros@3.1.0)(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
       '@agentic/bing':
         specifier: ^7.3.3
         version: 7.6.3(babel-plugin-macros@3.1.0)(zod@3.24.2)
@@ -26,7 +22,7 @@ importers:
         version: 0.1.17(zod@3.24.2)
       '@ai-sdk/google':
         specifier: ^1.2.3
-        version: 1.2.3(zod@3.24.2)
+        version: 1.2.4(zod@3.24.2)
       '@ai-sdk/groq':
         specifier: ^1.1.13
         version: 1.2.2(zod@3.24.2)
@@ -34,13 +30,8 @@ importers:
         specifier: ^1.2.4
         version: 1.3.5(zod@3.24.2)
       '@ai-sdk/react':
-<<<<<<< HEAD
-        specifier: ^1.1.22
-        version: 1.2.4(react@19.0.0)(zod@3.24.2)
-=======
         specifier: ^1.2.2
-        version: 1.2.2(react@19.0.0)(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
+        version: 1.2.4(react@19.0.0)(zod@3.24.2)
       '@ai-sdk/xai':
         specifier: ^1.1.14
         version: 1.2.4(zod@3.24.2)
@@ -57,13 +48,8 @@ importers:
         specifier: ^0.0.3
         version: 0.0.3
       '@openrouter/ai-sdk-provider':
-<<<<<<< HEAD
-        specifier: ^0.4.3
-        version: 0.4.5(zod@3.24.2)
-=======
         specifier: ^0.4.4
-        version: 0.4.4(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
+        version: 0.4.5(zod@3.24.2)
       '@radix-ui/react-accordion':
         specifier: ^1.2.3
         version: 1.2.3(@types/react-dom@19.0.0)(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -146,13 +132,8 @@ importers:
         specifier: ^0.10.0
         version: 0.10.0
       ai:
-<<<<<<< HEAD
-        specifier: ^4.1.60
-        version: 4.2.9(react@19.0.0)(zod@3.24.2)
-=======
         specifier: ^4.2.6
-        version: 4.2.6(react@19.0.0)(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
+        version: 4.2.9(react@19.0.0)(zod@3.24.2)
       axios:
         specifier: ^1.8.3
         version: 1.8.4
@@ -576,8 +557,8 @@ packages:
     peerDependencies:
       zod: ^3.0.0
 
-  '@ai-sdk/google@1.2.3':
-    resolution: {integrity: sha512-zsgwko7T+MFIdEfhg4fIXv6O2dnzTLFr6BOpAA21eo/moOBA5szVzOto1jTwIwoBYsF2ixPGNZBoc+k/fQ2AWw==}
+  '@ai-sdk/google@1.2.4':
+    resolution: {integrity: sha512-2llZjB8vWxgeVrm1BVOQ7jFpxtoYnXciHBYd98E4z7GGgIfo3wfK+YFn4DF/ycoAjAUcwCjP1+Lqz0okeUFWcQ==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.0.0
@@ -624,12 +605,6 @@ packages:
       zod:
         optional: true
 
-  '@ai-sdk/provider-utils@2.2.1':
-    resolution: {integrity: sha512-BuExLp+NcpwsAVj1F4bgJuQkSqO/+roV9wM7RdIO+NVrcT8RBUTdXzf5arHt5T58VpK7bZyB2V9qigjaPHE+Dg==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      zod: ^3.23.8
-
   '@ai-sdk/provider-utils@2.2.2':
     resolution: {integrity: sha512-DgjbBseR6e5oRcXOF0LH9owj3eKDfZNMdyHM8HBfcfQg0IVL2KqL1lK40pQynuI3/u72YM+vvbtAZ78PRj6jCA==}
     engines: {node: '>=18'}
@@ -648,13 +623,8 @@ packages:
     resolution: {integrity: sha512-0M+qjp+clUD0R1E5eWQFhxEvWLNaOtGQRUaBn8CUABnSKredagq92hUS9VjOzGsTm37xLfpaxl97AVtbeOsHew==}
     engines: {node: '>=18'}
 
-<<<<<<< HEAD
   '@ai-sdk/react@1.2.4':
     resolution: {integrity: sha512-wI0o6nnGmubKFmzKus84LjxEap6gVnTFbwqtN66UEQqvd7yGMdBRXkcjba2+W1JhzBXtmxlaQKAlz54OrJt/jA==}
-=======
-  '@ai-sdk/react@1.2.2':
-    resolution: {integrity: sha512-rxyNTFjUd3IilVOJFuUJV5ytZBYAIyRi50kFS2gNmSEiG4NHMBBm31ddrxI/i86VpY8gzZVp1/igtljnWBihUA==}
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     engines: {node: '>=18'}
     peerDependencies:
       react: ^18 || ^19 || ^19.0.0-rc
@@ -663,13 +633,8 @@ packages:
       zod:
         optional: true
 
-<<<<<<< HEAD
   '@ai-sdk/ui-utils@1.2.3':
     resolution: {integrity: sha512-vUr+A344eEPeCZhBxuTE83On8bijQYdwbo1nfo9GvCPxfeCo5gy1XCl150je9XUe/WPw/Qvqe1OKjnijj30BBQ==}
-=======
-  '@ai-sdk/ui-utils@1.2.1':
-    resolution: {integrity: sha512-BzvMbYm7LHBlbWuLlcG1jQh4eu14MGpz7L+wrGO1+F4oQ+O0fAjgUSNwPWGlZpKmg4NrcVq/QLmxiVJrx2R4Ew==}
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.23.8
@@ -1597,13 +1562,8 @@ packages:
     resolution: {integrity: sha512-q9CRWjpHCMIh5sVyefoD1cA7PkvILqCZsnSOEUUivORLjxCO/Irmue2DprETiNgEqktDBZaM1Bi+jrarx1XdCg==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-<<<<<<< HEAD
   '@openrouter/ai-sdk-provider@0.4.5':
     resolution: {integrity: sha512-gbCOcSjNhyWlLHyYZX2rIFnpJi3C2RXNyyzJj+d6pMRfTS/mdvEEOsU66KxK9H8Qju2i9YRLOn/FdQT26K7bIQ==}
-=======
-  '@openrouter/ai-sdk-provider@0.4.4':
-    resolution: {integrity: sha512-BtCaxDTaSdG/PuNJGc/czVkfQgPddpCvTXS6z3BApKGenVrhlm777qzz0xFBDHfKpBzxOmFA+0wvXeC4iaxVNQ==}
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.0.0
@@ -2493,13 +2453,8 @@ packages:
     resolution: {integrity: sha512-4I7Td01quW/RpocfNayFdFVk1qSuoh0E7JrbRJ16nH01HhKFQ88INq9Sd+nd72zqRySlr9BmDA8xlEJ6vJMrYA==}
     engines: {node: '>=8'}
 
-<<<<<<< HEAD
   ai@4.2.9:
     resolution: {integrity: sha512-VSlgZaf86+UsQr9XRnMbEWANyR5z+ugDm3+b0fLtpsM7TRC0rW37FPIREKM2nrutmvGXRfQ6mf6BPQYeR/6Jng==}
-=======
-  ai@4.2.6:
-    resolution: {integrity: sha512-vw0tGCUvnmOmzFm4rZI0o+sKx3Lcp7Fo5MrK3T+0ZVws/6+3CtB9ANmaC7DhJfdZFYm+wJuWMylsSEiJMjhJZQ==}
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     engines: {node: '>=18'}
     peerDependencies:
       react: ^18 || ^19 || ^19.0.0-rc
@@ -4537,14 +4492,6 @@ packages:
 
   nanoid@3.3.11:
     resolution: {integrity: sha512-N8SpfPUnUp1bK+PMYW8qSWdl9U+wwNWI4QKxOYDy9JAro3WMX7p2OeVRF9v+347pnakNevPmiHhNmZ2HbFA76w==}
-<<<<<<< HEAD
-=======
-    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
-    hasBin: true
-
-  nanoid@3.3.9:
-    resolution: {integrity: sha512-SppoicMGpZvbF1l3z4x7No3OlIjP7QJvC9XR7AhZr1kL133KHnKPztkKDc+Ir4aJ/1VhTySrtKhrsycmrMQfvg==}
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
@@ -6004,11 +5951,6 @@ packages:
     peerDependencies:
       zod: ^3.24.1
 
-  zod-to-json-schema@3.24.5:
-    resolution: {integrity: sha512-/AuWwMP+YqiPbsJx5D6TfgRTc4kTLjsh5SOcd4bLsfUg2RcEXrFMJl1DGgdHy2aCfsIA/cr/1JM0xcB2GZji8g==}
-    peerDependencies:
-      zod: ^3.24.1
-
   zod-validation-error@3.4.0:
     resolution: {integrity: sha512-ZOPR9SVY6Pb2qqO5XHt+MkkTRxGXb4EVtnjc9JpXUOtUB1T9Ru7mZOT361AN3MsetVe7R0a1KZshJDZdgp9miQ==}
     engines: {node: '>=18.0.0'}
@@ -6026,17 +5968,10 @@ packages:
 
 snapshots:
 
-<<<<<<< HEAD
   '@agentic/ai-sdk@7.6.3(ai@4.2.9(react@19.0.0)(zod@3.24.2))(babel-plugin-macros@3.1.0)(zod@3.24.2)':
     dependencies:
       '@agentic/core': 7.6.3(babel-plugin-macros@3.1.0)(zod@3.24.2)
       ai: 4.2.9(react@19.0.0)(zod@3.24.2)
-=======
-  '@agentic/ai-sdk@7.3.3(ai@4.2.6(react@19.0.0)(zod@3.24.2))(babel-plugin-macros@3.1.0)(zod@3.24.2)':
-    dependencies:
-      '@agentic/core': 7.3.3(babel-plugin-macros@3.1.0)(zod@3.24.2)
-      ai: 4.2.6(react@19.0.0)(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     transitivePeerDependencies:
       - babel-plugin-macros
       - zod
@@ -6079,10 +6014,10 @@ snapshots:
       '@ai-sdk/provider-utils': 2.1.15(zod@3.24.2)
       zod: 3.24.2
 
-  '@ai-sdk/google@1.2.3(zod@3.24.2)':
+  '@ai-sdk/google@1.2.4(zod@3.24.2)':
     dependencies:
       '@ai-sdk/provider': 1.1.0
-      '@ai-sdk/provider-utils': 2.2.1(zod@3.24.2)
+      '@ai-sdk/provider-utils': 2.2.2(zod@3.24.2)
       zod: 3.24.2
 
   '@ai-sdk/groq@1.2.2(zod@3.24.2)':
@@ -6127,18 +6062,6 @@ snapshots:
     optionalDependencies:
       zod: 3.24.2
 
-  '@ai-sdk/provider-utils@2.2.1(zod@3.24.2)':
-    dependencies:
-<<<<<<< HEAD
-      '@ai-sdk/provider': 1.0.6
-      eventsource-parser: 3.0.1
-=======
-      '@ai-sdk/provider': 1.1.0
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
-      nanoid: 3.3.11
-      secure-json-parse: 2.7.0
-      zod: 3.24.2
-
   '@ai-sdk/provider-utils@2.2.2(zod@3.24.2)':
     dependencies:
       '@ai-sdk/provider': 1.1.0
@@ -6158,34 +6081,20 @@ snapshots:
     dependencies:
       json-schema: 0.4.0
 
-<<<<<<< HEAD
   '@ai-sdk/react@1.2.4(react@19.0.0)(zod@3.24.2)':
     dependencies:
       '@ai-sdk/provider-utils': 2.2.2(zod@3.24.2)
       '@ai-sdk/ui-utils': 1.2.3(zod@3.24.2)
-=======
-  '@ai-sdk/react@1.2.2(react@19.0.0)(zod@3.24.2)':
-    dependencies:
-      '@ai-sdk/provider-utils': 2.2.1(zod@3.24.2)
-      '@ai-sdk/ui-utils': 1.2.1(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
       react: 19.0.0
       swr: 2.3.3(react@19.0.0)
       throttleit: 2.1.0
     optionalDependencies:
       zod: 3.24.2
 
-<<<<<<< HEAD
   '@ai-sdk/ui-utils@1.2.3(zod@3.24.2)':
     dependencies:
       '@ai-sdk/provider': 1.1.0
       '@ai-sdk/provider-utils': 2.2.2(zod@3.24.2)
-=======
-  '@ai-sdk/ui-utils@1.2.1(zod@3.24.2)':
-    dependencies:
-      '@ai-sdk/provider': 1.1.0
-      '@ai-sdk/provider-utils': 2.2.1(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
       zod: 3.24.2
       zod-to-json-schema: 3.24.5(zod@3.24.2)
 
@@ -6927,11 +6836,7 @@ snapshots:
     dependencies:
       semver: 7.7.1
 
-<<<<<<< HEAD
   '@openrouter/ai-sdk-provider@0.4.5(zod@3.24.2)':
-=======
-  '@openrouter/ai-sdk-provider@0.4.4(zod@3.24.2)':
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
     dependencies:
       '@ai-sdk/provider': 1.0.9
       '@ai-sdk/provider-utils': 2.1.10(zod@3.24.2)
@@ -7806,21 +7711,12 @@ snapshots:
       clean-stack: 2.2.0
       indent-string: 4.0.0
 
-<<<<<<< HEAD
   ai@4.2.9(react@19.0.0)(zod@3.24.2):
     dependencies:
       '@ai-sdk/provider': 1.1.0
       '@ai-sdk/provider-utils': 2.2.2(zod@3.24.2)
       '@ai-sdk/react': 1.2.4(react@19.0.0)(zod@3.24.2)
       '@ai-sdk/ui-utils': 1.2.3(zod@3.24.2)
-=======
-  ai@4.2.6(react@19.0.0)(zod@3.24.2):
-    dependencies:
-      '@ai-sdk/provider': 1.1.0
-      '@ai-sdk/provider-utils': 2.2.1(zod@3.24.2)
-      '@ai-sdk/react': 1.2.2(react@19.0.0)(zod@3.24.2)
-      '@ai-sdk/ui-utils': 1.2.1(zod@3.24.2)
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
       '@opentelemetry/api': 1.9.0
       jsondiffpatch: 0.6.0
       zod: 3.24.2
@@ -10435,11 +10331,6 @@ snapshots:
   nan@2.22.2: {}
 
   nanoid@3.3.11: {}
-<<<<<<< HEAD
-=======
-
-  nanoid@3.3.9: {}
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
   nanoid@5.1.5: {}
 
@@ -12100,14 +11991,6 @@ snapshots:
   yaml@2.7.1: {}
 
   yocto-queue@0.1.0: {}
-
-  zod-to-json-schema@3.24.5(zod@3.24.2):
-    dependencies:
-      zod: 3.24.2
-
-  zod-to-json-schema@3.24.5(zod@3.24.2):
-    dependencies:
-      zod: 3.24.2
 
   zod-validation-error@3.4.0(zod@3.24.2):
     dependencies:
