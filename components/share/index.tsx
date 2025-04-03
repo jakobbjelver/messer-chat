@@ -86,10 +86,10 @@ export function Share({
 
             <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
 
-            {!isImportDismissed ? <Card className='absolute bottom-0 left-1/2 -translate-x-1/2 flex md:flex-row flex-col justify-between mx-auto px-4 pt-4 bg-sidebar pb-3 md:mb-6 gap-2 w-full md:max-w-2xl z-20'>
+            {!isImportDismissed ? <Card className='absolute bottom-0 left-1/2 -translate-x-1/2 mb-2 flex md:flex-row flex-col justify-between p-4 bg-sidebar md:mb-6 gap-4 w-max md:w-full md:max-w-3xl z-20'>
                 <div>
-                    <p className='md:text-md text-sm font-semibold'>Bring a copy of this chat into your own history</p>
-                    <p className='text-xs text-muted-foreground mb-2'>
+                    <p className='md:text-[0.925rem] text-sm font-semibold leading-6'>Bring a copy of this chat into your own history</p>
+                    <p className='text-xs text-muted-foreground'>
                         Last updated {formatDistanceToNow(share.updatedAt)} ago on {format(share.updatedAt, 'EEEE do, LLLL yyyy')}
                     </p>
                 </div>
@@ -105,7 +105,7 @@ export function Share({
                 </div>
             </Card>
                 : <>
-                    <Button onClick={() => setImportDismissed(false)} variant={'secondary'} size={'icon'} className='md:size-14 size-12 absolute md:bottom-6 bottom-5 md:right-10 right-5 z-20'>
+                    <Button onClick={() => setImportDismissed(false)} variant={'secondary'} size={'icon'} className='size-12 absolute md:bottom-6 bottom-5 md:right-10 right-5 z-20'>
                         <Import className='scale-125'/>
                     </Button>
                 </>}

@@ -16,12 +16,14 @@ export function ShareChatHeader(
 
 
   return (
-    <header className="flex sticky top-0 bg-background py-2 items-center px-2 gap-1 md:gap-2">
-      <UsageCard
-        selectedModelId={modelId}
-        usage={usage}
-      />
-      <p className="absolute left-1/2 -translate-x-1/2 font-semibold truncate max-w-xl">{chatTitle}</p>
+    <header className="flex sticky top-0 bg-background py-2 items-center justify-center h-12">
+      <div className="absolute left-2 my-auto">
+        <UsageCard
+          selectedModelId={modelId}
+          usage={usage}
+        />
+      </div>
+      <p className="font-semibold truncate ml-14 mr-2 text-center max-w-xl">{chatTitle}</p>
     </header>
   )
 }
