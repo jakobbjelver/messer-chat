@@ -180,7 +180,7 @@ export function Chat({
 
       <form className={cn(
         "flex w-full md:max-w-3xl z-[45] md:px-5 px-2 md:pb-5 pb-2",
-        messages.length === 0 ? 'absolute -translate-x-1/2 left-1/2 bottom-0 md:-translate-y-1/4 md:top-1/2 md:bottom-auto' : 'mx-auto',
+        messages.length === 0 ? 'absolute -translate-x-1/2 left-1/2 md:-translate-y-1/2 md:top-1/2 md:mt-[5rem] md:bottom-auto bottom-0' : 'mx-auto',
       )}>
         <MultimodalInput
           chatId={id}

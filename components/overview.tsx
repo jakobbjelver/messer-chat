@@ -66,7 +66,7 @@ export const Overview = () => {
     >
       <div className="h-full w-full -top-10 flex md:items-center md:justify-center antialiased md:relative overflow-hidden">
         <Spotlight />
-        <div className="absolute -translate-x-1/2 left-1/2 -translate-y-1/2 top-1/3 flex flex-col gap-4 items-center p-4 max-w-7xl mx-auto w-full md:pt-0">
+        <div className="absolute -translate-x-1/2 left-1/2 -translate-y-1/2 top-1/2 -bottom-[5rem] flex flex-col gap-4 items-center p-4 max-w-7xl mx-auto w-full md:pt-0">
           <MesserChatIcon size={28} className='animate-float mb-1'/>
           <div className='md:min-h-9 min-h-8'>
             {contentLoaded && (

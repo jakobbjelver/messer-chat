@@ -1,6 +1,6 @@
 'use server';
 
-import { CoreMessage, type CoreUserMessage, cosineSimilarity, embed, generateText, Message } from 'ai';
+import { CoreMessage, type CoreUserMessage, cosineSimilarity, embed, generateObject, generateText, Message } from 'ai';
 import { cookies } from 'next/headers';
 import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME, DEFAULT_MODEL_NAME_LIGHT } from '@/lib/ai/models';
 
@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { auth } from '../(auth)/auth';
 import { deleteKnowledgeBase, getSettingsByUserId, saveKnowledgeBase, upsertSettings, updateUserName, getStatsByUserId, getChunksByFilePaths } from '@/lib/db/queries';
 import urlMetadata from 'url-metadata';
-import { chatTitlePrompt, referenceStyleSystemPrompt } from '@/lib/ai/prompts';
+import { chatTitlePrompt, referenceStyleSystemPrompt, suggestedActionsPrompt } from '@/lib/ai/prompts';
 import { ChatTool, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
 import { DBSettings } from '@/lib/db/schema';
 import { convertToDBSettings, convertToUISettings } from '@/lib/utils';
@@ -128,6 +128,35 @@ export async function generateTitleFromMessages({
   });
 
   return title;
+}
+
+export type SuggestedAction = {
+    displayTitle: string;
+    displayText: string
+    prompt: string
+}
+
+export async function generateSuggestedActions() {
+
+  const { object: suggestedActions } = await generateObject({
+    model: customModel(DEFAULT_MODEL_NAME_LIGHT, ModelProvider.GOOGLE),
+    output: 'array',
+    temperature: 1,
+    schema: z.object({
+      displayTitle: z
+      .string()
+      .describe('First part of display message, e.g. Search for and brief me. Around 20 characters.'),
+      displayText: z
+        .string()
+        .describe('Second part of display message, e.g. about the latest news. Around 30 characters.'),
+      prompt: z
+      .string()
+      .describe('Full message that is detailed and will be an understandable prompt for the AI, e.g. Search and summarize the latest news'),
+    }),
+    prompt: suggestedActionsPrompt,
+  });
+
+  return suggestedActions as SuggestedAction[];
 }
 
 export async function getReferenceStyleContentFromUserMessage(

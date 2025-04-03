@@ -228,6 +228,8 @@ export const chatTitlePrompt = `\n
     - your response should simply be one single piece of text (a string)
     - do not use quotes or colons`
 
+export const suggestedActionsPrompt = `Generate 2 suggested initial user messages for an AI chatbot. The first and second part should be able to be naturally combined into one sentence.`
+
 const generalSearchPrompt = `
 **Reference style/Citation format for External Information (eg. Web searches)**
 
