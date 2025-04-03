@@ -31,8 +31,8 @@ export function Chat({
   selectedModelId: string;
 }) {
 
-
   const initialMessages = convertToUIMessages(dataMessages)
+
   const router = useRouter();
 
   const { mutate } = useSWRConfig()
@@ -85,7 +85,7 @@ export function Chat({
 
   // Clear messages if error on first render (to be able to navigate to / when no id is present)
   useEffect(() => {
-    if (error) {
+    if (error || messages.length === 1 && !isLoading) {
       setMessages([])
     }
   }, []);
@@ -178,7 +178,10 @@ export function Chat({
       </div>
       <div className={cn('h-4 bg-gradient-to-t from-background to-transparent z-40 w-full self-center max-w-full', messages.length !== 0 && 'md:max-w-3xl')} />
 
-      <form className="flex mx-auto px-4 bg-background pb-4 md:pb-6 gap-2 w-full md:max-w-3xl z-[45]">
+      <form className={cn(
+        "flex w-full md:max-w-3xl z-[45] md:px-5 px-2 md:pb-5 pb-2",
+        messages.length === 0 ? 'absolute -translate-x-1/2 left-1/2 bottom-0 md:-translate-y-1/4 md:top-1/2 md:bottom-auto' : 'mx-auto',
+      )}>
         <MultimodalInput
           chatId={id}
           input={input}
@@ -197,7 +200,7 @@ export function Chat({
 
       <Button
         className={cn(
-          'absolute bottom-36 left-1/2 -translate-x-1/2 rounded-full shadow-sm z-10 pointer-events-none opacity-0 transition-opacity duration-200',
+          'absolute bottom-36 left-1/2 -translate-x-1/2 rounded-full shadow-sm z-50 pointer-events-none opacity-0 transition-opacity duration-200',
           isScrolledUp && 'opacity-100 pointer-events-auto'
         )}
         size={'icon'}

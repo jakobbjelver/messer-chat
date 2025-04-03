@@ -544,7 +544,8 @@ export async function getMessagesByShareId(shareId: string) {
   }).from(share)
     .where(eq(share.id, shareId))
     .innerJoin(chat, eq(share.chatId, chat.id))
-    .innerJoin(message, eq(chat.id, message.chatId));
+    .innerJoin(message, eq(chat.id, message.chatId))
+    .orderBy(asc(message.createdAt));
 
   return result.map(item => item.message);
 }

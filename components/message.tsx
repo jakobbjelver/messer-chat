@@ -101,7 +101,9 @@ export const PreviewMessage = ({
     })
   }
 
-  const isReasoning = (message.parts?.length || 0) < 2
+  const isReasoning = message.parts?.some(part => part.type === 'reasoning') && !message.parts?.some(part => part.type === 'text') || false
+
+  console.log("message: ", message)
 
   return (
     <motion.div

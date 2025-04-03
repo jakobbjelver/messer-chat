@@ -10,12 +10,14 @@ import { convertToUIMessages, getValueFromMessageData, mapStreamingDataToMessage
 import { ShareChatHeader } from './chat-header';
 import { Card } from '../ui/card';
 import { LoadingButton } from '../ui/loading-button';
-import { Import } from 'lucide-react';
+import { Import, XIcon } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useServerAction } from '@/hooks/use-server-action';
 import { toast } from 'sonner';
 import { importChatAction } from '@/app/(share)/actions';
 import { models } from '@/lib/ai/models';
+import { useState } from 'react';
+import { Button } from '../ui/button';
 
 export function Share({
     share,
@@ -26,6 +28,8 @@ export function Share({
     chat: Chat,
     dataMessages: Array<Message>;
 }) {
+
+    const [isImportDismissed, setImportDismissed] = useState(false);
 
     const messages = convertToUIMessages(dataMessages)
 
@@ -82,19 +86,29 @@ export function Share({
 
             <div className='h-4 bg-gradient-to-t from-background to-transparent z-10 w-full self-center md:max-w-3xl max-w-full' />
 
-            <Card className='absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-row justify-between mx-auto px-4 pt-4 bg-sidebar pb-3 md:mb-6 gap-2 w-full md:max-w-xl z-20'>
-                <span>
-                    <p className='text-md font-semibold'>Bring a copy of this chat into your own history</p>
+            {!isImportDismissed ? <Card className='absolute bottom-0 left-1/2 -translate-x-1/2 flex md:flex-row flex-col justify-between mx-auto px-4 pt-4 bg-sidebar pb-3 md:mb-6 gap-2 w-full md:max-w-2xl z-20'>
+                <div>
+                    <p className='md:text-md text-sm font-semibold'>Bring a copy of this chat into your own history</p>
                     <p className='text-xs text-muted-foreground mb-2'>
                         Last updated {formatDistanceToNow(share.updatedAt)} ago on {format(share.updatedAt, 'EEEE do, LLLL yyyy')}
-
                     </p>
-                </span>
-                <LoadingButton onClick={handleImportChat} loading={isImporting} variant={'secondary'} size={'lg'}>
-                    <Import />
-                    Import
-                </LoadingButton>
+                </div>
+                <div className="w-full md:w-fit flex flex-row items-center justify-around">
+                    <LoadingButton onClick={handleImportChat} loading={isImporting} variant={'secondary'} size={'lg'}>
+                        <Import />
+                        Import
+                    </LoadingButton>
+                    <Button onClick={() => setImportDismissed(true)} variant={'ghost'} size={'lg'} className='ml-2'>
+                        <XIcon />
+                        Dismiss
+                    </Button>
+                </div>
             </Card>
+                : <>
+                    <Button onClick={() => setImportDismissed(false)} variant={'secondary'} size={'icon'} className='md:size-14 size-12 absolute md:bottom-6 bottom-5 md:right-10 right-5 z-20'>
+                        <Import className='scale-125'/>
+                    </Button>
+                </>}
         </div>
     );
 }
