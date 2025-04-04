@@ -7,7 +7,7 @@ import { DEFAULT_MODEL_NAME, models, ModelProvider, DEFAULT_EMBEDDING_NAME, DEFA
 import { customModel } from '@/lib/ai';
 import { z } from 'zod';
 import { auth } from '../(auth)/auth';
-import { deleteKnowledgeBase, getSettingsByUserId, saveKnowledgeBase, upsertSettings, updateUserName, getStatsByUserId, getChunksByFilePaths } from '@/lib/db/queries';
+import { deleteKnowledgeBase, getSettingsByUserId, saveKnowledgeBase, upsertSettings, updateUserName, getStatsByUserId, getChunksByFilePaths, deleteMessageById } from '@/lib/db/queries';
 import urlMetadata from 'url-metadata';
 import { chatTitlePrompt, referenceStyleSystemPrompt, suggestedActionsPrompt } from '@/lib/ai/prompts';
 import { ChatTool, SettingsAcademia, SettingsReferenceStyles, SettingsStats, UISettings } from '@/types';
@@ -27,7 +27,7 @@ export async function getModelId() {
   const selectedModelId =
     models.find((model) => model.id === modelIdFromCookie)?.id ||
     DEFAULT_MODEL_NAME;
-  
+
   return selectedModelId
 }
 
@@ -116,6 +116,27 @@ export const removeKnowledgeBase = async (
   }
 };
 
+export const removeMessage = async (
+  id: string
+): Promise<void> => {
+  try {
+
+    const userId = (await auth())?.user?.id
+
+    if (!userId) {
+      return;
+    }
+
+    await deleteMessageById({
+      id
+    });
+
+  } catch (error) {
+    console.error(error)
+    throw error
+  }
+};
+
 export async function generateTitleFromMessages({
   messages,
 }: {
@@ -131,9 +152,9 @@ export async function generateTitleFromMessages({
 }
 
 export type SuggestedAction = {
-    displayTitle: string;
-    displayText: string
-    prompt: string
+  displayTitle: string;
+  displayText: string
+  prompt: string
 }
 
 export async function generateSuggestedActions() {
@@ -144,14 +165,14 @@ export async function generateSuggestedActions() {
     temperature: 1,
     schema: z.object({
       displayTitle: z
-      .string()
-      .describe('First part of display message, e.g. Search for and brief me. Around 20 characters.'),
+        .string()
+        .describe('First part of display message, e.g. Search for and brief me. Around 20 characters.'),
       displayText: z
         .string()
         .describe('Second part of display message, e.g. about the latest news. Around 30 characters.'),
       prompt: z
-      .string()
-      .describe('Full message that is detailed and will be an understandable prompt for the AI, e.g. Search and summarize the latest news'),
+        .string()
+        .describe('Full message that is detailed and will be an understandable prompt for the AI, e.g. Search and summarize the latest news'),
     }),
     prompt: suggestedActionsPrompt,
   });
@@ -274,7 +295,7 @@ export async function getSettings(): Promise<UISettings | null> {
 
   const dbSettings: DBSettings = await getSettingsByUserId(userId)
 
-  if(!dbSettings) return null
+  if (!dbSettings) return null
 
   const uiSettings = convertToUISettings(dbSettings)
 

@@ -11,7 +11,7 @@ import { Button } from './ui/button';
 import {
   BetterTooltip,
 } from './ui/tooltip';
-import { ArrowUpIcon, Info, PenBoxIcon, RotateCcw, XIcon } from 'lucide-react';
+import { ArrowUpIcon, Info, PenBoxIcon, RotateCcw, TrashIcon, XIcon } from 'lucide-react';
 import { CopyButton } from './copy-button';
 import {
   Popover,
@@ -20,33 +20,47 @@ import {
 } from "@/components/ui/popover"
 import { ParsedSettings, UISettings } from '@/types';
 import { isEmpty } from 'lodash';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import useHotkeys from '@/hooks/use-hotkeys';
 import { Hotkeys } from '@/lib/config/hotkeys-config';
 import { GoogleGenerativeAIProviderMetadata } from '@ai-sdk/google';
+import { removeMessage } from '@/app/(chat)/actions';
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 type GoogleGenerativeAIGroundingMetadata = GoogleGenerativeAIProviderMetadata['groundingMetadata'];
 
 export function AssistantMessageActions({
   chatId,
   message,
+  setMessages,
   vote,
   isLoading,
   retry,
 }: {
   chatId: string;
   message: Message;
+  setMessages: ((messages: Message[] | ((messages: Message[]) => Message[])) => void) | null;
   vote: Vote | undefined;
   isLoading: boolean;
   retry: ((chatRequestOptions?: ChatRequestOptions) => Promise<string | null | undefined>) | null
 }) {
   const { mutate } = useSWRConfig();
   const ref = useRef(null)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const handleRetry = () => {
-    const messageId = getMessageIdFromAnnotations(message); // get the DB message id
 
-    retry && retry({ headers: { 'retryMessageId': messageId } })
+    retry && retry({ headers: { 'retryMessageId': message.id } })
   }
 
   const hotkeys = {
@@ -67,8 +81,6 @@ export function AssistantMessageActions({
 
   try {
     parsedSettings = settingsString && JSON.parse(settingsString) as ParsedSettings || {}
-
-    console.log("Object.values(Object.values(parsedSettings))", Object.values(Object.values(Object.values(parsedSettings))))
 
     // Prevents deprecated behaviour where settings were parsed on client (now server)
     if (Object.values(parsedSettings).flatMap(obj => Object.values(obj)).some(value => typeof value === 'object')) {
@@ -106,13 +118,11 @@ export function AssistantMessageActions({
           variant="outline"
           size={'icon'}
           onClick={async () => {
-            const messageId = getMessageIdFromAnnotations(message);
-
             const upvote = fetch('/api/vote', {
               method: 'PATCH',
               body: JSON.stringify({
                 chatId,
-                messageId,
+                messageId: message.id,
                 type: 'up',
               }),
             });
@@ -158,13 +168,12 @@ export function AssistantMessageActions({
           size={'icon'}
           disabled={vote && !vote.isUpvoted}
           onClick={async () => {
-            const messageId = getMessageIdFromAnnotations(message);
 
             const downvote = fetch('/api/vote', {
               method: 'PATCH',
               body: JSON.stringify({
                 chatId,
-                messageId,
+                messageId: message.id,
                 type: 'down',
               }),
             });
@@ -244,24 +253,70 @@ export function AssistantMessageActions({
         </PopoverContent>
       </Popover>
         : null}
+      {setMessages && <BetterTooltip content="Delete response">
+        <Button
+          className='size-8 text-muted-foreground !pointer-events-auto'
+          variant="outline"
+          size={'icon'}
+          onClick={() => setShowDeleteDialog(true)}
+        >
+          <TrashIcon />
+        </Button>
+      </BetterTooltip>}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog} >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete response?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the 
+                response and remove it from our servers.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={async () => {
+
+            const remove = removeMessage(message.id)
+
+            toast.promise(remove, {
+              loading: 'Deleting response...',
+              success: () => {
+                setMessages && setMessages((prev) => {
+                  return prev.filter(m => m.id !== message.id)
+                })
+
+                return 'Deleted response';
+              },
+              error: 'Failed to delete response.',
+            });
+          }}>
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
     </div>
   );
 }
 
 export function UserMessageActions({
   message,
+  setMessages,
   isLoading,
   setEditing,
   isEditing,
   onEdit,
 }: {
   message: Message;
+  setMessages: ((messages: Message[] | ((messages: Message[]) => Message[])) => void) | null;
   isLoading: boolean;
   setEditing: ((isEditing: boolean) => void),
   isEditing: boolean
   onEdit: (() => void) | null
 }) {
   const ref = useRef(null)
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  
 
   const hotkeys = {
     [Hotkeys.EDIT_MESSAGE]: () => setEditing(!isEditing),
@@ -299,6 +354,50 @@ export function UserMessageActions({
           {!isEditing ? <PenBoxIcon /> : <ArrowUpIcon />}
         </Button>
       </BetterTooltip>}
+      {setMessages && <BetterTooltip content="Delete message">
+        <Button
+          className='size-8 text-muted-foreground !pointer-events-auto'
+          variant="outline"
+          size={'icon'}
+          onClick={() => setShowDeleteDialog(true)}
+        >
+          <TrashIcon />
+        </Button>
+      </BetterTooltip>}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog} >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete message?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the
+                message and remove it from our servers.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={
+                async () => {
+
+                  const remove = removeMessage(message.id)
+      
+                  toast.promise(remove, {
+                    loading: 'Deleting message...',
+                    success: () => {
+                      setMessages && setMessages((prev) => {
+                        return prev.filter(m => m.id !== message.id)
+                      })
+      
+                      return 'Deleted message';
+                    },
+                    error: 'Failed to delete message.',
+                  });
+                }
+              }>
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
     </div>
   );
 }

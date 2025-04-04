@@ -169,6 +169,7 @@ export const PreviewMessage = ({
               key={`assistant-action-${message.id}`}
               chatId={chatId}
               message={message}
+              setMessages={setMessages}
               vote={vote}
               isLoading={isLoading}
               retry={retry}
@@ -176,6 +177,7 @@ export const PreviewMessage = ({
             : <UserMessageActions
               key={`user-action-${message.id}`}
               message={message}
+              setMessages={setMessages}
               isLoading={isLoading}
               isEditing={isEditing}
               setEditing={setEditing}
