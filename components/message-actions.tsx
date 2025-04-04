@@ -67,9 +67,20 @@ export function AssistantMessageActions({
 
   try {
     parsedSettings = settingsString && JSON.parse(settingsString) as ParsedSettings || {}
+
+    console.log("Object.values(Object.values(parsedSettings))", Object.values(Object.values(Object.values(parsedSettings))))
+
+    // Prevents deprecated behaviour where settings were parsed on client (now server)
+    if (Object.values(parsedSettings).flatMap(obj => Object.values(obj)).some(value => typeof value === 'object')) {
+      // At least one end value IS an object
+      parsedSettings = {}
+    }
+
   } catch (error) {
     console.error("Failed to JSON parse settings message details: ", error)
   }
+
+  console.log("parsedSettings", parsedSettings)
 
   return (
     <div className="flex flex-row gap-1" ref={ref}>
@@ -220,7 +231,10 @@ export function AssistantMessageActions({
                   <h2 className='font-bold text-sm'>{category}</h2>
                   {Object.entries(items).map(([key, value]) => (
                     <p key={key} className='text-sm'>
-                      <span className='font-normal'>{key}:</span><span className='font-extralight'> {typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value}</span>
+                      <span className='font-normal'>{key}: </span>
+                      <span className='font-extralight'>
+                        {typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value?.toString()}
+                      </span>
                     </p>
                   ))}
                 </div>

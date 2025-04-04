@@ -166,7 +166,7 @@ export const PreviewMessage = ({
 
           {message.role !== 'user' ?
             <AssistantMessageActions
-              key={`action-${message.id}`}
+              key={`assistant-action-${message.id}`}
               chatId={chatId}
               message={message}
               vote={vote}
@@ -174,7 +174,7 @@ export const PreviewMessage = ({
               retry={retry}
             />
             : <UserMessageActions
-              key={`action-${message.id}`}
+              key={`user-action-${message.id}`}
               message={message}
               isLoading={isLoading}
               isEditing={isEditing}

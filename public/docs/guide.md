@@ -42,6 +42,8 @@ This guide outlines several useful features, including:
 
 *   #### **And Much More**
 
+    > Många bäckar små
+
 ### Multimodal Input
 
 **Text Entry**
@@ -105,56 +107,35 @@ _Data Settings govern the management of chat history and shared content._
 *   Delete shared chat links as required.
 
 **Clear Cache:**
-<<<<<<< HEAD
-*   Clear temporary storage (cache) to ensure optimal performance and to troubleshoot issues.
-=======
 
 *   Clear temporary storage (cache) to optimize performance and resolve potential issues.
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 ### Custom Instructions
 
 _This section enables personalization of the chatbot’s responses._
 
 **Custom Prompts (User Instructions):**
-<<<<<<< HEAD
 *   Set a custom "base prompt" to control how the chatbot responds.
 *   Add background context for additional personalization.
 *   Both options let you provide hints for your style, context, and requirements.
-=======
-
-*   Define a custom "base prompt" to control the chatbot’s behavior.
-*   Add background context for enhanced personalization.
-*   Both options allow for specifying style, context, and requirements.
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 ### Academia Settings
 
 _This section is crucial for users requiring academic or reference-style responses._
 
 **Reference Style Selection:**
-<<<<<<< HEAD
-*   Choose a citation style: Options include Default, Harvard, MLA, APA, IEEE, or Custom.
-*   If you choose *Custom*, you can upload your own reference style guide file (PDF).
-=======
 
 *   Choose a citation style: Default, Harvard, MLA, APA, IEEE, or Custom.
 *   For *Custom* styles, upload a custom reference style guide file (PDF).
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 **File Attachment for Custom Reference Style:**
 *   Upload your guide document.
 *   Replace or delete existing uploaded files.
 
 **Explanation of Use:**
-<<<<<<< HEAD
-*   The chatbot will apply citations to its responses if the academic reference style is active.
-*   The footnotes and bibliography will be constructed in GitHub Flavored Markdown.
-=======
 
 *   The chatbot will apply citations to its responses when an academic reference style is active.
 *   Footnotes and bibliographies will be constructed in GitHub Flavored Markdown.
->>>>>>> b0bcaa3d1b52b781fabe97b9f47af202e90f0f8b
 
 ### Advanced Settings
 
