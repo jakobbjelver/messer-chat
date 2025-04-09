@@ -155,7 +155,7 @@ export type SuggestedAction = {
   displayTitle: string;
   displayText: string
   prompt: string
-}
+} | null
 
 export async function generateSuggestedActions() {
 

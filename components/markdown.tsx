@@ -291,7 +291,7 @@ const NonMemoizedMarkdown = ({ children, className }: { children: string, classN
 
   return (
     <div className={cn(
-      "relative prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent",
+      "relative overflow-clip text-pretty prose prose-default group-data-[role=user]/message:text-primary-foreground prose-pre:p-0 prose-pre:bg-transparent",
       className
     )}>
       <ReactMarkdown

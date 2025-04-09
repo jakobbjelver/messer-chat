@@ -31,12 +31,12 @@ export function SuggestedActions({
         generateSuggestedActions,
     );
 
-    const suggestedActions: SuggestedAction[] = data || [{ displayText: '', displayTitle: '', prompt: '' }, { displayText: '', displayTitle: '', prompt: '' }]
+    const suggestedActions: SuggestedAction[] = data || [null, null]
     
     return (
-        <div className="grid sm:grid-cols-2 gap-2 w-full mb-4">
+        <div className="grid sm:grid-cols-2 gap-2 mb-4">
             {suggestedActions.map((suggestedAction, index) => (
-                <motion.div
+                (suggestedAction || isLoading) && <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 20 }}
@@ -54,12 +54,12 @@ export function SuggestedActions({
                                 content: suggestedAction?.prompt || '',
                             });
                         }}
-                        className="md:min-h-14 min-h-12 h-fit text-left border rounded-xl md:p-4 text-sm flex-1 gap-1 sm:flex-col w-full justify-start items-center md:items-start"
+                        className="grid grid-flow-col md:grid-flow-row w-full md:justify-start md:min-h-14 min-h-12 h-fit text-left border rounded-xl md:p-4 text-sm gap-1"
                     >
-                        <span className={cn('text-foreground', !isLoading ? 'font-medium' : 'w-1/3')}>
+                        <span className={cn('text-foreground truncate', !isLoading ? 'font-medium' : 'w-1/3')}>
                             {suggestedAction?.displayTitle || 'x'}
                         </span>
-                        <span className={cn("text-muted-foreground", isLoading && 'w-2/3')}>
+                        <span className={cn("text-muted-foreground truncate", isLoading && 'w-2/3')}>
                             {suggestedAction?.displayText || 'x'}
                         </span>
                     </Button>
