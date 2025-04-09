@@ -12,6 +12,7 @@ import {
     HoverCardTrigger,
 } from "@/components/ui/hover-card"
 import { useWindowSize } from "usehooks-ts";
+import { isNumber } from "lodash";
 
 export const ModelHoverCard = ({ children, model, contentRef }: { children: React.ReactNode, model: Model, contentRef: MutableRefObject<null> }) => {
 
@@ -25,7 +26,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
         const thresholds: { [key: string]: number[] } = {};
 
         // Collect both badge stats and benchmark keys
-        const allKeys = [...badgeStats, ...Object.keys(models[0]?.stats?.benchmarks || {})];
+        const allKeys = [...badgeStats, ...Object.keys(models[0]?.stats?.benchmarks.livebench || {})];
 
         allKeys.forEach(key => {
             let stats: number[] = [];
@@ -39,7 +40,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                 // It's a benchmark key
                 stats = models
                     .map(model => {
-                        const benchmarks = model.stats?.benchmarks;
+                        const benchmarks = model.stats?.benchmarks.livebench;
                         return benchmarks?.[key as keyof typeof benchmarks];
                     })
                     .filter(stat => typeof stat === 'number') as number[];
@@ -108,9 +109,15 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
     };
 
     const getRelativeColor = (value: number | null | undefined, key: string): string => {
+
+        console.log("getRelativeColor", value, key);
+
         if (value === null || value === undefined) {
             return "bg-gray-600"; // Default color
         }
+
+        console.log("thresholds[key]", thresholds);
+
 
         if (!thresholds || !thresholds[key]) {
             return "bg-gray-600"; // Default color
@@ -128,10 +135,10 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
     const getRanking = (benchmark: string): number => {
         const sortedModels = [...new Set(originalModels)]
             .sort((a, b) => {
-                if (benchmark in a.stats.benchmarks && benchmark in b.stats.benchmarks) {
-                    const aBenchmark = a.stats?.benchmarks?.[benchmark as keyof typeof a.stats.benchmarks] || 0;
-                    const bBenchmark = b.stats?.benchmarks?.[benchmark as keyof typeof b.stats.benchmarks] || 0;
-                    return bBenchmark - aBenchmark; // Sort descending by global benchmark
+                if (benchmark in a.stats.benchmarks.livebench && benchmark in b.stats.benchmarks.livebench) {
+                    const aBenchmark = a.stats?.benchmarks?.livebench?.[benchmark as keyof typeof a.stats.benchmarks.livebench] || 0;
+                    const bBenchmark = b.stats?.benchmarks?.livebench?.[benchmark as keyof typeof b.stats.benchmarks.livebench] || 0;
+                    return Number(bBenchmark) - Number(aBenchmark); // Sort descending by global benchmark
                 } else {
                     return 0;
                 }
@@ -165,7 +172,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
                         <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.id}</p>
                     </span>
-                    {model.stats.benchmarks.global && <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
+                    {model.stats.benchmarks.livebench.global && <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
                         <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {globalRanking}</p>
                         <AwardIcon size={12} />
                     </Badge>}
@@ -210,12 +217,12 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         })}
                 </span>
 
-                {model.stats.benchmarks.global &&
+                {model.stats.benchmarks.livebench.global &&
                     <span className="grid grid-cols-5 my-6">
-                        {Object.entries(model.stats.benchmarks)
+                        {Object.entries(model.stats.benchmarks.livebench)
                             .filter(([key, value]) => !!value && benchmarkStats.includes(key))
                             .map(([key, value]) => (
-                                value && <span className="flex flex-col justify-center items-center relative" key={key}>
+                                value && isNumber(value) && <span className="flex flex-col justify-center items-center relative" key={key}>
                                     <span className="inline-flex items-center relative">
                                         <span className={cn('absolute -left-4 size-3 rounded-full', getRelativeColor(value, key))} />
                                         <p className="text-2xl">{value.toFixed(0)}</p>

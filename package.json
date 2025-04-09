@@ -15,7 +15,8 @@
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
     "db:check": "drizzle-kit check",
-    "db:up": "drizzle-kit up"
+    "db:up": "drizzle-kit up",
+    "ai:models": "npx tsx lib/scripts/benchmarks.ts"
   },
   "dependencies": {
     "@agentic/ai-sdk": "^7.3.3",
@@ -103,6 +104,7 @@
     "next-themes": "^0.3.0",
     "nextjs-toploader": "^3.7.15",
     "orderedmap": "^2.1.1",
+    "papaparse": "^5.5.2",
     "pdf-parse": "^1.1.1",
     "postgres": "^3.4.5",
     "pretty-bytes": "^6.1.1",
@@ -169,6 +171,7 @@
     "@types/jsdom": "^21.1.7",
     "@types/lodash": "^4.17.16",
     "@types/node": "^22.13.10",
+    "@types/papaparse": "^5.3.15",
     "@types/pdf-parse": "^1.1.4",
     "@types/react": "19.0.0",
     "@types/react-calendar-heatmap": "^1.9.0",
