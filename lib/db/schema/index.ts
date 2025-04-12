@@ -14,6 +14,7 @@ import {
   boolean,
   pgEnum,
   real,
+  jsonb,
 } from 'drizzle-orm/pg-core';
 
 export const userRoleEnum = pgEnum('user_role_enum', enumToPgEnum(UserRole))
@@ -81,7 +82,7 @@ export const message = pgTable('Message', {
     .references(() => chat.id, { onDelete: 'cascade' }),
   role: varchar('role').notNull(),
   content: text('content').notNull(),
-  parts: json('parts').array().notNull(),
+  parts: jsonb('parts').array().notNull(),
   createdAt: timestamp('createdAt').notNull(),
   data: json('data').$type<Record<string, Record<string, JSONValue>>>(),
 });

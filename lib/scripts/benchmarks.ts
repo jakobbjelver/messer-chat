@@ -254,7 +254,7 @@ function modelToString(model: Model): string {
             instruction: ${model.stats.benchmarks.livebench.instruction}
           },
           chatbotArena: {
-            id: '${model.stats.benchmarks.chatbotArena?.id || ''}' 
+            id: '${model.stats.benchmarks.chatbotArena?.id || ''}' // TODO: Update this if you have data
           }
         }
       },

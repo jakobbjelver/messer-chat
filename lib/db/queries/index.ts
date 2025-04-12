@@ -475,22 +475,37 @@ export async function searchHistory({ userId, query }: { userId: string, query: 
       .select({
         chat: chat,
         message: message,
-        highlight: sql<unknown>`ts_headline(${message.content}, to_tsquery(${tsQueryString}), 'MaxWords=20, MinWords=10, StartSel=⦗, StopSel=⦗')`,
+        // Use the PG function for highlighting as well
+        highlight: sql < unknown > `ts_headline(
+          'english',
+          extract_text_from_parts(${message.parts}),
+          to_tsquery('english', ${tsQueryString}),
+          'MaxWords=20, MinWords=10, StartSel=⦗, StopSel=⦘'
+        )`,
       })
       .from(message)
       .leftJoin(chat, eq(message.chatId, chat.id))
       .where(
         and(
           eq(chat.userId, userId),
-          sql`to_tsvector(${message.content}) @@ to_tsquery(${tsQueryString})`
+          // Use the PG function in the WHERE clause to match the index
+          sql `to_tsvector('english', extract_text_from_parts(${message.parts})) @@ to_tsquery('english', ${tsQueryString})`
         )
       )
-      .groupBy(chat.id, message.id) // Group by all selected chat fields
-      .orderBy(sql`MIN(${message.createdAt})`); // Order by the earliest message createdAt
+      .groupBy(chat.id, message.id)
+      .orderBy(sql `MIN(${message.createdAt})`);
+
+
 
     // Group messages by chat
     const groupedChats = results.reduce((acc, result) => {
-      const chatId = result?.chat?.id || '';
+       // Ensure result and result.chat are not null/undefined before accessing properties
+      if (!result?.chat?.id) {
+        console.warn("Skipping result with missing chat or chat ID:", result);
+        return acc;
+      }
+      const chatId = result.chat.id;
+
 
       // Check if the chat already exists in the accumulator
       if (!acc[chatId]) {
@@ -501,14 +516,31 @@ export async function searchHistory({ userId, query }: { userId: string, query: 
         };
       }
 
+       // Ensure result.message is not null/undefined before spreading
+      if (!result.message) {
+        console.warn("Skipping result with missing message:", result);
+        return acc; // Or handle appropriately
+      }
+
+
       // Push the message content into the messages array
-      acc[chatId].messages.push({ ...result.message, highlight: result.highlight } as Message & { highlight: string }); // Use type assertion if needed
+      // Ensure highlight is treated as string | null for type safety
+       const highlightValue = typeof result.highlight === 'string' ? result.highlight : null;
+      acc[chatId].messages.push({
+        ...result.message,
+        highlight: highlightValue
+      } as Message & { highlight: string | null });
+
 
       return acc;
-    }, {} as Record<string, { chat: Chat; messages: (Message & { highlight: unknown })[] }>);
+    }, {} as Record < string, {
+      chat: Chat;messages: (Message & {
+        highlight: string | null
+      })[]
+    } > );
 
 
-    console.log("Returned searches: ", Object.values(groupedChats))
+    // console.log("Returned searches: ", Object.values(groupedChats))
 
     // Convert the grouped object back into an array
     return Object.values(groupedChats);

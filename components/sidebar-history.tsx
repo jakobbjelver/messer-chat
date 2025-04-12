@@ -148,6 +148,14 @@ const ChatItem = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className='pr-16 h-9 pl-1.5'
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    // Prevent default form submission or line break
+                    e.preventDefault(); 
+                    onEdit(chat.id, title);
+                    setEditing(false);
+                  }
+                }}
               />
               <Button onClick={() => { onEdit(chat.id, title); setEditing(false) }} variant={'outline'} size={'icon'} className='absolute right-8 size-6 top-1.5'>
                 <Check />
