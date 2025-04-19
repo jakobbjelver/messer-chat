@@ -64,39 +64,129 @@ export interface ModelStats {
 
 export const models: Array<Model> = [
 {
-      id: 'gpt-4o-mini',
-      label: 'GPT-4o mini',
-      apiIdentifier: 'gpt-4o-mini',
+      id: 'o4-mini',
+      label: 'o4 mini',
+      apiIdentifier: 'o4-mini',
       provider: ModelProvider.OPEN_AI,
       shortDescription: 'Fast, versatile, & cost effective.',
       isAvailable: true,
       stats: {
-        context_window_tokens: 128000,
+        context_window_tokens: 200000,
         size: null,
         pricing: {
-          input: 0.15,
-          output: 0.6,
-          blended: 0.4875
+          input: 1.1,
+          output: 4.4,
+          blended: 0
         },
-        throughput: 167,
-        latency: 0.38,
-        longDescription: 'GPT-4o mini is a smaller, more efficient version of the GPT-4o model, designed for speed and affordability, it is intended for a range of tasks where high performance is needed but resources are limited.', // Escape single quotes in longDescription
+        throughput: 110,
+        latency: 4.96,
+        longDescription: 'OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retaining strong multimodal and agentic capabilities.', // Escape single quotes in longDescription
         isOpenSource: false,
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
-            id: 'gpt-4o-mini-2024-07-18',
-            global: 39.37,
-            reason: 25.64,
-            code: 25.48,
-            math: 38.05,
-            science: 49.96,
-            language: 29.88,
-            instruction: 56.8
+          livebench: { // Last updated Sat Apr 19 2025
+            id: 'o4-mini-2025-04-16-high',
+            global: 78.72,
+            reason: 88.11,
+            code: 74.33,
+            math: 84.9,
+            science: 70.43,
+            language: 66.05,
+            instruction: 84.96
           },
           chatbotArena: {
-            id: 'gpt-4o-mini-2024-07-18' 
+            id: 'gpt-4o-mini-2024-07-18' // TODO: Update this if you have data
+          }
+        }
+      },
+      capabilities: {
+        imageInput: true,
+        objectGeneration: true,
+        toolUsage: true,
+        toolStreaming: true,
+        other: ['Web search', 'Effort']
+      }
+    },
+{
+      id: 'o3',
+      label: 'o3',
+      apiIdentifier: 'o3',
+      provider: ModelProvider.OPEN_AI,
+      shortDescription: 'Well-rounded and powerful model across domains.',
+      isAvailable: false,
+      stats: {
+        context_window_tokens: 200000,
+        size: null,
+        pricing: {
+          input: 10,
+          output: 40,
+          blended: 0
+        },
+        throughput: 88,
+        latency: 5.13,
+        longDescription: 'OpenAI o3 sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following.', // Escape single quotes in longDescription
+        isOpenSource: false,
+        isExperimental: false,
+        isOpenRouter: true,
+        benchmarks: {
+          livebench: { // Last updated Sat Apr 19 2025
+            id: 'o3-2025-04-16-high',
+            global: 82.26,
+            reason: 93.33,
+            code: 73.33,
+            math: 84.67,
+            science: 75.8,
+            language: 76,
+            instruction: 86.17
+          },
+          chatbotArena: {
+            id: 'gpt-4o-mini-2024-07-18' // TODO: Update this if you have data
+          }
+        }
+      },
+      capabilities: {
+        imageInput: true,
+        objectGeneration: true,
+        toolUsage: true,
+        toolStreaming: true,
+        other: ['Web search', 'Effort']
+      }
+    },
+{
+      id: 'gpt-4.1-mini',
+      label: 'GPT-4.1 Mini',
+      apiIdentifier: 'gpt-4.1-mini',
+      provider: ModelProvider.OPEN_AI,
+      shortDescription: 'Mid-sized model delivering strong coding abilities.',
+      isAvailable: true,
+      stats: {
+        context_window_tokens: 1047576,
+        size: null,
+        pricing: {
+          input: 0.4,
+          output: 1.6,
+          blended: 0
+        },
+        throughput: 80.86,
+        latency: 0.64,
+        longDescription: 'GPT-4.1 Mini is a mid-sized model delivering performance competitive with GPT-4o at substantially lower latency and cost.', // Escape single quotes in longDescription
+        isOpenSource: false,
+        isExperimental: false,
+        isOpenRouter: true,
+        benchmarks: {
+          livebench: { // Last updated Sat Apr 19 2025
+            id: 'gpt-4.1-mini-2025-04-14',
+            global: 56.81,
+            reason: 53.78,
+            code: 47.57,
+            math: 58.78,
+            science: 64.87,
+            language: 38,
+            instruction: 70.31
+          },
+          chatbotArena: {
+            id: 'gpt-4o-mini-2024-07-18' // TODO: Update this if you have data
           }
         }
       },
@@ -106,141 +196,6 @@ export const models: Array<Model> = [
         toolUsage: true,
         toolStreaming: true,
         other: ['Web search']
-      }
-    },
-{
-      id: 'o3-mini',
-      label: 'OpenAI o3-mini',
-      apiIdentifier: 'o3-mini',
-      provider: ModelProvider.OPEN_AI,
-      shortDescription: 'Optimized for speed & efficiency.',
-      isAvailable: true,
-      stats: {
-        context_window_tokens: 200000,
-        size: null,
-        pricing: {
-          input: 1.1,
-          output: 4.4,
-          blended: 3.575
-        },
-        throughput: 105,
-        latency: 6,
-        longDescription: 'The o3-mini model is designed by OpenAI for tasks that require a balance of speed and accuracy, making it suitable for real-time applications and high throughput scenarios.', // Escape single quotes in longDescription
-        isOpenSource: false,
-        isExperimental: false,
-        isOpenRouter: true,
-        benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
-            id: 'o3-mini-2025-01-31-high',
-            global: 72.42,
-            reason: 74.36,
-            code: 65.48,
-            math: 76.55,
-            science: 70.64,
-            language: 56.86,
-            instruction: 84.36
-          },
-          chatbotArena: {
-            id: 'o3-mini-high' 
-          }
-        }
-      },
-      capabilities: {
-        imageInput: false,
-        objectGeneration: false,
-        toolUsage: false,
-        toolStreaming: false,
-        other: ['Reasoning', 'Effort', 'Web search']
-      }
-    },
-{
-      id: 'gpt-4.5-preview',
-      label: 'OpenAI GPT-4.5 Preview',
-      apiIdentifier: 'gpt-4.5-preview',
-      provider: ModelProvider.OPEN_AI,
-      shortDescription: 'Contextual coherence & nuanced conversations.',
-      isAvailable: false,
-      stats: {
-        context_window_tokens: 128000,
-        size: null,
-        pricing: {
-          input: 75,
-          output: 150,
-          blended: 131
-        },
-        throughput: 8.25,
-        latency: 2.45,
-        longDescription: 'A research preview of OpenAI’s latest language model, building on previous iterations with improvements in world knowledge, contextual coherence, and the ability to follow user intent more effectively.', // Escape single quotes in longDescription
-        isOpenSource: false,
-        isExperimental: true,
-        isOpenRouter: true,
-        benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
-            id: 'gpt-4.5-preview-2025-02-27',
-            global: 63.42,
-            reason: 54.42,
-            code: 49,
-            math: 67.94,
-            science: 64.33,
-            language: 64.76,
-            instruction: 72.33
-          },
-          chatbotArena: {
-            id: '' 
-          }
-        }
-      },
-      capabilities: {
-        imageInput: false,
-        objectGeneration: false,
-        toolUsage: false,
-        toolStreaming: false,
-        other: ['Reasoning', 'Web search']
-      }
-    },
-{
-      id: 'o1',
-      label: 'OpenAI o1',
-      apiIdentifier: 'o1',
-      provider: ModelProvider.OPEN_AI,
-      shortDescription: 'Expert reasoning in scientific tasks.',
-      isAvailable: true,
-      stats: {
-        context_window_tokens: 200000,
-        size: null,
-        pricing: {
-          input: 15,
-          output: 60,
-          blended: 48.75
-        },
-        throughput: 39.12,
-        latency: 11.24,
-        longDescription: 'The latest and strongest model family from OpenAI, o1 is designed to spend more time thinking before responding.', // Escape single quotes in longDescription
-        isOpenSource: false,
-        isExperimental: false,
-        isOpenRouter: true,
-        benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
-            id: 'o1-2024-12-17-high',
-            global: 73.53,
-            reason: 77.47,
-            code: 57.14,
-            math: 79.28,
-            science: 65.47,
-            language: 72.15,
-            instruction: 81.55
-          },
-          chatbotArena: {
-            id: 'o1-2024-12-17' 
-          }
-        }
-      },
-      capabilities: {
-        imageInput: false,
-        objectGeneration: false,
-        toolUsage: false,
-        toolStreaming: false,
-        other: ['Reasoning', 'Web search']
       }
     },
 {
@@ -265,7 +220,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'claude-3-7-sonnet-20250219-thinking-64k',
             global: 72.6,
             reason: 76.17,
@@ -276,7 +231,7 @@ export const models: Array<Model> = [
             instruction: 81.25
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -310,7 +265,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'null',
             global: undefined,
             reason: undefined,
@@ -321,7 +276,7 @@ export const models: Array<Model> = [
             instruction: undefined
           },
           chatbotArena: {
-            id: '' 
+            id: '' // TODO: Update this if you have data
           }
         }
       },
@@ -355,7 +310,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'null',
             global: undefined,
             reason: undefined,
@@ -366,7 +321,7 @@ export const models: Array<Model> = [
             instruction: undefined
           },
           chatbotArena: {
-            id: '' 
+            id: '' // TODO: Update this if you have data
           }
         }
       },
@@ -400,7 +355,7 @@ export const models: Array<Model> = [
         isExperimental: true,
         isOpenRouter: false,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'gemini-2.5-pro-exp-03-25',
             global: 78.68,
             reason: 87.53,
@@ -411,7 +366,7 @@ export const models: Array<Model> = [
             instruction: 80.59
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -424,9 +379,9 @@ export const models: Array<Model> = [
       }
     },
 {
-      id: 'gemini-2.0-flash',
-      label: 'Gemini 2.0 Flash',
-      apiIdentifier: 'gemini-2.0-flash',
+      id: 'gemini-2.5-flash-preview-04-17',
+      label: 'Gemini 2.5 Flash',
+      apiIdentifier: 'gemini-2.5-flash-flash-preview-04-17',
       provider: ModelProvider.GOOGLE,
       shortDescription: 'Flagship, cutting-edge, fast & efficient.',
       isAvailable: true,
@@ -438,25 +393,25 @@ export const models: Array<Model> = [
           output: 0,
           blended: 0
         },
-        throughput: 176.2,
-        latency: 0.63,
+        throughput: 114,
+        latency: 0.53,
         longDescription: 'Gemini 2.0 Flash is a model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.', // Escape single quotes in longDescription
         isOpenSource: false,
-        isExperimental: false,
+        isExperimental: true,
         isOpenRouter: false,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
-            id: 'gemini-2.0-flash-001',
-            global: 58.2,
-            reason: 44.25,
-            code: 26.19,
-            math: 63.19,
-            science: 67.55,
-            language: 42.39,
-            instruction: 85.79
+          livebench: { // Last updated Sat Apr 19 2025
+            id: 'gemini-2.5-flash-preview-04-17',
+            global: 72.36,
+            reason: 73.47,
+            code: 58.38,
+            math: 81.45,
+            science: 75.49,
+            language: 59.43,
+            instruction: 79.02
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -490,7 +445,7 @@ export const models: Array<Model> = [
         isExperimental: true,
         isOpenRouter: false,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'gemini-2.0-flash-thinking-exp-01-21',
             global: 64.65,
             reason: 61.5,
@@ -501,7 +456,7 @@ export const models: Array<Model> = [
             instruction: 82.47
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -514,39 +469,84 @@ export const models: Array<Model> = [
       }
     },
 {
-      id: 'grok-2-latest',
-      label: 'xAI Grok 2',
-      apiIdentifier: 'grok-2-latest',
+      id: 'grok-3',
+      label: 'Grok 3',
+      apiIdentifier: 'grok-3',
       provider: ModelProvider.X_AI,
-      shortDescription: 'Strong reasoning with large knowledge.',
+      shortDescription: 'Flagship model that excels at enterprise tasks.',
       isAvailable: true,
       stats: {
         context_window_tokens: 131072,
         size: null,
         pricing: {
-          input: 2,
-          output: 10,
+          input: 3,
+          output: 15,
           blended: 8
         },
         throughput: null,
         latency: null,
-        longDescription: 'Grok-2 is designed with a focus on reasoning and access to up-to-date information, making it ideal for applications that require deep understanding and current data.', // Escape single quotes in longDescription
+        longDescription: 'Grok 3 is the latest model from xAI. It\'s their flagship model that excels at enterprise use cases like data extraction, coding, and text summarization. Possesses deep domain knowledge in finance, healthcare, law, and science.', // Escape single quotes in longDescription
         isOpenSource: false,
-        isExperimental: false,
+        isExperimental: true,
         isOpenRouter: false,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
-            id: 'grok-2-1212',
-            global: 50.53,
-            reason: 36.72,
-            code: 26.14,
-            math: 55.94,
-            science: 54.45,
-            language: 45.79,
-            instruction: 69.63
+          livebench: { // Last updated Sat Apr 19 2025
+            id: 'grok-3-beta',
+            global: 59.58,
+            reason: 48.53,
+            code: 37.33,
+            math: 62.75,
+            science: 54.53,
+            language: 53.8,
+            instruction: 84.74
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
+          }
+        }
+      },
+      capabilities: {
+        imageInput: false,
+        objectGeneration: true,
+        toolUsage: true,
+        toolStreaming: true,
+        other: ['Turbo']
+      }
+    },
+{
+      id: 'grok-3-mini',
+      label: 'Grok 3 mini',
+      apiIdentifier: 'grok-3-mini',
+      provider: ModelProvider.X_AI,
+      shortDescription: 'A lightweight model that thinks before responding.',
+      isAvailable: true,
+      stats: {
+        context_window_tokens: 131072,
+        size: null,
+        pricing: {
+          input: 0.3,
+          output: 0.5,
+          blended: 8
+        },
+        throughput: null,
+        latency: null,
+        longDescription: 'Grok 3 Mini is a lightweight, smaller thinking model. Unlike traditional models that generate answers immediately, Grok 3 Mini thinks before responding. It\'s ideal for reasoning-heavy tasks that don’t demand extensive domain knowledge', // Escape single quotes in longDescription
+        isOpenSource: false,
+        isExperimental: true,
+        isOpenRouter: false,
+        benchmarks: {
+          livebench: { // Last updated Sat Apr 19 2025
+            id: 'grok-3-mini-beta-high',
+            global: 70.5,
+            reason: 87.61,
+            code: 39.71,
+            math: 77,
+            science: 67.87,
+            language: 59.09,
+            instruction: 78.7
+          },
+          chatbotArena: {
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -580,7 +580,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'deepseek-r1',
             global: 69.2,
             reason: 76.58,
@@ -591,7 +591,7 @@ export const models: Array<Model> = [
             instruction: 79.49
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -625,7 +625,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'deepseek-v3-0324',
             global: 59.76,
             reason: 44.28,
@@ -636,7 +636,7 @@ export const models: Array<Model> = [
             instruction: 81.47
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -670,7 +670,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'deepseek-r1-distill-llama-70b',
             global: 55.99,
             reason: 59.81,
@@ -681,7 +681,7 @@ export const models: Array<Model> = [
             instruction: 69.94
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -715,7 +715,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'qwen2.5-max',
             global: 57.45,
             reason: 38.53,
@@ -726,7 +726,7 @@ export const models: Array<Model> = [
             instruction: 75.35
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -760,7 +760,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'qwq-32b',
             global: 67.85,
             reason: 76.72,
@@ -771,7 +771,7 @@ export const models: Array<Model> = [
             instruction: 81.83
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },
@@ -805,7 +805,7 @@ export const models: Array<Model> = [
         isExperimental: false,
         isOpenRouter: true,
         benchmarks: {
-          livebench: { // Last updated Wed Apr 09 2025
+          livebench: { // Last updated Sat Apr 19 2025
             id: 'llama-4-maverick-17b-128e-instruct',
             global: 56.51,
             reason: 43.83,
@@ -816,7 +816,7 @@ export const models: Array<Model> = [
             instruction: 75.75
           },
           chatbotArena: {
-            id: 'o1-2024-12-17' 
+            id: 'o1-2024-12-17' // TODO: Update this if you have data
           }
         }
       },

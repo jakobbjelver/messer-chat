@@ -21,8 +21,21 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
   ) as Record<ChatToolTypes, string> | undefined;
   const reasoningEffortValue = reasoningEffort?.[ChatToolTypes.EFFORT] === 'mid' ? 'medium' : reasoningEffort?.[ChatToolTypes.EFFORT] ?? 'medium';
 
-  const modelSlug = useTurbo ? ':nitro' : usePrice ? ':floor' : ''
+  let modelSlug = '';
 
+  if (useTurbo) {
+    if (modelProvider === ModelProvider.X_AI) {
+      modelSlug = '-fast';
+    } else {
+      modelSlug = ':nitro';
+    }
+  } else if (usePrice) {
+    if (modelProvider === ModelProvider.X_AI) {
+      modelSlug = '';
+    } else {
+      modelSlug = ':floor';
+    }
+  }
   const searchPlugin = useSearch ?
     {
       id: "web",
@@ -51,7 +64,7 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
       });
       break;
     case ModelProvider.X_AI:
-      model = xai(apiIdentifier);
+      model = xai(apiIdentifier + modelSlug);
       break;
     case ModelProvider.GROQ:
       model = groq(apiIdentifier);

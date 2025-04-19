@@ -27,10 +27,11 @@ import useSWR, { mutate } from 'swr';
 import { fetcher } from '@/lib/utils';
 import { Input } from './ui/input';
 import { revalidatePath } from 'next/cache';
+import { UIMessage } from 'ai';
 
 export type SearchResult = {
   chat: Chat;
-  messages: (Message & {
+  messages: (UIMessage & {
     highlight: string;
   })[]
 };

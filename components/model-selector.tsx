@@ -107,7 +107,7 @@ export function ModelSelector({
                     <div className="flex flex-col gap-1 items-start">
                       {model.label}
                       {model.shortDescription && (
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-xs text-muted-foreground text-nowrap">
                           {model.shortDescription}
                         </div>
                       )}

@@ -2,6 +2,7 @@
 import { auth } from '@/app/(auth)/auth';
 import { SearchResult } from '@/components/app-sidebar';
 import { searchHistory } from '@/lib/db/queries';
+import { Chat } from '@/lib/db/schema';
 import { convertHighlightToString, convertToUIMessages } from '@/lib/utils';
 import { Message } from 'ai';
 
@@ -45,8 +46,6 @@ export async function GET(request: Request) {
   }) as SearchResult[];
 
   const historyMessageHighlights = updatedHistory.flatMap(h => h.messages)
-
-  console.log("History messages", historyMessageHighlights)
 
   return Response.json(updatedHistory);
 }

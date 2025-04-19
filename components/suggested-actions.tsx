@@ -30,7 +30,7 @@ export function SuggestedActions({
         '/api/suggested-actions',
         generateSuggestedActions,
     );
-
+    
     const suggestedActions: SuggestedAction[] = data || [null, null]
     
     return (
@@ -42,7 +42,7 @@ export function SuggestedActions({
                     exit={{ opacity: 0, y: 20 }}
                     transition={{ delay: 0.05 * index }}
                     key={`suggested-action-${index}`}
-                    className={cn(isLoading && 'skeleton', index > 1 ? 'hidden sm:block' : 'block')}
+                    className={cn(isLoading && 'skeleton')}
                 >
                     <Button
                         variant="ghost"
@@ -54,12 +54,12 @@ export function SuggestedActions({
                                 content: suggestedAction?.prompt || '',
                             });
                         }}
-                        className="grid grid-flow-col md:grid-flow-row w-full md:justify-start md:min-h-14 min-h-12 h-fit text-left border rounded-xl md:p-4 text-sm gap-1"
+                        className="grid grid-flow-col md:grid-flow-row w-full justify-start md:min-h-14 min-h-12 h-fit text-left border rounded-xl md:p-4 text-sm gap-1"
                     >
-                        <span className={cn('text-foreground truncate', !isLoading ? 'font-medium' : 'w-1/3')}>
+                        <span className={cn('text-foreground truncate', !isLoading ? 'font-medium' : (index < 1 ? 'md:w-40 w-24' : 'md:w-48 w-32'))}>
                             {suggestedAction?.displayTitle || 'x'}
                         </span>
-                        <span className={cn("text-muted-foreground truncate", isLoading && 'w-2/3')}>
+                        <span className={cn("text-muted-foreground truncate", isLoading && (index < 1 ? 'md:w-72 w-44' : 'md:w-64 w-36'))}>
                             {suggestedAction?.displayText || 'x'}
                         </span>
                     </Button>

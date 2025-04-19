@@ -1,7 +1,7 @@
 import { enumToPgEnum } from '@/lib/utils';
 import { UserRole } from '@/types';
 import { JSONValue } from 'ai';
-import { sql, type InferSelectModel } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import {
   pgTable,
   varchar,
@@ -24,10 +24,10 @@ export const user = pgTable('User', {
   name: text('name').notNull(),
   email: varchar('email', { length: 64 }).notNull(),
   password: varchar('password', { length: 64 }).notNull(),
-  role: userRoleEnum().notNull(),
+  role: userRoleEnum('role').notNull(),
 });
 
-export type User = InferSelectModel<typeof user>;
+export type User = typeof user.$inferSelect;
 
 export const chat = pgTable('Chat', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
@@ -39,7 +39,7 @@ export const chat = pgTable('Chat', {
     .references(() => user.id, { onDelete: 'cascade' }),
 });
 
-export type Chat = InferSelectModel<typeof chat>;
+export type Chat = typeof chat.$inferSelect;
 
 export const share = pgTable('Share', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
@@ -49,7 +49,7 @@ export const share = pgTable('Share', {
     .references(() => chat.id, { onDelete: 'cascade' }),
 });
 
-export type Share = InferSelectModel<typeof share>;
+export type Share = typeof share.$inferSelect;
 
 export const knowledgeBase = pgTable('KnowledgeBase', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
@@ -61,7 +61,7 @@ export const knowledgeBase = pgTable('KnowledgeBase', {
   filePaths: text('filePaths').array().default(sql`'{}'::text[]`) // Default empty
 });
 
-export type KnowledgeBase = InferSelectModel<typeof knowledgeBase>;
+export type KnowledgeBase = typeof knowledgeBase.$inferSelect;
 
 export const chunk = pgTable("Chunk", {
   id: text("id").primaryKey().notNull(),
@@ -73,7 +73,7 @@ export const chunk = pgTable("Chunk", {
     .references(() => knowledgeBase.id, { onDelete: 'cascade' }),
 });
 
-export type Chunk = InferSelectModel<typeof chunk>;
+export type Chunk = typeof chunk.$inferSelect;
 
 export const message = pgTable('Message', {
   id: uuid('id').primaryKey().notNull().defaultRandom(),
@@ -87,7 +87,7 @@ export const message = pgTable('Message', {
   data: json('data').$type<Record<string, Record<string, JSONValue>>>(),
 });
 
-export type Message = InferSelectModel<typeof message>;
+export type Message = typeof message.$inferSelect;
 
 export const settings = pgTable('Settings', {
   userId: uuid('userId')
@@ -99,7 +99,7 @@ export const settings = pgTable('Settings', {
   advanced: json('advanced').$type<Array<JSONValue>>()
 });
 
-export type DBSettings = InferSelectModel<typeof settings>;
+export type DBSettings = typeof settings.$inferSelect;
 
 export const vote = pgTable(
   'Vote',
@@ -119,4 +119,4 @@ export const vote = pgTable(
   },
 );
 
-export type Vote = InferSelectModel<typeof vote>;
+export type Vote = typeof vote.$inferSelect;

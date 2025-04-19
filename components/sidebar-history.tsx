@@ -62,7 +62,9 @@ const SearchPreview = ({ chatId, searchResults }: { chatId: string, searchResult
 
   const messages = searchResults.find(result => result.chat.id === chatId)?.messages
 
-  const { content: fullText, highlight } = messages?.at(0) || {}
+  const { parts, highlight } = messages?.at(0) || {}
+
+  const fullText = parts?.filter(p => p.type === 'text').map(p => p.text).join(" ")
 
   if (!highlight) {
     if (typeof fullText == 'string') {
@@ -77,20 +79,16 @@ const SearchPreview = ({ chatId, searchResults }: { chatId: string, searchResult
     }
   }
 
-  console.log("highlight", highlight)
-
-
   const plainText = removeMd(highlight); // GFM supported
 
   function escapeRegExp(string: string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
   }
 
-  console.log("plainText", plainText)
+  const startSel = '⦗'
+  const endSel = '⦘'
 
-  const delimiter = '⦗'
-
-  const regex = new RegExp(escapeRegExp(delimiter) + "(.*?)" + escapeRegExp(delimiter), "g");
+  const regex = new RegExp(escapeRegExp(startSel) + "(.*?)" + escapeRegExp(endSel), "g");
 
   // Highlight the query in the preview
   let highlightedPreview = plainText.replace(
@@ -101,9 +99,9 @@ const SearchPreview = ({ chatId, searchResults }: { chatId: string, searchResult
   highlightedPreview = '...' + highlightedPreview + '...'
 
   return (
-    <div className='flex flex-row items-center justify-between w-full bg-card/30 px-3 py-2 rounded-md gap-2 text-xs'>
-      <span className='text-xs font-normal' dangerouslySetInnerHTML={{ __html: highlightedPreview }} />
-      <Badge variant={'outline'} className='font-mono'>{messages?.length}</Badge>
+    <div className='grid grid-flow-col justify-between items-center bg-card/30 px-3 py-2 rounded-md gap-2 text-xs'>
+      <span className='text-xs font-normal overflow-hidden' dangerouslySetInnerHTML={{ __html: highlightedPreview }} />
+      <Badge variant={'outline'} className='font-mono h-fit w-fit'>{messages?.length}</Badge>
     </div>
   );
 };
@@ -151,7 +149,7 @@ const ChatItem = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     // Prevent default form submission or line break
-                    e.preventDefault(); 
+                    e.preventDefault();
                     onEdit(chat.id, title);
                     setEditing(false);
                   }

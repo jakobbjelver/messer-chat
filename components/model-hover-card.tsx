@@ -133,7 +133,8 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
     };
 
     const getRanking = (benchmark: string): number => {
-        const sortedModels = [...new Set(originalModels)]
+        const availableModels = originalModels.filter(m => m.isAvailable)
+        const sortedModels = [...new Set(availableModels)]
             .sort((a, b) => {
                 if (benchmark in a.stats.benchmarks.livebench && benchmark in b.stats.benchmarks.livebench) {
                     const aBenchmark = a.stats?.benchmarks?.livebench?.[benchmark as keyof typeof a.stats.benchmarks.livebench] || 0;
@@ -156,7 +157,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
     const isMobile = windowWidth < 768
 
     // Blended 1:3
-    const price = (((model.stats.pricing.input ?? 0) + (model.stats.pricing.output ?? 0) * 3) / 4).toFixed(2);
+    const price = (((model.stats.pricing.input ?? 0) + (model.stats.pricing.output ?? 0) * 3) / 4);
 
     return (
         <HoverCard openDelay={0} closeDelay={0} defaultOpen={isMobile ? false : undefined}>
@@ -172,7 +173,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         <p className="font-semibold text-base/tight whitespace-nowrap">{model.label}</p>
                         <p className="font-mono text-muted-foreground text-xs font-light truncate">{model.id}</p>
                     </span>
-                    {model.stats.benchmarks.livebench.global && <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
+                    {model.stats.benchmarks.livebench.global && model.isAvailable && <Badge variant={'secondary'} className="gap-1 py-0.5 pr-1.5 pl-2.5 flex flex-row flex-nowrap">
                         <p className="text-sm text-nowrap"><span className="text-sm font-light">#</span> {globalRanking}</p>
                         <AwardIcon size={12} />
                     </Badge>}
@@ -189,9 +190,9 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         </span>}
                     </span>
                     <span className="text-xs inline-flex items-baseline">
-                        {model.stats.pricing.blended !== 0 ?
+                        {price ?
                             <>
-                                <p className="text-sm font-semibold">${price}</p>
+                                <p className="text-sm font-semibold">${price.toFixed(2)}</p>
                                 /M tokens
                             </> :
                             <p className="text-sm font-semibold">Free</p>

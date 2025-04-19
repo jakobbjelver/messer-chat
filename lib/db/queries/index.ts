@@ -476,7 +476,7 @@ export async function searchHistory({ userId, query }: { userId: string, query: 
         chat: chat,
         message: message,
         // Use the PG function for highlighting as well
-        highlight: sql < unknown > `ts_headline(
+        highlight: sql`ts_headline(
           'english',
           extract_text_from_parts(${message.parts}),
           to_tsquery('english', ${tsQueryString}),
@@ -534,7 +534,8 @@ export async function searchHistory({ userId, query }: { userId: string, query: 
 
       return acc;
     }, {} as Record < string, {
-      chat: Chat;messages: (Message & {
+      chat: Chat; 
+      messages: (Message & {
         highlight: string | null
       })[]
     } > );
@@ -543,6 +544,7 @@ export async function searchHistory({ userId, query }: { userId: string, query: 
     // console.log("Returned searches: ", Object.values(groupedChats))
 
     // Convert the grouped object back into an array
+    const test = Object.values(groupedChats)
     return Object.values(groupedChats);
 
   } catch (error) {
