@@ -65,7 +65,7 @@ export interface ModelStats {
 export const models: Array<Model> = [
 {
       id: 'o4-mini',
-      label: 'o4 mini',
+      label: 'OpenAI o4 mini',
       apiIdentifier: 'o4-mini',
       provider: ModelProvider.OPEN_AI,
       shortDescription: 'Fast, versatile, & cost effective.',
@@ -110,7 +110,7 @@ export const models: Array<Model> = [
     },
 {
       id: 'o3',
-      label: 'o3',
+      label: 'OpenAI o3',
       apiIdentifier: 'o3',
       provider: ModelProvider.OPEN_AI,
       shortDescription: 'Well-rounded and powerful model across domains.',
@@ -381,7 +381,7 @@ export const models: Array<Model> = [
 {
       id: 'gemini-2.5-flash-preview-04-17',
       label: 'Gemini 2.5 Flash',
-      apiIdentifier: 'gemini-2.5-flash-flash-preview-04-17',
+      apiIdentifier: 'gemini-2.5-flash-preview-04-17',
       provider: ModelProvider.GOOGLE,
       shortDescription: 'Flagship, cutting-edge, fast & efficient.',
       isAvailable: true,
@@ -830,7 +830,7 @@ export const models: Array<Model> = [
     }
 ] as const;
 
-export const DEFAULT_MODEL_NAME: string = 'gemini-2.0-flash';
+export const DEFAULT_MODEL_NAME: string = 'gemini-2.5-flash-preview-04-17';
 export const DEFAULT_MODEL_NAME_LIGHT: string = 'gemini-2.0-flash-lite'
 export const DEFAULT_MODEL_PROVIDER: ModelProvider = ModelProvider.GOOGLE;
 export const DEFAULT_EMBEDDING_NAME: string = 'text-embedding-004';

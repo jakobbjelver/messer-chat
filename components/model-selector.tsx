@@ -87,7 +87,7 @@ export function ModelSelector({
       <DropdownMenuContent ref={contentRef} align="start">
         <ScrollArea className="md:h-[600px] md:w-[410px] h-96 w-screen rounded-sm pr-4">
           {sortedModels.map((model) => (
-            <div key={model.id} className='flex flex-row gap-1 items-center'>
+            <div key={model.id} className='flex flex-row items-center'>
               <ModelHoverCard contentRef={contentRef} model={model}>
                 <DropdownMenuItem
                   disabled={!model.isAvailable}
