@@ -6,6 +6,7 @@ import Papa from 'papaparse';
 // Import your types
 import { Model, ModelProvider, models as existingModels } from '../ai/models';
 import { fileURLToPath } from 'url';
+import { ChatToolTypes } from '@/types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -221,6 +222,15 @@ function modelToString(model: Model): string {
         return `"${provider}"`; // Fallback to string literal if not found (shouldn't happen)
     };
 
+    const formatChatTool = (chatTool: string): string => {
+        for (const key in ChatToolTypes) {
+            if (ChatToolTypes[key as keyof typeof ChatToolTypes] === chatTool) {
+                return `ChatToolTypes.${key}`;
+            }
+        }
+        return `'${chatTool}'`; // Fallback to string literal if not found (shouldn't happen)
+    };
+
     return `{
       id: '${model.id}',
       label: '${model.label}',
@@ -260,10 +270,8 @@ function modelToString(model: Model): string {
       },
       capabilities: {
         imageInput: ${model.capabilities.imageInput},
-        objectGeneration: ${model.capabilities.objectGeneration},
         toolUsage: ${model.capabilities.toolUsage},
-        toolStreaming: ${model.capabilities.toolStreaming},
-        other: [${model.capabilities.other.map(item => `'${item}'`).join(', ')}]
+        other: [${model.capabilities.other.map(item => `${formatChatTool(item)}`).join(', ')}]
       }
     }`;
 }

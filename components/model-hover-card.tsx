@@ -1,5 +1,5 @@
 "use client";
-import { AwardIcon, CheckIcon, CircleGaugeIcon, FlaskConical, FlaskConicalIcon, ScalingIcon, SparklesIcon, XIcon, ZapIcon } from "lucide-react";
+import { AwardIcon, CheckIcon, CircleGaugeIcon, FlaskConical, FlaskConicalIcon, InfoIcon, ScalingIcon, Settings2Icon, SparklesIcon, XIcon, ZapIcon } from "lucide-react";
 import { Model, models as originalModels, ModelStats } from "@/lib/ai/models";
 import { Badge } from "./ui/badge";
 import { ProviderLogo } from "./icons";
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/hover-card"
 import { useWindowSize } from "usehooks-ts";
 import { isNumber } from "lodash";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export const ModelHoverCard = ({ children, model, contentRef }: { children: React.ReactNode, model: Model, contentRef: MutableRefObject<null> }) => {
 
@@ -200,7 +201,6 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                     </span>
                 </span>
                 <p className="text-muted-foreground text-sm mt-2">{model.stats.longDescription}</p>
-
                 <span className="flex flex-wrap items-center mt-3 gap-1">
                     {Object.entries(model.stats)
                         .filter(([key, value]) => typeof key === 'string' && badgeStats.includes(key) && value)
@@ -238,6 +238,7 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         }
                     </span>}
                 <span className='flex flex-wrap gap-1.5 text-foreground/90 text-xs mt-2'>
+                <Settings2Icon size={16}/>
                     {Object.entries(model.capabilities)
                         .filter(([key, value]) => typeof value === 'boolean' && value)
                         .map(([key, value], index, arr) => (
@@ -257,6 +258,14 @@ export const ModelHoverCard = ({ children, model, contentRef }: { children: Reac
                         </React.Fragment>
                     ))}
                 </span>
+                {model.alert &&
+                    <Alert className="mt-3 p-3">
+                        <InfoIcon className="h-4 w-4" />
+                        <AlertTitle className="text-sm">{model.alert.title}</AlertTitle>
+                        <AlertDescription className="text-xs">
+                            {model.alert.description}
+                        </AlertDescription>
+                    </Alert>}
             </HoverCardContent>
         </HoverCard>
     )
