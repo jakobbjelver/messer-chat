@@ -142,12 +142,12 @@ export const models: Array<Model> = [
       benchmarks: {
         livebench: { // Last updated Sat Apr 19 2025
           id: 'o3-2025-04-16-high',
-          global: 82.26,
-          reason: 93.33,
-          code: 73.33,
-          math: 84.67,
-          science: 75.8,
-          language: 76,
+          global: 74.61,
+          reason: 94.67,
+          code: 76.71,
+          math: 85.00,
+          science: 67.02,
+          language: 76.00,
           instruction: 86.17
         },
         chatbotArena: {
@@ -205,9 +205,9 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'claude-3.7-sonnet',
-    label: 'Claude 3.7 Sonnet',
-    apiIdentifier: 'claude-3.7-sonnet:thinking',
+    id: 'claude-sonnet-4',
+    label: 'Claude 4 Sonnet',
+    apiIdentifier: 'claude-sonnet-4',
     provider: ModelProvider.ANTHROPIC,
     shortDescription: 'Useful for advanced reasoning use cases.',
     isAvailable: true,
@@ -221,20 +221,20 @@ export const models: Array<Model> = [
       },
       throughput: 60.27,
       latency: 1.26,
-      longDescription: 'Claude 3.7 Sonnet is an advanced large language model with improved reasoning, coding, and problem-solving capabilities.', // Escape single quotes in longDescription
+      longDescription: 'Claude Sonnet 4 significantly enhances the capabilities of its predecessor, Sonnet 3.7, excelling in both coding and reasoning tasks with improved precision and controllability.', // Escape single quotes in longDescription
       isOpenSource: false,
       isExperimental: false,
       isOpenRouter: true,
       benchmarks: {
         livebench: { // Last updated Sat Apr 19 2025
           id: 'claude-3-7-sonnet-20250219-thinking-64k',
-          global: 72.6,
-          reason: 76.17,
-          code: 44.67,
-          math: 79,
-          science: 74.05,
-          language: 68.27,
-          instruction: 81.25
+          global: 72.08,
+          reason: 95.25,
+          code: 73.58,
+          math: 85.25,
+          science: 69.84,
+          language: 70.19,
+          instruction: 80.43
         },
         chatbotArena: {
           id: 'o1-2024-12-17' // TODO: Update this if you have data
@@ -334,9 +334,9 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gemini-2.5-pro-exp-03-25',
+    id: 'gemini-2.5-pro',
     label: 'Gemini 2.5 Pro',
-    apiIdentifier: 'gemini-2.5-pro-exp-03-25',
+    apiIdentifier: 'gemini-2.5-pro',
     provider: ModelProvider.GOOGLE,
     shortDescription: 'Large context, best-in-class general performance.',
     isAvailable: true,
@@ -350,20 +350,20 @@ export const models: Array<Model> = [
       },
       throughput: 125.7,
       latency: 9.32,
-      longDescription: 'Gemini 2.5 Pro is an experimental model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.', // Escape single quotes in longDescription
+      longDescription: 'Gemini 2.5 Pro is a model designed for complex tasks and handling large amounts of data. It is excellent for research and creative projects.', // Escape single quotes in longDescription
       isOpenSource: false,
-      isExperimental: true,
+      isExperimental: false,
       isOpenRouter: false,
       benchmarks: {
         livebench: { // Last updated Sat Apr 19 2025
-          id: 'gemini-2.5-pro-exp-03-25',
-          global: 78.68,
-          reason: 87.53,
-          code: 58.09,
-          math: 89.16,
-          science: 79.89,
-          language: 69.31,
-          instruction: 80.59
+          id: 'gemini-2.5',
+          global: 72.09,
+          reason: 94.28,
+          code: 73.90,
+          math: 84.19,
+          science: 71.50,
+          language: 75.44,
+          instruction: 77.35
         },
         chatbotArena: {
           id: 'o1-2024-12-17' // TODO: Update this if you have data
@@ -377,9 +377,9 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gemini-2.5-flash-preview-04-17',
+    id: 'gemini-2.5-flash',
     label: 'Gemini 2.5 Flash',
-    apiIdentifier: 'gemini-2.5-flash-preview-04-17',
+    apiIdentifier: 'gemini-2.5-flash',
     provider: ModelProvider.GOOGLE,
     shortDescription: 'Flagship, cutting-edge, fast & efficient.',
     isAvailable: true,
@@ -395,18 +395,18 @@ export const models: Array<Model> = [
       latency: 0.53,
       longDescription: 'Gemini 2.5 Flash is a model focused on pushing the boundaries of efficiency and speed. It is designed for rapid development cycles and real-time applications.', // Escape single quotes in longDescription
       isOpenSource: false,
-      isExperimental: true,
+      isExperimental: false,
       isOpenRouter: false,
       benchmarks: {
         livebench: { // Last updated Sat Apr 19 2025
-          id: 'gemini-2.5-flash-preview-04-17',
-          global: 72.36,
-          reason: 73.47,
-          code: 58.38,
-          math: 81.45,
-          science: 75.49,
-          language: 59.43,
-          instruction: 79.02
+          id: 'gemini-2.5',
+          global: 64.42,
+          reason: 78.53,
+          code: 63.53,
+          math: 84.10,
+          science: 69.85,
+          language: 57.04,
+          instruction: 79.56
         },
         chatbotArena: {
           id: 'o1-2024-12-17' // TODO: Update this if you have data
