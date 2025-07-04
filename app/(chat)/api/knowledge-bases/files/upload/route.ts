@@ -35,8 +35,8 @@ export async function POST(request: Request) {
     }
 
     // Validate file size and type directly
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ error: 'File size should be less than 10MB' }, { status: 400 });
+    if (file.size > 50 * 1024 * 1024) {
+      return NextResponse.json({ error: 'File size should be less than 50MB' }, { status: 400 });
     }
 
     if (!['application/pdf', 'text/plain'].includes(file.type)) {
