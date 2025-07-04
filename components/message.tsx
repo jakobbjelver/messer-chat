@@ -370,7 +370,7 @@ const UserMessage = ({ content, isEditing, setEditedContent, onEdit }: { content
         <Button
           variant={'secondary'}
           size={'icon'}
-          className='absolute -top-4 -right-6 size-8 z-50'
+          className='absolute -top-4 -right-6 size-8 z-50 opacity-30 hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200'
           onClick={toggleExpanded}
         >
           {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
