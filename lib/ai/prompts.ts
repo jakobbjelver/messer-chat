@@ -217,7 +217,12 @@ export const classificationPrompt = `
     - "other": for all other types of messages that do not fit the above categories.
   `
 export const ragPrompt = `
-  Here is some relevant information, which might be refered to artefacts related to document files, that you can use to answer the question or follow the instruction: "
+** Attached Information **
+  Here is some relevant information, which might be refered to artefacts related to document files, that you can use to answer the question or follow the instruction.
+  If asked to reference external information, follow this structure for the footnotes (full bibliography), with max 100 characters for the content text: 
+  
+  **[Content name]**: "_[Content text]_"
+  Relevancy [Content similarity score * 100]%
 `
 
 export const chatTitlePrompt = `\n
