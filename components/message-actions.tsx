@@ -315,16 +315,14 @@ export function UserMessageActions({
   onEdit: (() => void) | null
 }) {
   const ref = useRef(null)
-    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   
-
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  
   const hotkeys = {
     [Hotkeys.EDIT_MESSAGE]: () => setEditing(!isEditing),
   };
 
   useHotkeys(hotkeys);
-
-  if (isLoading) return null;
 
   return (
     <div className="flex flex-row-reverse gap-1 absolute -right-4 -bottom-12" ref={ref}>
@@ -343,7 +341,7 @@ export function UserMessageActions({
           </Button>
         </BetterTooltip>}
 
-      {onEdit && <BetterTooltip content={!isEditing ? "Edit" : "Send"}>
+      {!isLoading && onEdit && <BetterTooltip content={!isEditing ? "Edit" : "Send"}>
         <Button
           disabled={isLoading}
           className='size-8 text-muted-foreground !pointer-events-auto'
@@ -354,7 +352,7 @@ export function UserMessageActions({
           {!isEditing ? <PenBoxIcon /> : <ArrowUpIcon />}
         </Button>
       </BetterTooltip>}
-      {setMessages && <BetterTooltip content="Delete message">
+      {!isLoading && setMessages && <BetterTooltip content="Delete message">
         <Button
           className='size-8 text-muted-foreground !pointer-events-auto'
           variant="outline"
