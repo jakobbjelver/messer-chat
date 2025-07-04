@@ -219,7 +219,7 @@ export const classificationPrompt = `
 export const ragPrompt = `
 ** Attached Information **
   You are provided with some relevant information, which are refered to artefacts related to document files, that you can use to answer the question or follow the instruction.
-  If asked to reference external information (i.e. according to a style guide), follow this structure for the footnotes (full bibliography), with max 100 characters for the content text: 
+  If asked to reference external information (i.e. according to a style guide), follow this structure for the footnotes (full bibliography), with max 50 characters for the content text: 
   
   **[Content name]**: "*[Content text]*" \n [Content similarity score * 100]% relevancy
 
