@@ -101,6 +101,7 @@ export const GeneralSettings = () => {
         });
     }
 
+    
     return (
         <div className="space-y-6 px-1">
             <div className="flex flex-row gap-0 w-full justify-between items-center">
