@@ -817,6 +817,6 @@ export const models: Array<Model> = [
 ] as const;
 
 export const DEFAULT_MODEL_NAME: string = 'gemini-2.5-flash';
-export const DEFAULT_MODEL_NAME_LIGHT: string = 'gemini-2.5-flash-lite-preview-06-17'
+export const DEFAULT_MODEL_NAME_LIGHT: string = 'gemini-2.5-flash-lite'
 export const DEFAULT_MODEL_PROVIDER: ModelProvider = ModelProvider.GOOGLE;
-export const DEFAULT_EMBEDDING_NAME: string = 'text-embedding-004';
+export const DEFAULT_EMBEDDING_NAME: string = 'gemini-embedding-001';
