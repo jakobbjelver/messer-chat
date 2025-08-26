@@ -463,40 +463,40 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'grok-3',
-    label: 'Grok 3',
-    apiIdentifier: 'grok-3',
+    id: 'grok-4',
+    label: 'Grok 4',
+    apiIdentifier: 'grok-4',
     provider: ModelProvider.X_AI,
     shortDescription: 'Flagship model that excels at enterprise tasks.',
     alert: {
-      title: 'Turbo affects costs',
-      description: 'Enabling turbo mode will result in higher costs ($20), but also faster speeds.'
+      title: 'Token threshold affects costs',
+      description: 'Pricing increases once the total tokens in a given request is greater than 128k tokens'
     },
     isAvailable: true,
     stats: {
-      context_window_tokens: 131072,
+      context_window_tokens: 256000,
       size: null,
       pricing: {
         input: 3,
         output: 15,
         blended: 8
       },
-      throughput: 40.53,
-      latency: 0.65,
-      longDescription: 'Grok 3 is the latest model from xAI. It\'s their flagship model that excels at enterprise use cases like data extraction, coding, and text summarization. Possesses deep domain knowledge in finance, healthcare, law, and science.', // Escape single quotes in longDescription
+      throughput: 38,
+      latency: 8,
+      longDescription: 'Grok 4 is the latest model from xAI. It\'s their flagship model that excels at enterprise use cases like data extraction, coding, and text summarization. Possesses deep domain knowledge in finance, healthcare, law, and science.', // Escape single quotes in longDescription
       isOpenSource: false,
       isExperimental: true,
       isOpenRouter: false,
       benchmarks: {
         livebench: { // Last updated Sat Apr 19 2025
-          id: 'grok-3-beta',
-          global: 59.58,
-          reason: 48.53,
-          code: 37.33,
-          math: 62.75,
-          science: 54.53,
-          language: 53.8,
-          instruction: 84.74
+          id: 'grok-4',
+          global: 72.11,
+          reason: 97.78,
+          code: 71.34,
+          math: 88.84,
+          science: 69.53,
+          language: 75.83,
+          instruction: 78.12
         },
         chatbotArena: {
           id: 'o1-2024-12-17' // TODO: Update this if you have data
@@ -506,7 +506,7 @@ export const models: Array<Model> = [
     capabilities: {
       imageInput: false,
       toolUsage: false,
-      other: [ChatToolTypes.TURBO]
+      other: ['Reasoning', ChatToolTypes.WEB_SEARCH]
     }
   },
   {
@@ -553,7 +553,7 @@ export const models: Array<Model> = [
     capabilities: {
       imageInput: false,
       toolUsage: false,
-      other: [ChatToolTypes.TURBO]
+      other: ['Reasoning', ChatToolTypes.WEB_SEARCH]
     }
   },
   {
