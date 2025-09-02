@@ -162,23 +162,23 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'gpt-4.1-mini',
-    label: 'GPT-4.1 Mini',
-    apiIdentifier: 'gpt-4.1-mini',
+    id: 'gpt-5',
+    label: 'GPT-5',
+    apiIdentifier: 'gpt-5',
     provider: ModelProvider.OPEN_AI,
-    shortDescription: 'Mid-sized model delivering strong coding abilities.',
+    shortDescription: 'Most advanced model, offering major improvements.',
     isAvailable: true,
     stats: {
-      context_window_tokens: 1047576,
+      context_window_tokens: 400000,
       size: null,
       pricing: {
-        input: 0.4,
-        output: 1.6,
+        input: 1.5,
+        output: 10,
         blended: 0
       },
-      throughput: 80.86,
-      latency: 0.64,
-      longDescription: 'GPT-4.1 Mini is a mid-sized model delivering performance competitive with GPT-4o at substantially lower latency and cost.', // Escape single quotes in longDescription
+      throughput: 43,
+      latency: 70,
+      longDescription: 'GPT-5 is optimized for complex tasks that require step-by-step reasoning, instruction following, and accuracy in high-stakes use cases.', // Escape single quotes in longDescription
       isOpenSource: false,
       isExperimental: false,
       isOpenRouter: true,
