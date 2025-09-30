@@ -9,6 +9,7 @@ import { ModelProvider } from './models';
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { webSearchPrompt } from './prompts';
 import { ChatTool, ChatToolTypes } from '@/types';
+import { createParameterMiddleware } from 'ai';
 
 export const customModel = (apiIdentifier: string, modelProvider: ModelProvider, chatTools?: ChatTool[]) => {
   let model;
@@ -88,8 +89,17 @@ export const customModel = (apiIdentifier: string, modelProvider: ModelProvider,
       });
   }
 
+    const removePresencePenalty = createParameterMiddleware((params, { model }) => {
+    // grok-4 shouldn’t get presencePenalty
+    if (model.id.startsWith('grok')) {
+      const { presencePenalty, ...rest } = params;
+      return rest;
+    }
+    return params;
+  });
+
   return wrapLanguageModel({
     model,
-    middleware: [ragMiddleware, extractReasoningMiddleware({ tagName: 'think' })],
+    middleware: [ragMiddleware, removePresencePenalty, extractReasoningMiddleware({ tagName: 'think' })],
   });
 };
