@@ -134,6 +134,8 @@ export enum ChatToolTypes {
 
 export type ChatTool = ChatToolTypes | Partial<Record<ChatToolTypes, string>>;
 
+export type AdvancedParams = Partial<Record<keyof typeof ADVANCED_PARAM_KEYS, any>>;
+
 export const ADVANCED_PARAM_KEYS = {
   temperature: 'temperature',
   maxTokens: 'maxTokens',

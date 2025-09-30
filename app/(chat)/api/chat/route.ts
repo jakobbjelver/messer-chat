@@ -44,7 +44,7 @@ import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
 import _ from 'lodash'
 import { Chat } from '@/lib/db/schema';
-import { ChatTool, ChatToolTypes } from '@/types';
+import { ChatTool, ChatToolTypes, AdvancedParams } from '@/types';
 
 export const maxDuration = 60;
 
@@ -267,7 +267,7 @@ export async function POST(request: Request) {
       execute: async dataStream => {
 
         const result = streamText({
-          ...filterParamsByModel(parameters, model),
+          ...filterParamsByModel(parameters as AdvancedParams, model),
           model: customModel(model.apiIdentifier, model.provider, chatTools),
           system: systemPrompt,
           messages,
