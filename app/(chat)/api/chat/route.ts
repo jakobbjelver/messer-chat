@@ -267,7 +267,7 @@ export async function POST(request: Request) {
       execute: async dataStream => {
 
         const result = streamText({
-          ...filterParamsByModel(parameters),
+          ...filterParamsByModel(parameters, model),
           model: customModel(model.apiIdentifier, model.provider, chatTools),
           system: systemPrompt,
           messages,
