@@ -33,6 +33,7 @@ import {
   isValidUUID,
   parseSettings,
   sanitizeResponseMessages,
+  filterParamsByModel,
 } from '@/lib/utils';
 
 import { generateTitleFromMessages, getReferenceStyleContentFromUserMessage, getSettings } from '../../actions';
@@ -203,7 +204,7 @@ export async function POST(request: Request) {
       await saveChat({ id, userId: session.user.id, title }); // Upsert query that also works for updates
     }
 
-    const latestFileAttachments = messages.at(-1)?.experimental_attachments?.map((attachment) => {
+    const latestFileAttachments = messages.at(-1)?.experimental_attachments?.map((attachment: any) => {
       return {
         ...attachment,
       };
@@ -266,7 +267,7 @@ export async function POST(request: Request) {
       execute: async dataStream => {
 
         const result = streamText({
-          ...parameters,
+          ...filterParamsByModel(parameters),
           model: customModel(model.apiIdentifier, model.provider, chatTools),
           system: systemPrompt,
           messages,

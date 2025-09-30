@@ -12,9 +12,10 @@ import { customAlphabet } from "nanoid";
 
 import type { Chat, Chunk, Message as DBMessage, DBSettings } from '@/lib/db/schema';
 import absoluteUrl from 'next-absolute-url';
-import { CustomReferenceStyleFile, ParsedSettings, SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsReferenceStyles, UISettings } from '@/types';
+import { CustomReferenceStyleFile, ParsedSettings, SettingsAcademia, SettingsAdvanced, SettingsInstructions, SettingsReferenceStyles, UISettings, ADVANCED_PARAM_KEYS } from '@/types';
 import { createKnowledgeBase, removeKnowledgeBase } from '@/app/(chat)/actions';
 import { median, quantile } from 'd3-array';
+import { Model } from '@/lib/ai/models';
 
 export const nanoid = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -600,3 +601,28 @@ export async function getGenerationCost(generationId: string) {
     return cost
   }
 } 
+
+export function filterParamsByModel(
+  params: ADVANCED_PARAM_KEYS,
+  model: Model
+): ADVANCED_PARAM_KEYS {
+  if (!params) {
+    return {}; // Return an empty object if no params are provided
+  }
+
+  const filteredParams: ADVANCED_PARAM_KEYS = { ...params };
+
+  if (model.excludeParams) {
+    for (const key in model.excludeParams) {
+      if (Object.prototype.hasOwnProperty.call(model.excludeParams, key)) {
+        // Cast key to a valid parameter key type to avoid TypeScript errors
+        const paramKey = key as keyof ADVANCED_PARAM_KEYS;
+        if (filteredParams[paramKey] !== undefined) {
+          delete filteredParams[paramKey];
+        }
+      }
+    }
+  }
+
+  return filteredParams;
+}

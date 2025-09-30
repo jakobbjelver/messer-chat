@@ -134,4 +134,12 @@ export enum ChatToolTypes {
 
 export type ChatTool = ChatToolTypes | Partial<Record<ChatToolTypes, string>>;
 
+export const ADVANCED_PARAM_KEYS = {
+  temperature: 'temperature',
+  maxTokens: 'maxTokens',
+  frequencyPenalty: 'frequencyPenalty',
+  presencePenalty: 'presencePenalty',
+  retrievalSensitivity: 'retrievalSensitivity',
+} as const;
+
 // ChatTool[] should be able to look like this: [ChatToolType.WEB_SEARCH, ChatToolType.EFFORT: 'custom value']

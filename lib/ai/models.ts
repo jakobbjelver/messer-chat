@@ -1,4 +1,4 @@
-import { ChatToolTypes } from "@/types";
+import { ADVANCED_PARAM_KEYS, ChatToolTypes } from "@/types";
 
 export enum ModelProvider {
   GOOGLE = 'google',
@@ -22,6 +22,7 @@ export interface Model {
   stats: ModelStats;
   capabilities: ModelCapabilities;
   alert?: ModelAlert;
+  excludeParams?: Array<keyof typeof ADVANCED_PARAM_KEYS>; 
 }
 
 export interface ModelAlert {
@@ -468,11 +469,8 @@ export const models: Array<Model> = [
     apiIdentifier: 'grok-4',
     provider: ModelProvider.X_AI,
     shortDescription: 'Flagship model that excels at enterprise tasks.',
-    alert: {
-      title: 'Token threshold affects costs',
-      description: 'Pricing increases once the total tokens in a given request is greater than 128k tokens'
-    },
     isAvailable: true,
+    excludeParams: [ADVANCED_PARAM_KEYS.presencePenalty, ADVANCED_PARAM_KEYS.frequencyPenalty], 
     stats: {
       context_window_tokens: 256000,
       size: null,
@@ -510,40 +508,37 @@ export const models: Array<Model> = [
     }
   },
   {
-    id: 'grok-3-mini',
-    label: 'Grok 3 mini',
-    apiIdentifier: 'grok-3-mini',
+    id: 'grok-4-fast',
+    label: 'Grok 4 Fast',
+    apiIdentifier: 'grok-4-fast',
     provider: ModelProvider.X_AI,
-    shortDescription: 'A lightweight model that thinks before responding.',
+    shortDescription: 'Efficient, cheap model with large context window.',
     isAvailable: true,
-    alert: {
-      title: 'Turbo affects costs',
-      description: 'Enabling turbo mode will result in higher costs ($3.15), but also faster speeds.'
-    },
+    excludeParams: [ADVANCED_PARAM_KEYS.presencePenalty, ADVANCED_PARAM_KEYS.frequencyPenalty], 
     stats: {
-      context_window_tokens: 131072,
+      context_window_tokens: 2000000,
       size: null,
       pricing: {
-        input: 0.3,
+        input: 0.2,
         output: 0.5,
-        blended: 8
+        blended: 0.7
       },
-      throughput: 112.1,
-      latency: 7.46,
-      longDescription: 'Grok 3 Mini is a lightweight, smaller thinking model. Unlike traditional models that generate answers immediately, Grok 3 Mini thinks before responding. It\'s ideal for reasoning-heavy tasks that don’t demand extensive domain knowledge', // Escape single quotes in longDescription
+      throughput: 38,
+      latency: 8,
+      longDescription: 'Grok 4 Fast is xAI\'s latest multimodal model with SOTA cost-efficiency and a 2M token context window.', // Escape single quotes in longDescription
       isOpenSource: false,
-      isExperimental: true,
-      isOpenRouter: false,
+      isExperimental: false,
+      isOpenRouter: true,
       benchmarks: {
         livebench: { // Last updated Sat Apr 19 2025
-          id: 'grok-3-mini-beta-high',
-          global: 70.5,
-          reason: 87.61,
-          code: 39.71,
-          math: 77,
-          science: 67.87,
-          language: 59.09,
-          instruction: 78.7
+          id: 'grok-4-fast',
+          global: 72.11,
+          reason: 97.78,
+          code: 71.34,
+          math: 88.84,
+          science: 69.53,
+          language: 75.83,
+          instruction: 78.12
         },
         chatbotArena: {
           id: 'o1-2024-12-17' // TODO: Update this if you have data
@@ -553,7 +548,7 @@ export const models: Array<Model> = [
     capabilities: {
       imageInput: false,
       toolUsage: false,
-      other: ['Reasoning', ChatToolTypes.WEB_SEARCH]
+      other: [ChatToolTypes.WEB_SEARCH]
     }
   },
   {
